@@ -112,8 +112,8 @@ print(f"test PR-AUC {average_precision_score(y_test, p_default):.3f}, approved {
 test PR-AUC 0.551, approved 0.877
 ```
 
-Now the group metrics, for `SEX` and for three age bands. The UCI codebook labels the two `SEX` codes; the
-file holds only 1 and 2, so the groups keep those names.
+Now the group metrics, for `SEX` and for three age bands. The UCI codebook labels `SEX` 1 as male and 2 as
+female; the file holds only the numbers, so the tables keep them.
 
 ```python
 # script_id: day_048_fairness_and_model_cards/fairness

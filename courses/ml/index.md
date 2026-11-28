@@ -173,3 +173,12 @@ Interviews and real projects ask you to design the whole system, not just a mode
 **[Day 050: Project 5: Ship and Monitor the Credit Model](Phase_5_ML_in_Production/Day_050_project_ship_and_monitor/project_ship_and_monitor.md)**  
 Close the loop: a trained model becomes a monitored service. *You build:* the D28 model as a FastAPI service, with a tracked training run, a drift report on a shifted batch and a model card.
 
+---
+
+## Appendix primers (outside the 50 days)
+
+- [Python Refresher: Functions, Lists, Dicts and Paths](Appendix_Primers/A01_python_refresher.md)
+- [NumPy and pandas Basics](Appendix_Primers/A02_numpy_pandas.md)
+- [Vectors and Dot Products](Appendix_Primers/A03_vectors_dot_products.md)
+- [Derivatives and Basic Probability](Appendix_Primers/A04_derivatives_probability.md)
+

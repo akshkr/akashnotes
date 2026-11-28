@@ -340,6 +340,10 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
         sid = sm.group(1)
         if day and not sid.startswith(f"day_{day}_"):
             hard.append(f"L{start}: script_id '{sid}' does not start with day_{day}_")
+        leaf = sid.rsplit("/", 1)[-1]
+        if prof is PROFILES["ml"] and leaf in sys.stdlib_module_names:
+            hard.append(f"L{start}: script_id '{sid}' ends in '{leaf}', a standard-library module name: the "
+                        f"extracted {leaf}.py would shadow it (pick another name)")
         groups.setdefault(sid, []).append((start, code))
         if is_frag:
             fragments.add(sid)

@@ -21,7 +21,7 @@ plus the small `tools/` that verify them. It is content only.
 | Course | Folder | Status | Rules |
 |---|---|---|---|
 | AI Engineering (100 days) | `courses/ai/` | live | `courses/ai/CLAUDE.md` |
-| Machine Learning | `courses/ml/` | soon (placeholder) | `courses/ml/README.md` |
+| Machine Learning (50 days) | `courses/ml/` | live | `courses/ml/CLAUDE.md` |
 
 ## 2. Repository map
 ```

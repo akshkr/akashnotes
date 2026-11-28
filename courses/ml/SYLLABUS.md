@@ -86,7 +86,7 @@
 - **Learn:** feature vectors and the dot product; reading weights (sign, size, and why units matter); adding features step by step; what a linear model can't capture (curves, interactions).
 - **Build:** a rentals model on temperature, humidity, wind and hour; compare its test RMSE with D04's one-feature line.
 - **Math:** $\hat{y} = \mathbf{w}\cdot\mathbf{x} + b$. Worked: $\mathbf{w} = (20, -3)$, $\mathbf{x} = (10, 5)$, $b = 40$ gives $\hat{y} = 200 - 15 + 40 = 225$.
-- **Prereqs:** D04, D06 · **Stops at:** categorical features (D14), feature scaling (D09) · **Left out:** the matrix form $\hat{\mathbf{y}} = X\mathbf{w}$; collinearity.
+- **Prereqs:** D04, D06; primer 3 if needed · **Stops at:** categorical features (D14), feature scaling (D09) · **Left out:** the matrix form $\hat{\mathbf{y}} = X\mathbf{w}$; collinearity.
 
 ### D008 · Project 1: a Bike-Share Demand Baseline · `project_bike_share_baseline`
 - **Why:** Put Phase 1 together, end to end, the way you would at work.

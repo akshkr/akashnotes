@@ -193,7 +193,7 @@ dataset's own documentation once it's downloaded.
 | Target | `default payment next month`: 22.1% are 1 |
 | **Undocumented codes** | `EDUCATION` takes 0–6 (0, 5 and 6 aren't documented); `MARRIAGE` takes 0–3 (0 isn't documented); `PAY_0` takes −2…8 |
 | Demographic columns (D48 fairness audit) | `SEX` (1, 2), `EDUCATION`, `MARRIAGE`, `AGE` |
-| ⚠ Codebook meanings (to confirm) | Lessons D23, D26 and D28 state the UCI page's meanings: `EDUCATION` 1 graduate school, 2 university, 3 high school, 4 others; `MARRIAGE` 1 married, 2 single, 3 others; `PAY_0` = the latest month's repayment status, −1 = paid duly, 1–9 = months late. **Not re-verified offline (2026-11-28): the owner should confirm against the UCI page.** The data agrees in direction: the default rate rises from 0.17 at `PAY_0` = −1 to 0.34 at 1 and 0.69 at 2 |
+| Codebook meanings (UCI page, read 2026-11-28) | `SEX` 1 = male, 2 = female; `EDUCATION` 1 graduate school, 2 university, 3 high school, 4 others; `MARRIAGE` 1 married, 2 single, 3 others; `PAY_0` = repayment status in September 2005 (the latest month; `PAY_2`…`PAY_6` go back to April), −1 = pay duly, 1–8 = that many months late, 9 = nine or more. Codes −2 and 0 (PAY), 0/5/6 (EDUCATION) and 0 (MARRIAGE) aren't documented. `LIMIT_BAL` includes family (supplementary) credit, in NT dollars |
 
 **Phase 3 shared protocol (D23–D28; computed 2026-11-28, sklearn 1.9.1).** Every Phase 3 lesson uses this split
 so their numbers line up: drop `ID`, rename the target to `default`, then

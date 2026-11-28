@@ -8,7 +8,7 @@ start with `tools/`.
 A **50-day Machine Learning course for students and aspiring ML engineers** who know basic Python. It
 is short and interactive: each lesson states one idea plainly, works a tiny example by hand, shows 1–2 formulas
 with every symbol explained, lets the reader play with the idea, and ends with one snippet and a quiz. The status is
-**"soon"** in `courses.json`: all 50 lessons are written and reviewed; going live is the owner's call.
+**"live"** in `courses.json` (since 2026-11-28): all 50 lessons and 4 primers are written and reviewed.
 
 - **Stack:** scikit-learn (Phases 1–3), PyTorch (Phase 4), MLflow, FastAPI and NumPy/SciPy (Phase 5).
 - **One project per phase:** bike-share demand (D08), SMS spam filter (D22), credit default (D28),

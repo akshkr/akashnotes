@@ -1,8 +1,8 @@
-# Machine Learning (coming soon)
+# Machine Learning
 
-A 50-day Machine Learning course for students and aspiring ML engineers. It has no published lessons
-yet, so `courses.json` lists it as `"status": "soon"` and the site shows its "coming soon" card (the card's
-copy lives in the `ai-blog` repo, `site-content/tracks/machine-learning.md`).
+A 50-day Machine Learning course for students and aspiring ML engineers, live on the site at `/ml`
+(`courses.json` lists it as `"status": "live"`). Each lesson states one idea, works a tiny example, lets the
+reader play with it, and ends with code and a quiz. Four optional primers sit in `Appendix_Primers/`.
 
 | File | What it is |
 |---|---|
@@ -13,4 +13,5 @@ copy lives in the `ai-blog` repo, `site-content/tracks/machine-learning.md`).
 | [`index.md`](index.md) | the day-by-day table of contents (generated) |
 | [`CLAUDE.md`](CLAUDE.md) | rules for AI assistants working on the course |
 
-Pilot lessons (D04, D12, D30) are being written to test the format before the rest.
+The lessons live in `Phase_<N>_<Name>/Day_<NNN>_<slug>/`; the datasets, each with its `ATTRIBUTION.md`, in
+`datasets/`.

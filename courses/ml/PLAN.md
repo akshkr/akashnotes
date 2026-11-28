@@ -154,7 +154,7 @@ From the review; each item marks a likely trap, not a confirmed fact:
 | Shared protocols per phase (Phase 3 credit split, Phase 4 Fashion-MNIST split, Phase 5 D28 model) in `REFERENCE.md` §3 | done |
 | PyTorch, torchvision, MLflow, FastAPI, Pydantic, SciPy APIs introspected into `REFERENCE.md` | done |
 | Blog: ML lesson pages, phase pages, preview mode, lesson images, KaTeX, all 32 playgrounds | done (blog branch `ml-course`, not pushed) |
-| ⚠ UCI codebook meanings for the credit data (EDUCATION, MARRIAGE, PAY_*, SEX) | owner to confirm |
+| UCI codebook meanings for the credit data (EDUCATION, MARRIAGE, PAY_*, SEX) | verified against the UCI page, 2026-11-28 |
 | Primers (4) | to write |
 | Go live: flip `courses.json` to `"live"` | owner's call |
 

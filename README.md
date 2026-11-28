@@ -6,7 +6,7 @@ repo's `main` branch at build time and renders every course listed in [`courses.
 | Course | Folder | Status | Start here |
 |---|---|---|---|
 | AI Engineering: 100 days from software engineer to AI engineer | [`courses/ai/`](courses/ai/) | live | [Course index](courses/ai/index.md) |
-| Machine Learning | [`courses/ml/`](courses/ml/) | coming soon | [Placeholder](courses/ml/README.md) |
+| Machine Learning: 50 days, from first model to production | [`courses/ml/`](courses/ml/) | live | [Course index](courses/ml/index.md) |
 
 ## Running a lesson's code
 
