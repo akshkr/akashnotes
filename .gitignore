@@ -160,3 +160,20 @@ cython_debug/
 .idea/
 
 .DS_Store
+
+# ── Course content (from the courses tree) ──
+# Scratch artifacts from the course-quality-review / apply-findings workflows
+# (regenerable; the human-readable ANALYSIS_REPORT.md is kept)
+.analysis_findings.json
+.apply_findings.json
+.apply_filelist.json
+.batch5_signoff.json
+
+# Machine-specific Claude settings
+.claude/settings.local.json
+
+# v2 rewrite scratch: plans, reviews, research, and a 1.3 GB verification virtualenv
+.restructure/
+
+# Python bytecode
+*.pyc
