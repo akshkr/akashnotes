@@ -78,7 +78,7 @@ log(`Apply pass done across ${applied.length} file(s).`)
 phase('Verify')
 const check = await agent(
   `Run the course snippet checker and report output verbatim:\n` +
-    `  python3 tools/check_snippets.py --strict\n` +
+    `  python3 tools/check_snippets.py --strict --course=ai\n` +
     `State clearly: did it pass (0 errors, 0 warnings)? If not, list each failing file and the message. ` +
     `Do not edit anything; just report.`,
   { phase: 'Verify', label: 'verify-checker' },

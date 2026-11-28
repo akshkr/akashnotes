@@ -26,6 +26,8 @@ Do NOT propose renumbering or merging days. To add a topic, REPURPOSE a thin or
 redundant day IN PLACE (keep its number; update only that day + neighbours' footers
 + index.md). Renumbering cascades across all files and is rejected by default.
 
+Layout: this repo holds several courses. This workflow covers the AI course, whose files (index.md, REFERENCE.md, GLOSSARY.md, SYLLABUS.md, STYLE_GUIDE.md, its CLAUDE.md, Phase_*/, Appendix_Primers/) live under courses/ai/. Read those names as courses/ai/<name>; tools/ and the report files stay at the repo root.
+
 Authoritative map + facts: index.md (TOC), REFERENCE.md (models/pricing/day map),
 GLOSSARY.md (terms + SWE analogies), CLAUDE.md (rules), IMPROVEMENT_PLAN.md (open
 gaps + an existing swap-map). Read these as needed — they are the source of truth.
@@ -102,7 +104,7 @@ const LENSES = [
   {
     key: 'phase-balance',
     prompt:
-      `Compute days-per-phase (run: for d in Phase_*/; do echo "$(find "$d" -name '*.md'|wc -l) $d"; done). ` +
+      `Compute days-per-phase (run: for d in courses/ai/Phase_*/; do echo "$(find "$d" -name '*.md'|wc -l) $d"; done). ` +
       `Weigh each phase's day-count against its importance to the job-focused intent. Flag ` +
       `imbalances — e.g. a thin phase on a central topic, or a heavy phase on a less ` +
       `job-relevant / ML-research-flavored topic. Propose rebalancing via in-place repurposing, ` +
@@ -120,8 +122,8 @@ const LENSES = [
     key: 'redundancy',
     prompt:
       `Identify day-level REDUNDANCY: topics split across two days as padding (look for "_part" ` +
-      `folders and "Part 1/Part 2"), and near-duplicate days. Run: ls -d Phase_*/Day_*_part* ; ` +
-      `grep -rl "Part 1\\|Part 2" Phase_*/*/*.md . Cross-check the known clusters in ` +
+      `folders and "Part 1/Part 2"), and near-duplicate days. Run: ls -d courses/ai/Phase_*/Day_*_part* ; ` +
+      `grep -rl "Part 1\\|Part 2" courses/ai/Phase_*/*/*.md . Cross-check the known clusters in ` +
       `IMPROVEMENT_PLAN.md (066/067, 069-071, 090/092, 044-046, 051-055). For each, propose ` +
       `collapsing/merging-in-place to free a slot for a gap topic — keep the day NUMBER.`,
   },

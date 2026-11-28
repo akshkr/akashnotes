@@ -1,7 +1,7 @@
 # STYLE_GUIDE: How every v2 lesson is written
 
 This is the contract shared by planners, writers and reviewers. Where this guide is silent, see
-`SYLLABUS_V2.md`. For exact paths and slugs, see `tools/day_map.json`. For APIs, model
+`SYLLABUS.md`. For exact paths and slugs, see `day_map.json`. For APIs, model
 IDs and prices, see `docs/facts_pack/`. For course data, see `DATASET_SPEC.md`.
 
 ## 1. Audience and voice
@@ -23,7 +23,7 @@ IDs and prices, see `docs/facts_pack/`. For course data, see `DATASET_SPEC.md`.
 
 ## 2. File layout and lesson anatomy (exact order and headings)
 
-**Path:** `v2/<phase_dir>/<folder>/<slug>.md`, taken from DAY_MAP.json.
+**Path:** `courses/ai/<phase_dir>/<folder>/<slug>.md`, taken from `day_map.json`.
 
 The H1 is the plain title: `# Structured Outputs: Native JSON Schema & Extraction`.
 After the H1, the sections appear in this order:
@@ -229,7 +229,7 @@ instead of toys whenever it fits. Toy data is allowed only for a "tiny worked ex
 A day that reuses an owned topic links to the owner in one line and adds only what is new.
 
 ## 8. Appendix primers (outside the 100 days)
-**Path:** `v2/Appendix_Primers/<file>.md`.
+**Path:** `courses/ai/Appendix_Primers/<file>.md`.
 
 | File | Topic |
 |---|---|

@@ -1,0 +1,22 @@
+{
+  "repo": "https://github.com/akshkr/akashnotes",
+  "branch": "main",
+  "courses": [
+    {
+      "id": "ai",
+      "code": "AI",
+      "title": "AI Engineering",
+      "root": "courses/ai",
+      "href": "/100-days-ai",
+      "status": "live"
+    },
+    {
+      "id": "ml",
+      "code": "ML",
+      "title": "Machine Learning",
+      "root": "courses/ml",
+      "href": "/ml",
+      "status": "soon"
+    }
+  ]
+}

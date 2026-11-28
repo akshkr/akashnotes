@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
 """
-Course-wide structural QA for the v2 tree (deterministic; no LLM, no network).
+Course-wide structural QA (deterministic; no LLM, no network), for every live course in courses.json.
 
-Usage:  python3 tools/course_qa.py [--digests DIR]
+Usage:  python3 tools/course_qa.py [--course=<id>] [--digests=DIR]
 
-Checks:
+Checks, per course:
   - every relative markdown link in every lesson and primer resolves (reports broken ones,
-    separating links to lessons not written yet, by DAY_MAP, from genuinely wrong paths)
-  - each lesson's "What's Next" links to the next day (D100 is exempt)
+    separating links to lessons not written yet, by the course's day_map.json, from wrong paths)
+  - every relative link stays inside its course folder (the site can't follow it out)
+  - each lesson's "What's Next" links to the next day (the course's last day is exempt)
   - each lesson's At a Glance prerequisites link to earlier days only (no forward prereqs)
---digests DIR also writes one compact digest per lesson (title, At a Glance, H2 outline,
-Key Takeaways, What's Next, script ids) for cheap flow review.
+--digests=DIR also writes one compact digest per lesson (title, At a Glance, H2 outline,
+Key Takeaways, What's Next, script ids) for cheap flow review, under DIR/<course id>/.
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-V2 = ROOT / "v2" if (ROOT / "v2").is_dir() else ROOT   # staging tree before cutover, repo root after
-DAY_MAP = {d["day"]: d for d in json.loads((ROOT / "tools/day_map.json").read_text())}
-_dm_path = lambda d: ROOT / (d["path"] if (ROOT / "v2").is_dir() else d["path"].removeprefix("v2/"))
-PATH_TO_DAY = {str(_dm_path(d).resolve()): n for n, d in DAY_MAP.items()}
+from courses import ROOT, Course, select
+
 LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s#]+)(#[^)\s]*)?\)")
 
 
@@ -44,10 +41,21 @@ def strip_code(text: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    dig = next((Path(a.split("=", 1)[1]) for a in argv if a.startswith("--digests=")), None)
-    files = [f for f in sorted(V2.rglob("Day_*/*.md")) + sorted((V2 / "Appendix_Primers").glob("*.md"))
-             if not ({"archive", ".restructure"} & set(f.relative_to(V2).parts))]   # skip the archived v1 course
-    broken, pending, next_bad, fwd = [], [], [], []
+    dig_root = next((Path(a.split("=", 1)[1]) for a in argv if a.startswith("--digests=")), None)
+    failed = 0
+    for course in select(argv):
+        print(f"== {course.id}: {course.title} ({course.root.relative_to(ROOT)})")
+        failed |= check_course(course, dig_root / course.id if dig_root else None)
+    return failed
+
+
+def check_course(course: Course, dig: Path | None) -> int:
+    day_map = course.day_map()
+    dm_path = lambda d: course.root / d["path"]
+    path_to_day = {str(dm_path(d).resolve()): n for n, d in day_map.items()}
+    last_day = max(day_map, default=0)
+    files = course.lessons() + course.primers()
+    broken, pending, outside, next_bad, fwd = [], [], [], [], []
     for f in files:
         text = strip_code(f.read_text(encoding="utf-8"))
         m = re.search(r"Day_(\d{3})_", str(f))
@@ -57,20 +65,23 @@ def main(argv: list[str]) -> int:
             if tgt.startswith(("http://", "https://", "mailto:")):
                 continue
             p = (f.parent / tgt).resolve()
+            if p != course.root and course.root not in p.parents:
+                outside.append(f"{f.relative_to(ROOT)} -> {tgt}")
+                continue
             if p.exists():
                 continue
-            (pending if str(p) in PATH_TO_DAY else broken).append(f"{f.relative_to(ROOT)} -> {tgt}")
-        if day:
+            (pending if str(p) in path_to_day else broken).append(f"{f.relative_to(ROOT)} -> {tgt}")
+        if day and day_map:
             nxt = section(text, r"What.s Next")
-            if day < 100:
-                want = str(_dm_path(DAY_MAP[day + 1]).resolve())
+            if day < last_day:
+                want = str(dm_path(day_map[day + 1]).resolve())
                 linked = {str((f.parent / t).resolve()) for _, t, _ in LINK_RE.findall(nxt)}
                 if want not in linked:
-                    next_bad.append(f"D{day:03d}: What's Next does not link Day {day + 1} ({DAY_MAP[day + 1]['slug']})")
+                    next_bad.append(f"D{day:03d}: What's Next does not link Day {day + 1} ({day_map[day + 1]['slug']})")
             glance = section(text, r"At a Glance")
             pre = next((ln for ln in glance.splitlines() if "Prerequisites" in ln), "")
             for _, t, _ in LINK_RE.findall(pre):
-                n = PATH_TO_DAY.get(str((f.parent / t).resolve()))
+                n = path_to_day.get(str((f.parent / t).resolve()))
                 if n and n >= day:
                     fwd.append(f"D{day:03d}: prerequisite links forward to Day {n}")
             if dig:
@@ -87,13 +98,16 @@ def main(argv: list[str]) -> int:
     for b in broken:
         print("  BROKEN", b)
     print(f"links to lessons not written yet: {len(pending)}")
+    print(f"links that leave the course folder: {len(outside)}")
+    for b in outside:
+        print("  OUTSIDE", b)
     print(f"What's Next problems: {len(next_bad)}")
     for b in next_bad:
         print("  NEXT", b)
     print(f"forward prerequisites: {len(fwd)}")
     for b in fwd:
         print("  FWD", b)
-    return 1 if broken or next_bad or fwd else 0
+    return 1 if broken or outside or next_bad or fwd else 0
 
 
 if __name__ == "__main__":

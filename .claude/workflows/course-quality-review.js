@@ -15,7 +15,7 @@ export const meta = {
 // ---------------------------------------------------------------------------
 // CONFIG (via `args`)
 //   args undefined                         -> review all 100 lessons
-//   args = ["Phase_x/.../a.md", "..."]     -> review exactly those files
+//   args = ["courses/ai/Phase_x/.../a.md", "..."]     -> review exactly those files
 //   args = { paths?, limit?, apply?, debateSeverity? }
 //     paths          : explicit file list (skips discovery)
 //     limit          : cap number of lessons (great for a pilot run)
@@ -53,6 +53,8 @@ INVARIANT 2 — The reader has LITTLE/NO ML background.
 GATEKEEPER RULE: an "improvement" that makes a lesson MORE correct but also more
 ML-theoretical, jargon-heavy, or harder for a non-ML SWE is a REGRESSION. Reject
 it. Correctness and simplicity must both hold.
+
+Layout: this repo holds several courses. This workflow covers the AI course, whose files (index.md, REFERENCE.md, GLOSSARY.md, SYLLABUS.md, STYLE_GUIDE.md, its CLAUDE.md, Phase_*/, Appendix_Primers/) live under courses/ai/. Read those names as courses/ai/<name>; tools/ and the report files stay at the repo root.
 
 Authoritative facts (model IDs, pricing, library versions, day map) live in
 REFERENCE.md — treat it as the source of truth and flag any lesson that drifts.
@@ -157,7 +159,7 @@ if (cfg.paths && cfg.paths.length) {
 } else {
   const disc = await agent(
     `List every course lesson markdown file in this repo. Run:\n` +
-      `  find Phase_* -name "*.md" -type f | sort\n` +
+      `  find courses/ai/Phase_* -name "*.md" -type f | sort\n` +
       `Return the paths as a JSON array under "lessons". ` +
       (cfg.limit ? `Return only the FIRST ${cfg.limit} after sorting.` : `Return all of them.`),
     {
@@ -396,7 +398,7 @@ const applied = await parallel(
 // Verify nothing broke the renderer contract.
 const check = await agent(
   `Run the snippet checker and report the result verbatim:\n` +
-    `  python3 tools/check_snippets.py --strict\n` +
+    `  python3 tools/check_snippets.py --strict --course=ai\n` +
     `State clearly whether it passed (0 errors) or which files failed.`,
   { phase: 'Apply', label: 'verify-checker' },
 )

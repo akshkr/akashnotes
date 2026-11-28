@@ -13,13 +13,22 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      # courses.json is the contract with the site: list every course and check each folder exists.
+      - name: Course list
+        run: python tools/courses.py
       # Stdlib only. Checks fences, script_id rules, stitched-import bugs, deprecated APIs,
-      # the lesson template and the 2-hour day budget (capstones auto-detected).
+      # the lesson template and the 2-hour day budget (capstones auto-detected), in every course.
       - name: Lesson gate
         run: python tools/lesson_check.py . --budget --quiet
-      # Internal links resolve, each What's Next links the next day, no forward prerequisites.
+      # Per live course: internal links resolve and stay in the course, each What's Next links
+      # the next day, no forward prerequisites.
       - name: Course QA
         run: python tools/course_qa.py
+      # Each course's index.md is generated from its SYLLABUS.md; fail if someone hand-edited it.
+      - name: Index is up to date
+        run: |
+          python tools/build_index.py
+          git diff --exit-code -- 'courses/*/index.md'
 
   diagrams:
     runs-on: ubuntu-latest

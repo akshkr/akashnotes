@@ -2,6 +2,19 @@
 
 Notable changes to the course content. Newest first.
 
+## 2026-11-28 (the repo holds several courses)
+
+- **The course moved into `courses/ai/`.** The repo now holds several courses, listed in the root
+  `courses.json` (the site reads it). Lessons, primers, the dataset and every course doc moved
+  unchanged, so relative links and lesson URLs on the site are the same. A Machine Learning
+  placeholder sits in `courses/ml/`.
+- `SYLLABUS_V2.md` is now `SYLLABUS.md`, and `tools/day_map.json` is now `day_map.json` in this folder.
+  `docs/facts_pack/`, `docs/old_to_new_map.csv` and `docs/REVAMP_PLAN.md` moved to this folder's `docs/`.
+- The tools take `--course=<id>` (default: every live course). `run_scripts.py` extracts into
+  `/tmp/run_scripts/<course>/` and sets `ORBIT_DATA` to `courses/ai/datasets/orbit`.
+- The course's assistant rules moved to `courses/ai/CLAUDE.md`; the root `CLAUDE.md` holds the
+  repo-wide rules. The one-off v1→v2 cutover script is kept in `docs/history/`.
+
 ## 2026-11 (v2: full re-sequence and rewrite)
 
 - **The whole course was redesigned and rewritten (v2).** It still has 100 days, now in 12 phases.

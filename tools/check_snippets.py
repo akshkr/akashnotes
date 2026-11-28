@@ -21,7 +21,8 @@ Two checks, both stdlib-only (no deps, no network, no API keys):
 
 Exit code is non-zero if any check fails, so it can gate CI.
 
-Usage:  python tools/check_snippets.py [root_dir]
+Usage:  python tools/check_snippets.py [--strict] [--course=<id> | course_dir]
+        (default: every live course in courses.json)
 """
 from __future__ import annotations
 
@@ -118,11 +119,13 @@ def check_file(path: Path) -> tuple[list[str], list[str]]:
 def main(argv: list[str]) -> int:
     strict = "--strict" in argv  # treat parse warnings as failures too
     args = [a for a in argv[1:] if not a.startswith("-")]
-    root = Path(args[0]) if args else Path(__file__).resolve().parent.parent
-    md_files = sorted(root.glob("Phase_*/Day_*/*.md"))
+    from courses import ROOT, select
+    roots = [Path(args[0])] if args else [c.root for c in select(argv)]
+    md_files = [f for r in roots for f in sorted(r.glob("Phase_*/Day_*/*.md"))]
     if not md_files:
-        print(f"No lesson files found under {root}", file=sys.stderr)
+        print(f"No lesson files found under {', '.join(map(str, roots))}", file=sys.stderr)
         return 2
+    root = ROOT if not args else roots[0]
 
     hard_total = 0
     soft_total = 0

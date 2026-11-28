@@ -5,12 +5,12 @@ Extract a lesson's stitched scripts and run every one that needs no API key or n
 Usage:
     python3 tools/run_scripts.py <lesson.md> [--python PATH] [--timeout SECONDS]
 
-- Extracts each script_id group (via lesson_check.py --extract) into /tmp/run_scripts/<Day_NNN>/.
+- Extracts each script_id group (via lesson_check.py --extract) into /tmp/run_scripts/<course>/<Day_NNN>/.
 - Runs EVERY script. Failures caused only by a missing API key or an unavailable service
   (Postgres/Redis/Docker/Ollama, network) are reported as "needs key/service", not as failures.
   Introspect the SDK calls in those scripts instead.
-- Sets ORBIT_DATA to the course dataset. A timeout is reported separately: servers are
-  supposed to keep running.
+- Sets the course's dataset env var (ORBIT_DATA for the AI course, tools/courses.py DATA_ENV) to
+  the course's dataset folder. A timeout is reported separately: servers are supposed to keep running.
 Exit code is 1 if any runnable script fails.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from courses import DATA_ENV, ROOT, course_of
 # Failures caused only by the missing API key / unreachable service are reported separately.
 NEEDS_ENV_RE = re.compile(r"OPENAI_API_KEY|ANTHROPIC_API_KEY|api_key|Missing credentials|AuthenticationError|"
                           r"LMNotConfiguredError|APIConnectionError|Connection refused|ConnectionRefusedError|"
@@ -44,13 +44,16 @@ def main(argv: list[str]) -> int:
               str(ROOT / ".restructure/v2/venv/bin/python") if (ROOT / ".restructure/v2/venv/bin/python").exists()
               else sys.executable)
     tmo = int(next((a.split("=", 1)[1] for a in argv if a.startswith("--timeout=")), "45"))
+    course = course_of(lesson)
     tag = (re.search(r"Day_\d{3}", str(lesson)) or re.search(r"[^/]+(?=\.md$)", str(lesson))).group(0)
-    out = Path("/tmp/run_scripts") / tag
+    out = Path("/tmp/run_scripts") / (course.id if course else "_") / tag
     shutil.rmtree(out, ignore_errors=True)
     subprocess.run([sys.executable, str(ROOT / "tools/lesson_check.py"), str(lesson), "--no-template",
                     "--quiet", f"--extract={out}"], capture_output=True, text=True)
-    course = ROOT / "v2" if (ROOT / "v2").is_dir() else ROOT   # staging tree before cutover, repo root after
-    env = dict(os.environ, ORBIT_DATA=str(course / "datasets/orbit"))
+    env = dict(os.environ)
+    if course and course.id in DATA_ENV:
+        var, rel = DATA_ENV[course.id]
+        env[var] = str(course.root / rel)
     ok, failed, timed, api = [], [], [], []
     # Run in DOCUMENT order (first appearance of each script_id), the order a learner follows;
     # later scripts often read files that earlier ones wrote (e.g. runs/cases.jsonl).

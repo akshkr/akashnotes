@@ -10,3 +10,7 @@
 
 # v2 rewrite scratch: plans, reviews, research, and a 1.3 GB verification virtualenv
 .restructure/
+
+# Python bytecode
+__pycache__/
+*.pyc

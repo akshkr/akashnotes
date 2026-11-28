@@ -296,12 +296,15 @@ db = sqlite3.connect(DATA_DIR / "issues" / "orbit.db")
 print(len(docs), len(issues), db.execute("SELECT COUNT(*) FROM comments").fetchone()[0])  # 45 240 504
 ```
 
-The default, `datasets/orbit`, is relative to the repository root, which is where the dataset lives
-after cutover. Until then it sits at `v2/datasets/orbit/`, so run lessons with:
+The default, `datasets/orbit`, is relative to the working directory. In your own project, copy this
+folder to `datasets/orbit/`. In this repo it lives in the AI course folder, so from the repo root run
+lessons with:
 
 ```bash
-export ORBIT_DATA=v2/datasets/orbit
+export ORBIT_DATA=courses/ai/datasets/orbit
 ```
+
+(`tools/run_scripts.py` sets this for you.)
 
 ## Consistency checks
 

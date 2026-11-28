@@ -166,5 +166,5 @@ Retiring audio models: `whisper-1` and `gpt-4o-*-transcribe` shut down on 2027-0
 | 11 | 97–100 | Career Launch |
 
 Capstone releases: **R1 D22 · R2 D34 · R3 D61–62 · R4 D76 · R5 D89–90**. Exact paths and slugs
-are in `tools/day_map.json`. Before writing a cross-reference or a What's Next footer,
+are in `day_map.json` (in this course folder). Before writing a cross-reference or a What's Next footer,
 check the target day against this table.
