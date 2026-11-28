@@ -1,0 +1,502 @@
+[
+ {
+  "day": 1,
+  "title": "When to Use Machine Learning (and When Not To)",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "when_to_use_ml",
+  "folder": "Day_001_when_to_use_ml",
+  "path": "Phase_1_Foundations/Day_001_when_to_use_ml/when_to_use_ml.md",
+  "script_id_prefix": "day_001_when_to_use_ml/"
+ },
+ {
+  "day": 2,
+  "title": "Set Up Python, NumPy, pandas and matplotlib",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "setup_python_toolkit",
+  "folder": "Day_002_setup_python_toolkit",
+  "path": "Phase_1_Foundations/Day_002_setup_python_toolkit/setup_python_toolkit.md",
+  "script_id_prefix": "day_002_setup_python_toolkit/"
+ },
+ {
+  "day": 3,
+  "title": "Explore Data Before Modelling",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "explore_data",
+  "folder": "Day_003_explore_data",
+  "path": "Phase_1_Foundations/Day_003_explore_data/explore_data.md",
+  "script_id_prefix": "day_003_explore_data/"
+ },
+ {
+  "day": 4,
+  "title": "Fit Your First Model: a Straight Line",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "first_model_straight_line",
+  "folder": "Day_004_first_model_straight_line",
+  "path": "Phase_1_Foundations/Day_004_first_model_straight_line/first_model_straight_line.md",
+  "script_id_prefix": "day_004_first_model_straight_line/"
+ },
+ {
+  "day": 5,
+  "title": "Measure Error: MSE, RMSE and MAE",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "measuring_error",
+  "folder": "Day_005_measuring_error",
+  "path": "Phase_1_Foundations/Day_005_measuring_error/measuring_error.md",
+  "script_id_prefix": "day_005_measuring_error/"
+ },
+ {
+  "day": 6,
+  "title": "Split Data Without Leaking",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "splitting_without_leakage",
+  "folder": "Day_006_splitting_without_leakage",
+  "path": "Phase_1_Foundations/Day_006_splitting_without_leakage/splitting_without_leakage.md",
+  "script_id_prefix": "day_006_splitting_without_leakage/"
+ },
+ {
+  "day": 7,
+  "title": "Use Many Features: Multiple Linear Regression",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "multiple_linear_regression",
+  "folder": "Day_007_multiple_linear_regression",
+  "path": "Phase_1_Foundations/Day_007_multiple_linear_regression/multiple_linear_regression.md",
+  "script_id_prefix": "day_007_multiple_linear_regression/"
+ },
+ {
+  "day": 8,
+  "title": "Project 1: a Bike-Share Demand Baseline",
+  "phase": 1,
+  "phase_dir": "Phase_1_Foundations",
+  "slug": "project_bike_share_baseline",
+  "folder": "Day_008_project_bike_share_baseline",
+  "path": "Phase_1_Foundations/Day_008_project_bike_share_baseline/project_bike_share_baseline.md",
+  "script_id_prefix": "day_008_project_bike_share_baseline/"
+ },
+ {
+  "day": 9,
+  "title": "Gradient Descent, and Why Scaling Matters",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "gradient_descent_and_scaling",
+  "folder": "Day_009_gradient_descent_and_scaling",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_009_gradient_descent_and_scaling/gradient_descent_and_scaling.md",
+  "script_id_prefix": "day_009_gradient_descent_and_scaling/"
+ },
+ {
+  "day": 10,
+  "title": "Spot Overfitting with Cross-Validation",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "overfitting_and_cross_validation",
+  "folder": "Day_010_overfitting_and_cross_validation",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_010_overfitting_and_cross_validation/overfitting_and_cross_validation.md",
+  "script_id_prefix": "day_010_overfitting_and_cross_validation/"
+ },
+ {
+  "day": 11,
+  "title": "Regularize with Ridge and Lasso",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "ridge_and_lasso",
+  "folder": "Day_011_ridge_and_lasso",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_011_ridge_and_lasso/ridge_and_lasso.md",
+  "script_id_prefix": "day_011_ridge_and_lasso/"
+ },
+ {
+  "day": 12,
+  "title": "Logistic Regression",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "logistic_regression",
+  "folder": "Day_012_logistic_regression",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_012_logistic_regression/logistic_regression.md",
+  "script_id_prefix": "day_012_logistic_regression/"
+ },
+ {
+  "day": 13,
+  "title": "Classification Metrics and Thresholds",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "classification_metrics",
+  "folder": "Day_013_classification_metrics",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_013_classification_metrics/classification_metrics.md",
+  "script_id_prefix": "day_013_classification_metrics/"
+ },
+ {
+  "day": 14,
+  "title": "Imbalanced Classes: ROC and PR Curves",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "imbalanced_classes",
+  "folder": "Day_014_imbalanced_classes",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_014_imbalanced_classes/imbalanced_classes.md",
+  "script_id_prefix": "day_014_imbalanced_classes/"
+ },
+ {
+  "day": 15,
+  "title": "Prepare Messy Tabular Data",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "tabular_preprocessing",
+  "folder": "Day_015_tabular_preprocessing",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_015_tabular_preprocessing/tabular_preprocessing.md",
+  "script_id_prefix": "day_015_tabular_preprocessing/"
+ },
+ {
+  "day": 16,
+  "title": "Predict by Distance: k-Nearest Neighbours",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "k_nearest_neighbours",
+  "folder": "Day_016_k_nearest_neighbours",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_016_k_nearest_neighbours/k_nearest_neighbours.md",
+  "script_id_prefix": "day_016_k_nearest_neighbours/"
+ },
+ {
+  "day": 17,
+  "title": "Group Unlabeled Data with k-Means",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "k_means_clustering",
+  "folder": "Day_017_k_means_clustering",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_017_k_means_clustering/k_means_clustering.md",
+  "script_id_prefix": "day_017_k_means_clustering/"
+ },
+ {
+  "day": 18,
+  "title": "Compress Features with PCA",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "pca",
+  "folder": "Day_018_pca",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_018_pca/pca.md",
+  "script_id_prefix": "day_018_pca/"
+ },
+ {
+  "day": 19,
+  "title": "Turn Text into Features: Bag-of-Words and TF-IDF",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "text_features_tfidf",
+  "folder": "Day_019_text_features_tfidf",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_019_text_features_tfidf/text_features_tfidf.md",
+  "script_id_prefix": "day_019_text_features_tfidf/"
+ },
+ {
+  "day": 20,
+  "title": "Project 2: an SMS Spam Filter",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "project_sms_spam_filter",
+  "folder": "Day_020_project_sms_spam_filter",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_020_project_sms_spam_filter/project_sms_spam_filter.md",
+  "script_id_prefix": "day_020_project_sms_spam_filter/"
+ },
+ {
+  "day": 21,
+  "title": "How a Decision Tree Picks a Split",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "decision_tree_splits",
+  "folder": "Day_021_decision_tree_splits",
+  "path": "Phase_3_Trees_and_Ensembles/Day_021_decision_tree_splits/decision_tree_splits.md",
+  "script_id_prefix": "day_021_decision_tree_splits/"
+ },
+ {
+  "day": 22,
+  "title": "Control Tree Depth; Regression Trees",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "tree_depth_and_regression_trees",
+  "folder": "Day_022_tree_depth_and_regression_trees",
+  "path": "Phase_3_Trees_and_Ensembles/Day_022_tree_depth_and_regression_trees/tree_depth_and_regression_trees.md",
+  "script_id_prefix": "day_022_tree_depth_and_regression_trees/"
+ },
+ {
+  "day": 23,
+  "title": "Bagging and Random Forests",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "random_forests",
+  "folder": "Day_023_random_forests",
+  "path": "Phase_3_Trees_and_Ensembles/Day_023_random_forests/random_forests.md",
+  "script_id_prefix": "day_023_random_forests/"
+ },
+ {
+  "day": 24,
+  "title": "Boosting: Learning from Mistakes",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "boosting",
+  "folder": "Day_024_boosting",
+  "path": "Phase_3_Trees_and_Ensembles/Day_024_boosting/boosting.md",
+  "script_id_prefix": "day_024_boosting/"
+ },
+ {
+  "day": 25,
+  "title": "Gradient-Boosted Trees in Practice",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "gradient_boosted_trees",
+  "folder": "Day_025_gradient_boosted_trees",
+  "path": "Phase_3_Trees_and_Ensembles/Day_025_gradient_boosted_trees/gradient_boosted_trees.md",
+  "script_id_prefix": "day_025_gradient_boosted_trees/"
+ },
+ {
+  "day": 26,
+  "title": "Explain a Model's Predictions",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "explaining_models",
+  "folder": "Day_026_explaining_models",
+  "path": "Phase_3_Trees_and_Ensembles/Day_026_explaining_models/explaining_models.md",
+  "script_id_prefix": "day_026_explaining_models/"
+ },
+ {
+  "day": 27,
+  "title": "Tune Within a Budget",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "tuning_within_a_budget",
+  "folder": "Day_027_tuning_within_a_budget",
+  "path": "Phase_3_Trees_and_Ensembles/Day_027_tuning_within_a_budget/tuning_within_a_budget.md",
+  "script_id_prefix": "day_027_tuning_within_a_budget/"
+ },
+ {
+  "day": 28,
+  "title": "Project 3: a Credit-Default Model",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "project_credit_default",
+  "folder": "Day_028_project_credit_default",
+  "path": "Phase_3_Trees_and_Ensembles/Day_028_project_credit_default/project_credit_default.md",
+  "script_id_prefix": "day_028_project_credit_default/"
+ },
+ {
+  "day": 29,
+  "title": "From Neurons to a Multilayer Perceptron",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "neurons_to_mlp",
+  "folder": "Day_029_neurons_to_mlp",
+  "path": "Phase_4_Deep_Learning/Day_029_neurons_to_mlp/neurons_to_mlp.md",
+  "script_id_prefix": "day_029_neurons_to_mlp/"
+ },
+ {
+  "day": 30,
+  "title": "Backpropagation by Hand",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "backpropagation_by_hand",
+  "folder": "Day_030_backpropagation_by_hand",
+  "path": "Phase_4_Deep_Learning/Day_030_backpropagation_by_hand/backpropagation_by_hand.md",
+  "script_id_prefix": "day_030_backpropagation_by_hand/"
+ },
+ {
+  "day": 31,
+  "title": "PyTorch Basics: Tensors and Autograd",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "pytorch_tensors_autograd",
+  "folder": "Day_031_pytorch_tensors_autograd",
+  "path": "Phase_4_Deep_Learning/Day_031_pytorch_tensors_autograd/pytorch_tensors_autograd.md",
+  "script_id_prefix": "day_031_pytorch_tensors_autograd/"
+ },
+ {
+  "day": 32,
+  "title": "The Training Loop",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "training_loop",
+  "folder": "Day_032_training_loop",
+  "path": "Phase_4_Deep_Learning/Day_032_training_loop/training_loop.md",
+  "script_id_prefix": "day_032_training_loop/"
+ },
+ {
+  "day": 33,
+  "title": "Losses, Logits and Softmax",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "losses_logits_softmax",
+  "folder": "Day_033_losses_logits_softmax",
+  "path": "Phase_4_Deep_Learning/Day_033_losses_logits_softmax/losses_logits_softmax.md",
+  "script_id_prefix": "day_033_losses_logits_softmax/"
+ },
+ {
+  "day": 34,
+  "title": "Optimizers and Learning-Rate Schedules",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "optimizers_and_schedules",
+  "folder": "Day_034_optimizers_and_schedules",
+  "path": "Phase_4_Deep_Learning/Day_034_optimizers_and_schedules/optimizers_and_schedules.md",
+  "script_id_prefix": "day_034_optimizers_and_schedules/"
+ },
+ {
+  "day": 35,
+  "title": "Keep Deep Nets Trainable",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "trainable_deep_nets",
+  "folder": "Day_035_trainable_deep_nets",
+  "path": "Phase_4_Deep_Learning/Day_035_trainable_deep_nets/trainable_deep_nets.md",
+  "script_id_prefix": "day_035_trainable_deep_nets/"
+ },
+ {
+  "day": 36,
+  "title": "Regularize Networks: Dropout and Weight Decay",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "dropout_and_weight_decay",
+  "folder": "Day_036_dropout_and_weight_decay",
+  "path": "Phase_4_Deep_Learning/Day_036_dropout_and_weight_decay/dropout_and_weight_decay.md",
+  "script_id_prefix": "day_036_dropout_and_weight_decay/"
+ },
+ {
+  "day": 37,
+  "title": "Convolutional Networks",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "convolutional_networks",
+  "folder": "Day_037_convolutional_networks",
+  "path": "Phase_4_Deep_Learning/Day_037_convolutional_networks/convolutional_networks.md",
+  "script_id_prefix": "day_037_convolutional_networks/"
+ },
+ {
+  "day": 38,
+  "title": "Build a CNN Image Classifier",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "cnn_image_classifier",
+  "folder": "Day_038_cnn_image_classifier",
+  "path": "Phase_4_Deep_Learning/Day_038_cnn_image_classifier/cnn_image_classifier.md",
+  "script_id_prefix": "day_038_cnn_image_classifier/"
+ },
+ {
+  "day": 39,
+  "title": "Transfer Learning",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "transfer_learning",
+  "folder": "Day_039_transfer_learning",
+  "path": "Phase_4_Deep_Learning/Day_039_transfer_learning/transfer_learning.md",
+  "script_id_prefix": "day_039_transfer_learning/"
+ },
+ {
+  "day": 40,
+  "title": "Embeddings: Tokens as Vectors",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "embeddings",
+  "folder": "Day_040_embeddings",
+  "path": "Phase_4_Deep_Learning/Day_040_embeddings/embeddings.md",
+  "script_id_prefix": "day_040_embeddings/"
+ },
+ {
+  "day": 41,
+  "title": "Self-Attention from Scratch",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "self_attention",
+  "folder": "Day_041_self_attention",
+  "path": "Phase_4_Deep_Learning/Day_041_self_attention/self_attention.md",
+  "script_id_prefix": "day_041_self_attention/"
+ },
+ {
+  "day": 42,
+  "title": "Project 4: a Clothing-Image Classifier",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "project_clothing_classifier",
+  "folder": "Day_042_project_clothing_classifier",
+  "path": "Phase_4_Deep_Learning/Day_042_project_clothing_classifier/project_clothing_classifier.md",
+  "script_id_prefix": "day_042_project_clothing_classifier/"
+ },
+ {
+  "day": 43,
+  "title": "From Notebook to Reproducible Script",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "reproducible_training",
+  "folder": "Day_043_reproducible_training",
+  "path": "Phase_5_ML_in_Production/Day_043_reproducible_training/reproducible_training.md",
+  "script_id_prefix": "day_043_reproducible_training/"
+ },
+ {
+  "day": 44,
+  "title": "Track Experiments",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "experiment_tracking",
+  "folder": "Day_044_experiment_tracking",
+  "path": "Phase_5_ML_in_Production/Day_044_experiment_tracking/experiment_tracking.md",
+  "script_id_prefix": "day_044_experiment_tracking/"
+ },
+ {
+  "day": 45,
+  "title": "Validate for Production Data",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "production_validation",
+  "folder": "Day_045_production_validation",
+  "path": "Phase_5_ML_in_Production/Day_045_production_validation/production_validation.md",
+  "script_id_prefix": "day_045_production_validation/"
+ },
+ {
+  "day": 46,
+  "title": "Serve a Model Behind an API",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "serving_a_model",
+  "folder": "Day_046_serving_a_model",
+  "path": "Phase_5_ML_in_Production/Day_046_serving_a_model/serving_a_model.md",
+  "script_id_prefix": "day_046_serving_a_model/"
+ },
+ {
+  "day": 47,
+  "title": "Detect Drift",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "drift_detection",
+  "folder": "Day_047_drift_detection",
+  "path": "Phase_5_ML_in_Production/Day_047_drift_detection/drift_detection.md",
+  "script_id_prefix": "day_047_drift_detection/"
+ },
+ {
+  "day": 48,
+  "title": "Fairness and Model Cards",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "fairness_and_model_cards",
+  "folder": "Day_048_fairness_and_model_cards",
+  "path": "Phase_5_ML_in_Production/Day_048_fairness_and_model_cards/fairness_and_model_cards.md",
+  "script_id_prefix": "day_048_fairness_and_model_cards/"
+ },
+ {
+  "day": 49,
+  "title": "Design an ML System",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "ml_system_design",
+  "folder": "Day_049_ml_system_design",
+  "path": "Phase_5_ML_in_Production/Day_049_ml_system_design/ml_system_design.md",
+  "script_id_prefix": "day_049_ml_system_design/"
+ },
+ {
+  "day": 50,
+  "title": "Project 5: Ship and Monitor the Credit Model",
+  "phase": 5,
+  "phase_dir": "Phase_5_ML_in_Production",
+  "slug": "project_ship_and_monitor",
+  "folder": "Day_050_project_ship_and_monitor",
+  "path": "Phase_5_ML_in_Production/Day_050_project_ship_and_monitor/project_ship_and_monitor.md",
+  "script_id_prefix": "day_050_project_ship_and_monitor/"
+ }
+]

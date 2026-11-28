@@ -7,6 +7,11 @@ Usage:
                                    [--links-final] [--no-template] [--quiet]
                                    [--extract=DIR]   # write each stitched script_id to DIR/<script_id>.py
 
+Each course has its own profile (PROFILES below, picked by the lesson's folder via courses.json): the
+AI course's template, deprecated-API list and budget are described here; the ML course swaps in its own
+template (the "idea in one picture" callout, an Interview check on non-setup/project days), its
+scikit-learn/PyTorch/pandas watch-list, a 1,800-2,500-word core (max 2,800) and 2 + 1 exercises.
+
 Checks (HARD = non-zero exit, warn = printed only):
   HARD  fence parity: every ``` opener has a closer
   HARD  python: every block starts with `# script_id: day_NNN_<slug>/<name>` (or carries `# fragment`)
@@ -33,6 +38,7 @@ Checks (HARD = non-zero exit, warn = printed only):
 from __future__ import annotations
 
 import ast
+import json
 import os
 import re
 import shutil
@@ -43,7 +49,7 @@ import textwrap
 import urllib.request
 from pathlib import Path
 
-FENCE_RE = re.compile(r"^```([A-Za-z0-9_+-]*)\s*$")
+FENCE_RE = re.compile(r"^```([A-Za-z0-9_+-]*)(?:[ \t]+\S[^`]*)?\s*$")   # an info string may follow: ```toy quiz
 SCRIPT_ID_RE = re.compile(r"^#\s*script_id:\s*(\S+)\s*$")
 DAY_DIR_RE = re.compile(r"Day_(\d{3})_")
 LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -76,6 +82,116 @@ DEPRECATED = [
     (re.compile(r"from langchain\.agents import .*AgentExecutor"), "legacy LangChain AgentExecutor"),
     (re.compile(r"\./main -m|\bconvert\.py\b"), "old llama.cpp binary names"),
 ]
+
+# The ML course (courses/ml): its own anatomy (STYLE_GUIDE §2 there, v2: short lessons with playgrounds) and
+# API watch-list, each entry verified against the pinned libraries in courses/ml/REFERENCE.md.
+ML_TEMPLATE = [
+    ("H1 title", re.compile(r"^# \S", re.M)),
+    ("The idea", re.compile(r"^## The idea\s*$", re.I | re.M)),
+    ("In code", re.compile(r"^## In code\s*$", re.I | re.M)),
+    ("Quick check", re.compile(r"^## Quick check\s*$", re.I | re.M)),
+    ("Next", re.compile(r"^## Next\s*$", re.I | re.M)),
+]
+# Required on every ML day except setup and project days (folders named *setup* or *project*).
+ML_CONCEPT = [
+    ("A tiny example", re.compile(r"^## A tiny example\s*$", re.I | re.M)),
+    ("Try it", re.compile(r"^## Try it\s*$", re.I | re.M)),
+]
+# The playgrounds the site renders (ai-blog components/lesson/toys.ts); STYLE_GUIDE §5 documents their settings.
+ML_TOYS = {"line-fit", "sigmoid", "backprop", "quiz"}
+ML_DEPRECATED = [
+    (re.compile(r"squared\s*=\s*False"), "mean_squared_error(squared=False) is gone (scikit-learn 1.9) — use root_mean_squared_error"),
+    (re.compile(r"OneHotEncoder\([^)]*\bsparse\s*="), "OneHotEncoder(sparse=) — use sparse_output="),
+    (re.compile(r"multi_class\s*="), "LogisticRegression(multi_class=) was removed — multinomial is automatic"),
+    (re.compile(r"LogisticRegression\([^)]*\bpenalty\s*="), "LogisticRegression(penalty=) is deprecated since 1.8 (removed in 1.10) — use l1_ratio and C"),
+    (re.compile(r"\bpretrained\s*=\s*True"), "torchvision pretrained=True — use weights=<Model>_Weights.DEFAULT (⚠ verify when Phase 4 is written)"),
+    (re.compile(r"\binplace\s*=\s*True"), "pandas inplace=True — reassign instead (Copy-on-Write habits, pandas 3)"),
+    (re.compile(r"matplotlib\.use\("), "don't hard-code a matplotlib backend; the checks set MPLBACKEND"),
+    (re.compile(r"@validator\("), "Pydantic v1 @validator — use @field_validator"),
+    (re.compile(r"@app\.on_event\("), "FastAPI @app.on_event — use lifespan"),
+]
+
+PROFILES = {
+    "ai": {"template": TEMPLATE, "deprecated": DEPRECATED, "core": (2000, 3000, 3300), "solutions": (4, 5), "concept": False},
+    # No word budget for ML (v2): each lesson is as long as its idea needs. Only the script count is capped.
+    "ml": {"template": ML_TEMPLATE, "deprecated": ML_DEPRECATED, "core": None, "solutions": None, "concept": True},
+}
+
+
+def check_prices(text: str) -> list[str]:
+    """ML lessons render $…$ as math, so an unescaped price pair ("$500 … $480") becomes a garbled formula.
+    Flags an inline-math span, within one paragraph outside code, that reads like prose (two plain words) or
+    starts with a price followed by text. Write prices as \\$500."""
+    errs, para, in_code = [], [], False
+    def scan(lines: list[str]) -> None:
+        body = " ".join(lines)
+        for m in re.finditer(r"(?<![\\$])\$(?!\$)([^$]+?)(?<![\\$])\$", body):
+            inner = m.group(1)
+            if "\\" in inner:
+                continue                                   # LaTeX commands: real math
+            if re.search(r"[A-Za-z]{3,}\s+[A-Za-z]{3,}", inner) or re.match(r"\d[\d,.]*\s+[A-Za-z]", inner):
+                errs.append(f"math: '${inner[:40]}…$' reads like prose; escape prices as \\$ (e.g. \\$500)")
+    for line in text.splitlines():
+        if line.startswith("```"):
+            in_code = not in_code
+            scan(para); para = []
+            continue
+        if in_code:
+            continue
+        if line.strip():
+            para.append(line)
+        else:
+            scan(para); para = []
+    scan(para)
+    return errs
+
+
+def check_toys(text: str) -> list[str]:
+    """ML playground fences: a known name, valid JSON settings, one in "Try it" and a quiz in "Quick check"."""
+    errs = []
+    sections = {m.group(1).strip().lower(): m.start() for m in re.finditer(r"^## (.+)$", text, re.M)}
+    def section_of(pos: int) -> str:
+        best = ""
+        for name, at in sections.items():
+            if at <= pos and (not best or at > sections[best]):
+                best = name
+        return best
+    found: dict[str, list[str]] = {}
+    for m in re.finditer(r"^```toy[ \t]+(\S+)[^\n]*\n(.*?)^```\s*$", text, re.M | re.S):
+        name, body = m.group(1), m.group(2).strip()
+        if name not in ML_TOYS:
+            errs.append(f"playground: unknown toy '{name}' (known: {', '.join(sorted(ML_TOYS))})")
+            continue
+        try:
+            props = json.loads(body) if body else {}
+        except json.JSONDecodeError as e:
+            errs.append(f"playground '{name}': settings aren't valid JSON ({e.msg}, line {e.lineno})")
+            continue
+        if name == "quiz":
+            qs = props.get("questions") if isinstance(props, dict) else None
+            if not isinstance(qs, list) or not qs:
+                errs.append("playground 'quiz': needs a non-empty 'questions' list")
+            for i, q in enumerate(qs or [], 1):
+                ok = isinstance(q, dict) and isinstance(q.get("options"), list) and isinstance(q.get("answer"), int) \
+                    and 0 <= q["answer"] < len(q["options"]) and q.get("q") and q.get("why")
+                if not ok:
+                    errs.append(f"playground 'quiz': question {i} needs q, options, a valid 0-based answer, and why")
+        found.setdefault(section_of(m.start()), []).append(name)
+    return errs + [f"playground: '{where}' needs {what}" for where, what, ok in [
+        ("Try it", "a playground", "try it" not in sections or any(t != "quiz" for t in found.get("try it", []))),
+        ("Quick check", "a quiz playground", "quick check" not in sections or "quiz" in found.get("quick check", [])),
+    ] if not ok]
+
+
+def profile_for(path: Path) -> dict:
+    """The rules for the course holding `path` (the AI course's for anything outside a course)."""
+    try:
+        from courses import course_of
+        c = course_of(path)
+    except Exception:  # noqa: BLE001 — a missing or broken courses.json falls back to the AI rules
+        c = None
+    return PROFILES.get(c.id if c else "ai", PROFILES["ai"])
+
 
 STDLIB = set(getattr(sys, "stdlib_module_names", ())) | {"__future__"}
 
@@ -186,6 +302,7 @@ def _looks_local(top: str) -> bool:
 # --------------------------------------------------------------------------- checks
 def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
     hard, warn = [], []
+    prof = profile_for(path)
     text = path.read_text(encoding="utf-8")
     bl, balanced = blocks(text)
     if not balanced or sum(1 for ln in text.splitlines() if ln.startswith("```")) % 2:
@@ -234,7 +351,7 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
     for lang, start, code in bl:
         if lang in ("mermaid", "text", "markdown", "md"):
             continue
-        for rx, why in DEPRECATED:
+        for rx, why in prof["deprecated"]:
             for mm in rx.finditer(code):
                 line = code.splitlines()[code[: mm.start()].count("\n")]
                 if re.search(r"(deprecated|don't|do not|never|legacy|old:|❌)", line, re.I):
@@ -280,7 +397,18 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
 
     # ---- template (lessons only; primers have their own anatomy)
     if opts["template"] and day:
-        for name, rx in TEMPLATE:
+        if prof is PROFILES["ml"]:
+            # STYLE_GUIDE §2.4: the callout's chart or diagram goes right after the blockquote, not inside it
+            cm = re.search(r"^> \*\*The idea in one picture.*?(?=^(?!>))", text, re.M | re.S)
+            if cm and re.search(r"^>\s*(!\[|```)", cm.group(0), re.M):
+                hard.append("template: the 'idea in one picture' chart/diagram must sit after the blockquote, not inside it")
+        required = list(prof["template"])
+        if prof["concept"] and not re.search(r"setup|project", path.parent.name):
+            required += ML_CONCEPT
+        if prof is PROFILES["ml"]:
+            hard.extend(check_toys(text))
+            hard.extend(check_prices(text))
+        for name, rx in required:
             if not rx.search(prose):
                 hard.append(f"template: missing section '{name}'")
         ex = re.search(r"^#{2,3} .*exercises.*$(.*?)(?=^#{2} |\Z)", prose, re.I | re.M | re.S)
@@ -288,11 +416,14 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
             warn.append("exercises have no collapsible <details> solutions")
 
     if opts.get("budget") is not None and day:
-        st = budget_stats(text)
-        be, bw = check_budget(st, capstone=opts.get("capstone", False) or "capstone" in path.parent.name)
+        st = budget_stats(text, math=prof is PROFILES["ml"])
+        be, bw = check_budget(st, capstone=opts.get("capstone", False) or "capstone" in path.parent.name, prof=prof)
         (hard if opts["budget"] else warn).extend(be)
         warn.extend(bw)
-        warn.append(f"budget stats: core={st['core_words']}w deeper={st['deeper_words']}w body_scripts={st['body_scripts']} deeper_scripts={st['deeper_scripts']} solutions={st['solutions']} longest_solution={st['longest_solution']}L")
+        if prof["core"] is None:   # ML (v2): no budget sections, so report only what still means something
+            warn.append(f"stats: {st['core_words']} words, {st['body_scripts']} scripts")
+        else:
+            warn.append(f"budget stats: core={st['core_words']}w deeper={st['deeper_words']}w body_scripts={st['body_scripts']} deeper_scripts={st['deeper_scripts']} solutions={st['solutions']} longest_solution={st['longest_solution']}L")
     stats = {
         "words": len(re.findall(r"\b\w+\b", prose)),
         "py_scripts": len(groups),
@@ -302,10 +433,13 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
     return hard, warn, stats
 
 
-def budget_stats(text: str) -> dict:
-    """Split prose into core / go-deeper / exercise-solution buckets and count scripts."""
-    core = deeper = sol_words = 0
-    in_code = False; depth = 0; section = ""; ex_details = 0
+def budget_stats(text: str, math: bool = False) -> dict:
+    """Split prose into core / go-deeper / exercise-solution buckets and count scripts.
+    math=True (the ML course): a $$…$$ display block counts as no words and an inline $…$ formula as one,
+    so writing an equation never costs budget; and the References section isn't counted, so crediting a
+    dataset never costs teaching words."""
+    core = deeper = sol_words = interview_words = 0
+    in_code = False; depth = 0; section = ""; ex_details = 0; in_math = False
     body_ids, deeper_ids, sol_lines, cur_sid, cur_in_ex = set(), set(), {}, None, False
     for line in text.splitlines():
         if line.startswith("```"):
@@ -325,8 +459,19 @@ def budget_stats(text: str) -> dict:
             if cur_sid in sol_lines:
                 sol_lines[cur_sid] += 1
             continue
+        if math and line.strip().startswith("$$"):
+            # a one-line $$…$$ stays outside; otherwise this line opens or closes a display block
+            if not (line.strip() != "$$" and line.strip().endswith("$$") and len(line.strip()) > 4):
+                in_math = not in_math
+            continue
+        if math and in_math:
+            continue
+        if math:
+            line = re.sub(r"\$[^$\n]+\$", "x", line)
         if line.startswith("## "):
             section = line[3:].strip()
+        if math and section.lower().startswith("references"):
+            continue
         opens, closes = line.count("<details"), line.count("</details>")
         if opens and section.lower().startswith("exercises"):
             ex_details += opens
@@ -334,27 +479,36 @@ def budget_stats(text: str) -> dict:
         if depth > 0 or opens:
             if section.lower().startswith("exercises"):
                 sol_words += words
+            elif section.lower().startswith("interview check"):
+                interview_words += words   # collapsible interview answers (ML course): neither core nor Go Deeper
             else:
                 deeper += words
         else:
             core += words
         depth = max(0, depth + opens - closes)
-    return {"core_words": core, "deeper_words": deeper, "solution_words": sol_words,
+    return {"core_words": core, "deeper_words": deeper, "solution_words": sol_words, "interview_words": interview_words,
             "body_scripts": len(body_ids - deeper_ids), "deeper_scripts": len(deeper_ids), "solutions": ex_details,
             "longest_solution": max(sol_lines.values()) if sol_lines else 0}
 
 
-def check_budget(st: dict, capstone: bool = False) -> tuple[list[str], list[str]]:
+def check_budget(st: dict, capstone: bool = False, prof: dict | None = None) -> tuple[list[str], list[str]]:
     errs, warns = [], []
+    prof = prof or PROFILES["ai"]
     smax, swarn = (15, 12) if capstone else (10, 8)
     def rule(cond_err, cond_warn, msg):
         (errs if cond_err else warns if cond_warn else []).append(msg)
-    rule(st["core_words"] > 3300, st["core_words"] > 3000 or st["core_words"] < 1800,
-         f"budget: core prose {st['core_words']} words (target 2,000-3,000; move depth into a 'Go Deeper' <details>)")
+    if prof["core"] is None:   # no word or exercise budget (the ML course): only the script count is capped
+        rule(st["body_scripts"] > smax, False, f"budget: {st['body_scripts']} scripts (max {smax})")
+        return errs, warns
+    lo, hi, cap = prof["core"]
+    sol_warn, sol_max = prof["solutions"]
+    rule(st["core_words"] > cap, st["core_words"] > hi or st["core_words"] < min(lo, 1800),
+         f"budget: core prose {st['core_words']} words (target {lo:,}-{hi:,}; move depth into a 'Go Deeper' <details>)")
     rule(st["deeper_words"] > 1500, st["deeper_words"] > 1200, f"budget: Go Deeper prose {st['deeper_words']} words (max 1,500)")
     rule(st["body_scripts"] > smax, st["body_scripts"] > swarn, f"budget: {st['body_scripts']} body scripts (target {'~12 for a capstone' if capstone else '7-8'}; max {smax})")
     rule(st["deeper_scripts"] > 3, False, f"budget: {st['deeper_scripts']} Go Deeper scripts (max 3)")
-    rule(st["solutions"] > 5, st["solutions"] > 4, f"budget: {st['solutions']} exercise solutions (target 3 + 1 optional stretch)")
+    rule(st["solutions"] > sol_max, st["solutions"] > sol_warn,
+         f"budget: {st['solutions']} exercise solutions (target {'3 + 1 optional stretch' if sol_warn == 4 else '2 + 1 stretch'})")
     rule(st["longest_solution"] > 60, st["longest_solution"] > 40, f"budget: longest solution script {st['longest_solution']} lines (keep <= 40)")
     return errs, warns
 
@@ -470,8 +624,13 @@ def main(argv: list[str]) -> int:
             print(f"{f}  [{st['words']}w, {st['py_scripts']} scripts, {st['mermaid']} diagrams, {st['links']} links]")
             for e in hard:
                 print(f"  ERROR: {e}")
+            pending = [w for w in warn if w.startswith("relative link does not resolve (yet)")]
             for w in warn:
-                print(f"  warn:  {w}")
+                if w not in pending:
+                    print(f"  warn:  {w}")
+            if pending:   # links to days not written yet: one line, so the budget line stays visible
+                print(f"  warn:  {len(pending)} relative link(s) don't resolve yet (days not written?); "
+                      f"run course_qa to tell those from wrong paths")
     print(f"\n{len(files)} file(s); {total_hard} error(s).")
     return 1 if total_hard else 0
 

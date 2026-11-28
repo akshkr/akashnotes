@@ -3,18 +3,23 @@
 Extract a lesson's stitched scripts and run every one that needs no API key or network service.
 
 Usage:
-    python3 tools/run_scripts.py <lesson.md> [--python PATH] [--timeout SECONDS]
+    python3 tools/run_scripts.py <lesson.md> [--python=PATH] [--timeout=SECONDS] [--fig-dir=DIR]
 
 - Extracts each script_id group (via lesson_check.py --extract) into /tmp/run_scripts/<course>/<Day_NNN>/.
 - Runs EVERY script. Failures caused only by a missing API key or an unavailable service
   (Postgres/Redis/Docker/Ollama, network) are reported as "needs key/service", not as failures.
   Introspect the SDK calls in those scripts instead.
-- Sets the course's dataset env var (ORBIT_DATA for the AI course, tools/courses.py DATA_ENV) to
-  the course's dataset folder. A timeout is reported separately: servers are supposed to keep running.
+- Sets the course's environment (tools/courses.py course_env): its dataset env var (ORBIT_DATA for the
+  AI course, ML_DATA for the ML course) and, for the ML course, a headless matplotlib backend.
+  A timeout is reported separately: servers are supposed to keep running.
+- --fig-dir=DIR sets ML_FIG_DIR, where ML lesson scripts save their charts (tools/figures.py uses it).
+- The interpreter is the course's verification venv if it exists (.restructure/<course>/venv for the ML
+  course, .restructure/v2/venv for the AI course), else the current Python; --python overrides.
 Exit code is 1 if any runnable script fails.
 """
 from __future__ import annotations
 
+import fcntl
 import os
 import re
 import shutil
@@ -23,7 +28,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from courses import DATA_ENV, ROOT, course_of
+from courses import ROOT, course_env, course_of
 # Failures caused only by the missing API key / unreachable service are reported separately.
 NEEDS_ENV_RE = re.compile(r"OPENAI_API_KEY|ANTHROPIC_API_KEY|api_key|Missing credentials|AuthenticationError|"
                           r"LMNotConfiguredError|APIConnectionError|Connection refused|ConnectionRefusedError|"
@@ -35,25 +40,30 @@ API_RE = re.compile(r"OpenAI\(|AsyncOpenAI\(|client\.responses|Anthropic\(|Async
 
 
 def main(argv: list[str]) -> int:
+    """Run one lesson's scripts. Concurrent runs of the same lesson take turns (a lock per lesson),
+    because they share its extraction folder."""
     args = [a for a in argv[1:] if not a.startswith("--")]
     if not args:
         print(__doc__)
         return 2
     lesson = Path(args[0]).resolve()
-    py = next((a.split("=", 1)[1] for a in argv if a.startswith("--python=")),
-              str(ROOT / ".restructure/v2/venv/bin/python") if (ROOT / ".restructure/v2/venv/bin/python").exists()
-              else sys.executable)
-    tmo = int(next((a.split("=", 1)[1] for a in argv if a.startswith("--timeout=")), "45"))
     course = course_of(lesson)
+    venv = ROOT / ".restructure" / ("v2" if not course or course.id == "ai" else course.id) / "venv/bin/python"
+    py = next((a.split("=", 1)[1] for a in argv if a.startswith("--python=")),
+              str(venv) if venv.exists() else sys.executable)
+    fig_dir = next((a.split("=", 1)[1] for a in argv if a.startswith("--fig-dir=")), None)
+    tmo = int(next((a.split("=", 1)[1] for a in argv if a.startswith("--timeout=")), "45"))
     tag = (re.search(r"Day_\d{3}", str(lesson)) or re.search(r"[^/]+(?=\.md$)", str(lesson))).group(0)
     out = Path("/tmp/run_scripts") / (course.id if course else "_") / tag
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lock = open(out.parent / f"{tag}.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)   # released when the process exits
     shutil.rmtree(out, ignore_errors=True)
     subprocess.run([sys.executable, str(ROOT / "tools/lesson_check.py"), str(lesson), "--no-template",
                     "--quiet", f"--extract={out}"], capture_output=True, text=True)
-    env = dict(os.environ)
-    if course and course.id in DATA_ENV:
-        var, rel = DATA_ENV[course.id]
-        env[var] = str(course.root / rel)
+    env = dict(os.environ, **(course_env(course) if course else {}))
+    if fig_dir:
+        env["ML_FIG_DIR"] = str(Path(fig_dir).resolve())
     ok, failed, timed, api = [], [], [], []
     # Run in DOCUMENT order (first appearance of each script_id), the order a learner follows;
     # later scripts often read files that earlier ones wrote (e.g. runs/cases.jsonl).

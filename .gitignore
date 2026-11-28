@@ -177,3 +177,8 @@ cython_debug/
 
 # Python bytecode
 *.pyc
+
+# ML course datasets: kept out of git until each licence is confirmed (courses/ml/REFERENCE.md §3).
+# Un-ignore a dataset here once its licence allows redistribution.
+courses/ml/datasets/*
+!courses/ml/datasets/bike_sharing/

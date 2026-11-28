@@ -53,6 +53,9 @@ def check_course(course: Course, dig: Path | None) -> int:
     day_map = course.day_map()
     dm_path = lambda d: course.root / d["path"]
     path_to_day = {str(dm_path(d).resolve()): n for n, d in day_map.items()}
+    syl = course.root / "SYLLABUS.md"   # primers the syllabus plans (`Appendix_Primers/A01_….md`) count as not written yet
+    planned = {str((course.root / m).resolve()) for m in re.findall(r"`(Appendix_Primers/A\d+[a-z]?_\w+\.md)`",
+               syl.read_text(encoding="utf-8"))} if syl.exists() else set()
     last_day = max(day_map, default=0)
     files = course.lessons() + course.primers()
     broken, pending, outside, next_bad, fwd = [], [], [], [], []
@@ -70,9 +73,9 @@ def check_course(course: Course, dig: Path | None) -> int:
                 continue
             if p.exists():
                 continue
-            (pending if str(p) in path_to_day else broken).append(f"{f.relative_to(ROOT)} -> {tgt}")
+            (pending if str(p) in path_to_day or str(p) in planned else broken).append(f"{f.relative_to(ROOT)} -> {tgt}")
         if day and day_map:
-            nxt = section(text, r"What.s Next")
+            nxt = section(text, r"(?:What.s )?Next\b")   # AI: "What's Next"; ML (v2): "Next"
             if day < last_day:
                 want = str(dm_path(day_map[day + 1]).resolve())
                 linked = {str((f.parent / t).resolve()) for _, t, _ in LINK_RE.findall(nxt)}

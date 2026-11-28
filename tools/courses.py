@@ -17,7 +17,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Each course's dataset folder and the env var its lessons read it from (run_scripts.py sets it).
-DATA_ENV = {"ai": ("ORBIT_DATA", "datasets/orbit")}
+DATA_ENV = {"ai": ("ORBIT_DATA", "datasets/orbit"), "ml": ("ML_DATA", "datasets")}
+
+# Fixed environment for running a course's scripts (headless charts for the ML course).
+RUN_ENV = {"ml": {"MPLBACKEND": "Agg"}}
+
+
+def course_env(course: "Course") -> dict[str, str]:
+    """The environment variables run_scripts.py sets for this course's scripts."""
+    env = dict(RUN_ENV.get(course.id, {}))
+    if course.id in DATA_ENV:
+        var, rel = DATA_ENV[course.id]
+        env[var] = str(course.root / rel)
+    return env
 
 
 @dataclass(frozen=True)

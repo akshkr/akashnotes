@@ -86,9 +86,9 @@ def build(course: Course, out: Path) -> None:
         lines.append(f"{why}" + (f" *You build:* {bld}" if bld else ""))
         lines.append("")
     prim = re.search(r"^## Appendix primers.*?$(.*?)(?=^## |\Z)", syl, re.M | re.S)
-    if prim:
-        lines += ["---", "", "## Appendix primers (outside the 100 days)", ""]
-        files = course.primers()
+    files = course.primers()
+    if prim and files:  # a course without primer files yet gets no empty section
+        lines += ["---", "", f"## Appendix primers (outside the {len(dm)} days)", ""]
         for f in files:
             t = re.search(r"^# (.+)$", f.read_text(encoding="utf-8"), re.M)
             lines.append(f"- [{t.group(1) if t else f.stem}](Appendix_Primers/{f.name})")

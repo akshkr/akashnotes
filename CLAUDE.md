@@ -31,13 +31,17 @@ courses/<id>/       one folder per course: index.md, SYLLABUS.md, STYLE_GUIDE.md
                     GLOSSARY.md, CHANGELOG.md, day_map.json, Phase_*/Day_*/, Appendix_Primers/, datasets/
 tools/              shared by every course: lesson_check.py, run_scripts.py, course_qa.py,
                     build_index.py, check_snippets.py, courses.py (reads courses.json)
-docs/               repo-level plans (MULTI_COURSE_PLAN.md)
+docs/               LESSON_STANDARD.md (how every lesson is written, site-wide), MULTI_COURSE_PLAN.md
 archive/v1/         the AI course's previous (v1) version, kept for reference; never edited or checked
 data/               (on main only) the older ML / deep-learning notes, kept as they were; the site doesn't read them
 .restructure/       scratch from the AI v2 rewrite (gitignored); not course content
 ```
 
 ## 3. Inside a course
+**Lessons follow the site-wide [lesson standard](docs/LESSON_STANDARD.md)** (format, voice, playgrounds, site
+features, workflow). The ML course is on it; new courses start on it; the AI course is still in its older v1
+format until the owner approves its migration.
+
 Every course folder follows the same shape, so the tools and the site treat them alike:
 - Lessons live at `Phase_<N>_<Name>/Day_<NNN>_<slug>/<slug>.md`; primers at `Appendix_Primers/A<NN>_<slug>.md`.
 - Lessons link to each other with **relative paths** that stay inside the course folder.
