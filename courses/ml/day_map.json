@@ -121,7 +121,7 @@
  },
  {
   "day": 13,
-  "title": "Classification Metrics and Thresholds",
+  "title": "Classification Metrics: Thresholds, ROC and PR Curves",
   "phase": 2,
   "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
   "slug": "classification_metrics",
@@ -131,33 +131,33 @@
  },
  {
   "day": 14,
-  "title": "Imbalanced Classes: ROC and PR Curves",
-  "phase": 2,
-  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
-  "slug": "imbalanced_classes",
-  "folder": "Day_014_imbalanced_classes",
-  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_014_imbalanced_classes/imbalanced_classes.md",
-  "script_id_prefix": "day_014_imbalanced_classes/"
- },
- {
-  "day": 15,
   "title": "Prepare Messy Tabular Data",
   "phase": 2,
   "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
   "slug": "tabular_preprocessing",
-  "folder": "Day_015_tabular_preprocessing",
-  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_015_tabular_preprocessing/tabular_preprocessing.md",
-  "script_id_prefix": "day_015_tabular_preprocessing/"
+  "folder": "Day_014_tabular_preprocessing",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_014_tabular_preprocessing/tabular_preprocessing.md",
+  "script_id_prefix": "day_014_tabular_preprocessing/"
  },
  {
-  "day": 16,
+  "day": 15,
   "title": "Predict by Distance: k-Nearest Neighbours",
   "phase": 2,
   "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
   "slug": "k_nearest_neighbours",
-  "folder": "Day_016_k_nearest_neighbours",
-  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_016_k_nearest_neighbours/k_nearest_neighbours.md",
-  "script_id_prefix": "day_016_k_nearest_neighbours/"
+  "folder": "Day_015_k_nearest_neighbours",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_015_k_nearest_neighbours/k_nearest_neighbours.md",
+  "script_id_prefix": "day_015_k_nearest_neighbours/"
+ },
+ {
+  "day": 16,
+  "title": "Support Vector Machines",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "support_vector_machines",
+  "folder": "Day_016_support_vector_machines",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_016_support_vector_machines/support_vector_machines.md",
+  "script_id_prefix": "day_016_support_vector_machines/"
  },
  {
   "day": 17,
@@ -171,83 +171,83 @@
  },
  {
   "day": 18,
+  "title": "Gaussian Mixtures and EM",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "gaussian_mixtures_em",
+  "folder": "Day_018_gaussian_mixtures_em",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_018_gaussian_mixtures_em/gaussian_mixtures_em.md",
+  "script_id_prefix": "day_018_gaussian_mixtures_em/"
+ },
+ {
+  "day": 19,
   "title": "Compress Features with PCA",
   "phase": 2,
   "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
   "slug": "pca",
-  "folder": "Day_018_pca",
-  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_018_pca/pca.md",
-  "script_id_prefix": "day_018_pca/"
+  "folder": "Day_019_pca",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_019_pca/pca.md",
+  "script_id_prefix": "day_019_pca/"
  },
  {
-  "day": 19,
+  "day": 20,
   "title": "Turn Text into Features: Bag-of-Words and TF-IDF",
   "phase": 2,
   "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
   "slug": "text_features_tfidf",
-  "folder": "Day_019_text_features_tfidf",
-  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_019_text_features_tfidf/text_features_tfidf.md",
-  "script_id_prefix": "day_019_text_features_tfidf/"
+  "folder": "Day_020_text_features_tfidf",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_020_text_features_tfidf/text_features_tfidf.md",
+  "script_id_prefix": "day_020_text_features_tfidf/"
  },
  {
-  "day": 20,
+  "day": 21,
+  "title": "Naive Bayes",
+  "phase": 2,
+  "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
+  "slug": "naive_bayes",
+  "folder": "Day_021_naive_bayes",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_021_naive_bayes/naive_bayes.md",
+  "script_id_prefix": "day_021_naive_bayes/"
+ },
+ {
+  "day": 22,
   "title": "Project 2: an SMS Spam Filter",
   "phase": 2,
   "phase_dir": "Phase_2_Supervised_and_Unsupervised_Learning",
   "slug": "project_sms_spam_filter",
-  "folder": "Day_020_project_sms_spam_filter",
-  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_020_project_sms_spam_filter/project_sms_spam_filter.md",
-  "script_id_prefix": "day_020_project_sms_spam_filter/"
- },
- {
-  "day": 21,
-  "title": "How a Decision Tree Picks a Split",
-  "phase": 3,
-  "phase_dir": "Phase_3_Trees_and_Ensembles",
-  "slug": "decision_tree_splits",
-  "folder": "Day_021_decision_tree_splits",
-  "path": "Phase_3_Trees_and_Ensembles/Day_021_decision_tree_splits/decision_tree_splits.md",
-  "script_id_prefix": "day_021_decision_tree_splits/"
- },
- {
-  "day": 22,
-  "title": "Control Tree Depth; Regression Trees",
-  "phase": 3,
-  "phase_dir": "Phase_3_Trees_and_Ensembles",
-  "slug": "tree_depth_and_regression_trees",
-  "folder": "Day_022_tree_depth_and_regression_trees",
-  "path": "Phase_3_Trees_and_Ensembles/Day_022_tree_depth_and_regression_trees/tree_depth_and_regression_trees.md",
-  "script_id_prefix": "day_022_tree_depth_and_regression_trees/"
+  "folder": "Day_022_project_sms_spam_filter",
+  "path": "Phase_2_Supervised_and_Unsupervised_Learning/Day_022_project_sms_spam_filter/project_sms_spam_filter.md",
+  "script_id_prefix": "day_022_project_sms_spam_filter/"
  },
  {
   "day": 23,
+  "title": "Decision Trees: How a Split Is Chosen, and When to Stop",
+  "phase": 3,
+  "phase_dir": "Phase_3_Trees_and_Ensembles",
+  "slug": "decision_trees",
+  "folder": "Day_023_decision_trees",
+  "path": "Phase_3_Trees_and_Ensembles/Day_023_decision_trees/decision_trees.md",
+  "script_id_prefix": "day_023_decision_trees/"
+ },
+ {
+  "day": 24,
   "title": "Bagging and Random Forests",
   "phase": 3,
   "phase_dir": "Phase_3_Trees_and_Ensembles",
   "slug": "random_forests",
-  "folder": "Day_023_random_forests",
-  "path": "Phase_3_Trees_and_Ensembles/Day_023_random_forests/random_forests.md",
-  "script_id_prefix": "day_023_random_forests/"
+  "folder": "Day_024_random_forests",
+  "path": "Phase_3_Trees_and_Ensembles/Day_024_random_forests/random_forests.md",
+  "script_id_prefix": "day_024_random_forests/"
  },
  {
-  "day": 24,
+  "day": 25,
   "title": "Boosting: Learning from Mistakes",
   "phase": 3,
   "phase_dir": "Phase_3_Trees_and_Ensembles",
   "slug": "boosting",
-  "folder": "Day_024_boosting",
-  "path": "Phase_3_Trees_and_Ensembles/Day_024_boosting/boosting.md",
-  "script_id_prefix": "day_024_boosting/"
- },
- {
-  "day": 25,
-  "title": "Gradient-Boosted Trees in Practice",
-  "phase": 3,
-  "phase_dir": "Phase_3_Trees_and_Ensembles",
-  "slug": "gradient_boosted_trees",
-  "folder": "Day_025_gradient_boosted_trees",
-  "path": "Phase_3_Trees_and_Ensembles/Day_025_gradient_boosted_trees/gradient_boosted_trees.md",
-  "script_id_prefix": "day_025_gradient_boosted_trees/"
+  "folder": "Day_025_boosting",
+  "path": "Phase_3_Trees_and_Ensembles/Day_025_boosting/boosting.md",
+  "script_id_prefix": "day_025_boosting/"
  },
  {
   "day": 26,
@@ -361,7 +361,7 @@
  },
  {
   "day": 37,
-  "title": "Convolutional Networks",
+  "title": "Convolutional Networks and an Image Classifier",
   "phase": 4,
   "phase_dir": "Phase_4_Deep_Learning",
   "slug": "convolutional_networks",
@@ -371,23 +371,23 @@
  },
  {
   "day": 38,
-  "title": "Build a CNN Image Classifier",
-  "phase": 4,
-  "phase_dir": "Phase_4_Deep_Learning",
-  "slug": "cnn_image_classifier",
-  "folder": "Day_038_cnn_image_classifier",
-  "path": "Phase_4_Deep_Learning/Day_038_cnn_image_classifier/cnn_image_classifier.md",
-  "script_id_prefix": "day_038_cnn_image_classifier/"
- },
- {
-  "day": 39,
   "title": "Transfer Learning",
   "phase": 4,
   "phase_dir": "Phase_4_Deep_Learning",
   "slug": "transfer_learning",
-  "folder": "Day_039_transfer_learning",
-  "path": "Phase_4_Deep_Learning/Day_039_transfer_learning/transfer_learning.md",
-  "script_id_prefix": "day_039_transfer_learning/"
+  "folder": "Day_038_transfer_learning",
+  "path": "Phase_4_Deep_Learning/Day_038_transfer_learning/transfer_learning.md",
+  "script_id_prefix": "day_038_transfer_learning/"
+ },
+ {
+  "day": 39,
+  "title": "Project 4: a Clothing-Image Classifier",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "project_clothing_classifier",
+  "folder": "Day_039_project_clothing_classifier",
+  "path": "Phase_4_Deep_Learning/Day_039_project_clothing_classifier/project_clothing_classifier.md",
+  "script_id_prefix": "day_039_project_clothing_classifier/"
  },
  {
   "day": 40,
@@ -411,33 +411,33 @@
  },
  {
   "day": 42,
-  "title": "Project 4: a Clothing-Image Classifier",
+  "title": "Self-Supervised Learning and Foundation Models",
   "phase": 4,
   "phase_dir": "Phase_4_Deep_Learning",
-  "slug": "project_clothing_classifier",
-  "folder": "Day_042_project_clothing_classifier",
-  "path": "Phase_4_Deep_Learning/Day_042_project_clothing_classifier/project_clothing_classifier.md",
-  "script_id_prefix": "day_042_project_clothing_classifier/"
+  "slug": "self_supervised_learning",
+  "folder": "Day_042_self_supervised_learning",
+  "path": "Phase_4_Deep_Learning/Day_042_self_supervised_learning/self_supervised_learning.md",
+  "script_id_prefix": "day_042_self_supervised_learning/"
  },
  {
   "day": 43,
-  "title": "From Notebook to Reproducible Script",
-  "phase": 5,
-  "phase_dir": "Phase_5_ML_in_Production",
-  "slug": "reproducible_training",
-  "folder": "Day_043_reproducible_training",
-  "path": "Phase_5_ML_in_Production/Day_043_reproducible_training/reproducible_training.md",
-  "script_id_prefix": "day_043_reproducible_training/"
+  "title": "Reinforcement Learning Basics",
+  "phase": 4,
+  "phase_dir": "Phase_4_Deep_Learning",
+  "slug": "reinforcement_learning_basics",
+  "folder": "Day_043_reinforcement_learning_basics",
+  "path": "Phase_4_Deep_Learning/Day_043_reinforcement_learning_basics/reinforcement_learning_basics.md",
+  "script_id_prefix": "day_043_reinforcement_learning_basics/"
  },
  {
   "day": 44,
-  "title": "Track Experiments",
+  "title": "From Notebook to Reproducible, Tracked Training",
   "phase": 5,
   "phase_dir": "Phase_5_ML_in_Production",
-  "slug": "experiment_tracking",
-  "folder": "Day_044_experiment_tracking",
-  "path": "Phase_5_ML_in_Production/Day_044_experiment_tracking/experiment_tracking.md",
-  "script_id_prefix": "day_044_experiment_tracking/"
+  "slug": "reproducible_training",
+  "folder": "Day_044_reproducible_training",
+  "path": "Phase_5_ML_in_Production/Day_044_reproducible_training/reproducible_training.md",
+  "script_id_prefix": "day_044_reproducible_training/"
  },
  {
   "day": 45,

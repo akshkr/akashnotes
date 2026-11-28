@@ -40,81 +40,83 @@ owned topics) are in this folder's `STYLE_GUIDE.md`.
 
 ## 4. Outline (50 days)
 
-🏁 = the phase project. *Main idea* is the one sentence the day must land.
+Generated from `SYLLABUS.md` (the source of truth; this table is a summary). 🏁 = phase project.
 
-### Phase 1: Foundations (D01–D08) · project: **bike-share demand** (regression)
-| Day | Title | Main idea | Build · math on the main path |
-|---|---|---|---|
-| 01 | When to use machine learning (and when not to) | ML learns rules from examples when hand-written rules are brittle. | Rules vs. learned filter on toy data; the map of learning types |
-| 02 | Set up Python, NumPy, pandas and matplotlib | Load a table, reshape an array, save one clean chart. | Environment; first saved chart (no `inplace=` habits) |
-| 03 | Explore data before modelling | Look at distributions and correlations before any model. | A plotted data report; correlation *r* |
-| 04 | Fit your first model: a straight line | A line predicts one number from one feature. | Fit by hand, then `LinearRegression`; *ŷ = wx + b* |
-| 05 | Measure error: MSE, RMSE, MAE | Pick the error measure that matches what a miss costs. | Metrics from scratch; why squaring punishes big misses |
-| 06 | Split data without leaking | Score on data the model never saw, in time order when time matters. | A leaky split vs. a clean one; the chronological split |
-| 07 | Use many features: multiple linear regression | Each feature gets a weight; the prediction is their weighted sum. | *ŷ = w·x + b*; dot products |
-| 08 | 🏁 Project 1: bike-share demand baseline | Build an honest baseline and report what it can't do. | Time-based split → numeric-feature baseline → RMSE vs. a mean-predictor; its blind spots motivate D15 |
 
-### Phase 2: Supervised & unsupervised learning (D09–D20) · project: **SMS spam filter** (classification)
-| Day | Title | Main idea | Build · math on the main path |
-|---|---|---|---|
-| 09 | Gradient descent, and why scaling matters | Models learn by stepping downhill on the loss; unscaled features make the walk slow. | NumPy gradient descent; *w ← w − η·∂L/∂w*; standardization |
-| 10 | Spot overfitting with cross-validation | Compare training error with cross-validated error to see over- and underfitting. | Polynomial features; k-fold CV; bias vs. variance (learning curves → left out) |
-| 11 | Regularize with ridge and lasso | Penalize big weights: a little more bias for much less variance. | L2/L1 penalties; `Pipeline` + CV to pick α (elastic net → left out) |
-| 12 | Logistic regression | Squash a linear score into a probability, and train it with log loss. | Sigmoid, log loss, decision boundary |
-| 13 | Classification metrics and thresholds | Moving the threshold trades false alarms for missed positives. | Confusion matrix, precision, recall, F1 |
-| 14 | Imbalanced classes: ROC and PR curves | Accuracy lies when one class is rare. | ROC-AUC, PR-AUC, class weights (calibration, resampling → left out) |
-| 15 | Prepare messy tabular data | Fill gaps, encode categories and scale, inside one leak-free pipeline. | `SimpleImputer`, `OneHotEncoder`, `ColumnTransformer` |
-| 16 | Predict by distance: k-nearest neighbours | Similar inputs get similar answers, if the features are scaled. | Euclidean distance, choosing *k*, the curse of dimensionality (SVMs → left out) |
-| 17 | Group unlabeled data with k-means | Find groups by moving each centre to the middle of its points. | Centroids, inertia, elbow, silhouette |
-| 18 | Compress features with PCA | Keep the few directions that hold most of the variation. | Variance explained; 2D projection |
-| 19 | Turn text into features: bag-of-words and TF-IDF | Count words, weight rare ones up, and feed the vectors to a model. | `TfidfVectorizer` in a pipeline; tf·idf |
-| 20 | 🏁 Project 2: SMS spam filter | Ship a text classifier and study its worst mistakes. | Deduplicate before splitting → TF-IDF + logistic regression → tuned threshold → error analysis |
+### Phase 1: Foundations
 
-D16–D18 aren't used by Project 2. They complete the classic toolkit, and Project 2's stretch exercise compares a k-NN baseline.
+| Day | Title | Main idea |
+|---|---|---|
+| 01 | When to Use Machine Learning (and When Not To) | ML learns rules from examples when hand-written rules are brittle, and labelled examples exist. |
+| 02 | Set Up Python, NumPy, pandas and matplotlib | load a table, reshape an array, and save one clean chart. |
+| 03 | Explore Data Before Modelling | look at distributions and relationships before you train anything. |
+| 04 | Fit Your First Model: a Straight Line | a line predicts one number from one feature; "fitting" means choosing its slope and intercept. |
+| 05 | Measure Error: MSE, RMSE and MAE | pick the error measure that matches what a miss costs you. |
+| 06 | Split Data Without Leaking | score on data the model never saw, and split in time order when time matters. |
+| 07 | Use Many Features: Multiple Linear Regression | each feature gets a weight; the prediction is their weighted sum plus a bias. |
+| 08 | 🏁 Project 1: a Bike-Share Demand Baseline | build an honest baseline and report what it can't do yet. |
 
-### Phase 3: Trees and ensembles (D21–D28) · project: **credit-default prediction** (tabular)
-| Day | Title | Main idea | Build · math on the main path |
-|---|---|---|---|
-| 21 | How a decision tree picks a split | Ask the question that makes each side purest. | Gini impurity by hand (entropy → left out) |
-| 22 | Control tree depth; regression trees | Depth limits stop memorizing; leaves can also predict numbers. | Depth vs. error curve; variance reduction (cost-complexity pruning → left out) |
-| 23 | Bagging and random forests | Averaging many varied trees cuts variance. | Bootstrap, feature subsampling, out-of-bag score |
-| 24 | Boosting: learning from mistakes | Each small tree fixes the errors of the trees before it. | Residual fitting by hand; learning rate |
-| 25 | Gradient-boosted trees in practice | Histogram boosting is the strong default for tables. | `HistGradientBoosting*`, early stopping, native categorical handling |
-| 26 | Explain a model's predictions | Measure which features matter and how predictions move with them. | Permutation importance, partial dependence (SHAP → left out) |
-| 27 | Tune within a budget | Spend a fixed compute budget where it pays. | Random search, successive halving |
-| 28 | 🏁 Project 3: credit-default model | Beat a simple baseline, and explain why the winner wins. | Logistic baseline → forest → boosting → explanation report |
+### Phase 2: Supervised & Unsupervised Learning
 
-### Phase 4: Deep learning (D29–D42) · project: **clothing-image classifier**
-| Day | Title | Main idea | Build · math on the main path |
-|---|---|---|---|
-| 29 | From neurons to a multilayer perceptron | Linear layers plus nonlinear activations can bend decision boundaries. | Perceptron, hidden layers, ReLU |
-| 30 | Backpropagation by hand | Gradients flow backward by multiplying local slopes. | Scalar chain rule on a one-neuron-per-layer net (matrix form → left out) |
-| 31 | PyTorch basics: tensors and autograd | PyTorch computes the gradients you derived by hand. | D09's gradient descent redone with `.backward()` |
-| 32 | The training loop | Every PyTorch model trains with the same few steps. | `Dataset`, `DataLoader`, `nn.Module`, optimizer step; `eval()` + `no_grad()` for validation |
-| 33 | Losses, logits and softmax | Match the output layer and the loss to the task. | MSE, `BCEWithLogitsLoss`, softmax + `CrossEntropyLoss`; multiclass metrics |
-| 34 | Optimizers and learning-rate schedules | Momentum-style optimizers reach a good minimum faster. | SGD, momentum, AdamW, a cosine schedule |
-| 35 | Keep deep nets trainable | Bad scales make gradients vanish or explode; good initialization and normalization fix them. | Vanishing-gradient demo, He initialization, BatchNorm |
-| 36 | Regularize networks: dropout and weight decay | Make the net rely on no single unit, and keep its weights small. | Dropout scaling, weight decay (a one-line recap of early stopping from D25) |
-| 37 | Convolutional networks | Small filters slide over an image to find edges and shapes. | Convolution, pooling, output-size math |
-| 38 | Build a CNN image classifier | A small CNN with augmentation beats an MLP on images. | Small CNN + augmentation on Fashion-MNIST |
-| 39 | Transfer learning | Reuse a pretrained network's features when you have little data. | Frozen pretrained backbone + a new head on a small resized subset (full fine-tuning → left out) |
-| 40 | Embeddings: tokens as vectors | Learn a vector per token so similar tokens sit close together. | `nn.Embedding`; a pooled text classifier (RNNs → left out) |
-| 41 | Self-attention from scratch | Each token mixes in the others, weighted by relevance. | Single-head scaled dot-product attention, by hand and in PyTorch (multi-head, full transformer → left out) |
-| 42 | 🏁 Project 4: clothing-image classifier | Tune a CNN and diagnose what it confuses. | Tuned CNN, 10×10 confusion matrix, error gallery |
+| Day | Title | Main idea |
+|---|---|---|
+| 09 | Gradient Descent, and Why Scaling Matters | a model learns by stepping downhill on its loss; unscaled features make the walk slow and zig-zag. |
+| 10 | Spot Overfitting with Cross-Validation | compare training error with cross-validated error to see overfitting and underfitting. |
+| 11 | Regularize with Ridge and Lasso | a penalty on weight size trades a little bias for much less variance. |
+| 12 | Logistic Regression | squash a linear score into a probability, and train it with log loss. |
+| 13 | Classification Metrics: Thresholds, ROC and PR Curves | pick the metric and the threshold from what each mistake costs; on rare classes, judge with precision, recall and PR curves, not accuracy. |
+| 14 | Prepare Messy Tabular Data | fill gaps, encode categories and scale columns inside one leak-free pipeline. |
+| 15 | Predict by Distance: k-Nearest Neighbours | similar inputs get similar answers, as long as the features are scaled. |
+| 16 | Support Vector Machines | an SVM picks the boundary with the widest margin, and kernels let it draw curved boundaries. |
+| 17 | Group Unlabeled Data with k-Means | find groups by moving each centre to the middle of its points until nothing changes. |
+| 18 | Gaussian Mixtures and EM | a Gaussian mixture gives each point a probability of belonging to each cluster, and EM alternates between guessing those probabilities and refitting the clusters. |
+| 19 | Compress Features with PCA | keep the few directions that hold most of the variation. |
+| 20 | Turn Text into Features: Bag-of-Words and TF-IDF | count words, weight rare ones up, and feed the vectors to a linear model. |
+| 21 | Naive Bayes | Naive Bayes scores each class by how likely its words are, treating the words as independent, and Bayes' rule turns those scores into a probability. |
+| 22 | 🏁 Project 2: an SMS Spam Filter | a strong text classifier is a clean split, TF-IDF, a tuned threshold and a hard look at its mistakes. |
 
-D40–D41 aren't used by Project 4. They're the course's step beyond images into sequences, each with its own small build.
+### Phase 3: Trees & Ensembles
 
-### Phase 5: ML in production (D43–D50) · project: **ship the Phase 3 model**
-| Day | Title | Main idea | Build · math on the main path |
-|---|---|---|---|
-| 43 | From notebook to reproducible script | Same inputs, same model, every run. | Seeds, a config file, module layout, a data hash (DVC → left out) |
-| 44 | Track experiments | Log every run so model choices can be audited. | Local MLflow: params, metrics, artifacts; comparing runs fairly |
-| 45 | Validate for production data | Time order and groups change how you must split. | `TimeSeriesSplit`, `GroupKFold`, train–serving skew |
-| 46 | Serve a model behind an API | Ship the whole pipeline, and validate every request. | Save/load with joblib (pickle-safety warning); FastAPI + Pydantic endpoint |
-| 47 | Detect drift | Watch inputs and outputs so silent decay gets caught. | PSI and KS checks in NumPy/SciPy; prediction-distribution checks; retraining triggers |
-| 48 | Fairness and model cards | Measure outcome gaps across groups and write down the model's limits. | Group disparity metrics on Phase 3 data; a one-page model card |
-| 49 | Design an ML system | Walk one problem from business goal to monitoring. | One structured design walkthrough |
-| 50 | 🏁 Project 5: ship and monitor the credit model | — | The Phase 3 model as a service + a simulated drift check + its model card |
+| Day | Title | Main idea |
+|---|---|---|
+| 23 | Decision Trees: How a Split Is Chosen, and When to Stop | a tree asks the question that makes each side purest, and depth limits stop it from memorizing. |
+| 24 | Bagging and Random Forests | averaging many trees, each trained on a different sample, cuts variance. |
+| 25 | Boosting: Learning from Mistakes | each small tree fixes the errors the trees before it left, and histogram boosting with early stopping is the strong default for tables. |
+| 26 | Explain a Model's Predictions | measure which features matter, and how predictions move as a feature changes. |
+| 27 | Tune Within a Budget | random search and successive halving find good settings for a fixed compute budget. |
+| 28 | 🏁 Project 3: a Credit-Default Model | beat a simple baseline, and explain why the winner wins. |
+
+### Phase 4: Deep Learning
+
+| Day | Title | Main idea |
+|---|---|---|
+| 29 | From Neurons to a Multilayer Perceptron | stacking linear layers with nonlinear activations lets a model bend its decision boundary. |
+| 30 | Backpropagation by Hand | gradients flow backward through a network by multiplying local slopes. |
+| 31 | PyTorch Basics: Tensors and Autograd | build a computation with tensors, call `.backward()`, and read the gradients. |
+| 32 | The Training Loop | forward, loss, backward, step, zero, repeated over batches, with a separate evaluation pass. |
+| 33 | Losses, Logits and Softmax | match the output layer and the loss to the task, and feed the loss raw logits. |
+| 34 | Optimizers and Learning-Rate Schedules | momentum-style optimizers and a decaying learning rate reach a good minimum faster. |
+| 35 | Keep Deep Nets Trainable | bad scales make gradients vanish or explode; good initialization and normalization fix them. |
+| 36 | Regularize Networks: Dropout and Weight Decay | make the net rely on no single unit, and keep its weights small. |
+| 37 | Convolutional Networks and an Image Classifier | small filters slide over an image to find edges, then shapes, and a small CNN with augmentation beats an MLP on images. |
+| 38 | Transfer Learning | freeze a pretrained network's feature layers and train only a new head. |
+| 39 | 🏁 Project 4: a Clothing-Image Classifier | tune a CNN, then diagnose what it confuses and why. |
+| 40 | Embeddings: Tokens as Vectors | learn a vector per token, so similar tokens end up close together. |
+| 41 | Self-Attention from Scratch | each token builds its new vector by mixing in the others, weighted by relevance. |
+| 42 | Self-Supervised Learning and Foundation Models | a model can make its own labels from raw data, such as hiding a word and predicting it, and the features it learns carry over to many tasks. |
+| 43 | Reinforcement Learning Basics | an agent learns which actions lead to the most future reward by estimating each state's value and then acting greedily on it. |
+
+### Phase 5: ML in Production
+
+| Day | Title | Main idea |
+|---|---|---|
+| 44 | From Notebook to Reproducible, Tracked Training | same inputs give the same model on every run, and every run is logged. |
+| 45 | Validate for Production Data | time order and groups change how you must split. |
+| 46 | Serve a Model Behind an API | ship the whole pipeline, and validate every request. |
+| 47 | Detect Drift | watch inputs and outputs, so you catch decay before your users do. |
+| 48 | Fairness and Model Cards | measure outcome gaps across groups, and write down the model's limits. |
+| 49 | Design an ML System | walk one problem from business goal to monitoring, with a clear framework. |
+| 50 | 🏁 Project 5: Ship and Monitor the Credit Model | a model is production-ready when it's reproducible, served, monitored and documented. |
 
 ### Datasets (⚠ licences, sizes and facts to verify)
 | Phase | Candidate | Why | Traps to teach |
@@ -144,16 +146,17 @@ From the review; each item marks a likely trap, not a confirmed fact:
 
 | Item | Status |
 |---|---|
+| All 50 lessons written in the v2 format, each reviewed by an Opus reviewer and fixed (2026-11-28) | done |
 | Charts generated by scripts, checked by `tools/figures.py` | done |
 | Readability targets checked by `tools/readability.py` | done |
-| `lesson_check.py` ML profile: v2 anatomy, playground fences (names + JSON), price escaping, banned APIs | done |
-| Bike-share data, CC BY 4.0, committed with `ATTRIBUTION.md`; other datasets stay gitignored until licensed | done (others pending) |
-| Blog: ML lesson pages, preview mode, lesson images, KaTeX, playgrounds | done (uncommitted) |
-| Blog: ML phase pages and a lesson list on the ML course page | to do before going live |
-| Site card: Phase 2 renamed "Supervised & unsupervised learning" | done (blog branch, not pushed) |
+| `lesson_check.py` ML profile: v2 anatomy, playground fences (names, JSON, duplicate keys), price escaping, banned APIs | done |
+| Datasets: bike share, SMS spam, credit default (CSV), Fashion-MNIST slice, each with `ATTRIBUTION.md` | done |
+| Shared protocols per phase (Phase 3 credit split, Phase 4 Fashion-MNIST split, Phase 5 D28 model) in `REFERENCE.md` §3 | done |
+| PyTorch, torchvision, MLflow, FastAPI, Pydantic, SciPy APIs introspected into `REFERENCE.md` | done |
+| Blog: ML lesson pages, phase pages, preview mode, lesson images, KaTeX, all 32 playgrounds | done (blog branch `ml-course`, not pushed) |
+| ⚠ UCI codebook meanings for the credit data (EDUCATION, MARRIAGE, PAY_*, SEX) | owner to confirm |
 | Primers (4) | to write |
-| Datasets for Phases 2–4 (SMS spam, credit default, Fashion-MNIST): licences and offline copies | to do |
-| PyTorch, MLflow, FastAPI APIs introspected into `REFERENCE.md` | to do before Phases 4–5 |
+| Go live: flip `courses.json` to `"live"` | owner's call |
 
 ## 6. Decided questions (2026-11-28)
 

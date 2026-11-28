@@ -98,7 +98,12 @@ ML_CONCEPT = [
     ("Try it", re.compile(r"^## Try it\s*$", re.I | re.M)),
 ]
 # The playgrounds the site renders (ai-blog components/lesson/toys.ts); STYLE_GUIDE §5 documents their settings.
-ML_TOYS = {"line-fit", "sigmoid", "backprop", "quiz"}
+# The full list and each one's settings: docs/PLAYGROUNDS.md (the contract between writers and the blog).
+ML_TOYS = {"line-fit", "sigmoid", "backprop", "quiz",
+           "rule-filter", "correlation", "holdout", "weighted-sum", "gradient-descent", "poly-fit", "prep",
+           "classify-2d", "margin", "kmeans", "pca", "tfidf", "bayes", "split", "ensemble", "permutation", "search",
+           "minibatch", "softmax", "depth", "convolution", "layers", "embedding", "gridworld", "latency", "drift",
+           "fairness", "capacity"}
 ML_DEPRECATED = [
     (re.compile(r"squared\s*=\s*False"), "mean_squared_error(squared=False) is gone (scikit-learn 1.9) — use root_mean_squared_error"),
     (re.compile(r"OneHotEncoder\([^)]*\bsparse\s*="), "OneHotEncoder(sparse=) — use sparse_output="),
@@ -162,11 +167,19 @@ def check_toys(text: str) -> list[str]:
         if name not in ML_TOYS:
             errs.append(f"playground: unknown toy '{name}' (known: {', '.join(sorted(ML_TOYS))})")
             continue
+        dupes: list[str] = []
+
+        def no_dupes(pairs, dupes=dupes):
+            keys = [k for k, _ in pairs]
+            dupes.extend(sorted({k for k in keys if keys.count(k) > 1}))
+            return dict(pairs)
         try:
-            props = json.loads(body) if body else {}
+            props = json.loads(body, object_pairs_hook=no_dupes) if body else {}
         except json.JSONDecodeError as e:
             errs.append(f"playground '{name}': settings aren't valid JSON ({e.msg}, line {e.lineno})")
             continue
+        if dupes:
+            errs.append(f"playground '{name}': duplicate setting(s) {', '.join(dupes)} (the last one silently wins)")
         if name == "quiz":
             qs = props.get("questions") if isinstance(props, dict) else None
             if not isinstance(qs, list) or not qs:
@@ -267,7 +280,7 @@ def check_imports(sid: str, src: str, sibling_modules: set[str]) -> list[str]:
 
 
 KNOWN_THIRD_PARTY = {
-    "openai", "anthropic", "tiktoken", "pydantic", "pydantic_ai", "numpy", "pandas", "sklearn", "scipy",
+    "openai", "anthropic", "torchvision", "mlflow", "joblib", "tiktoken", "pydantic", "pydantic_ai", "numpy", "pandas", "sklearn", "scipy",
     "matplotlib", "plotly", "langchain", "langchain_core", "langchain_openai", "langchain_community",
     "langchain_chroma", "langchain_text_splitters", "langgraph", "llama_index", "dspy", "crewai", "crewai_tools",
     "chromadb", "psycopg", "psycopg2", "pgvector", "sqlalchemy", "ragas", "datasets", "langsmith", "phoenix",

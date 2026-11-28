@@ -116,7 +116,7 @@ average log loss: 0.164
 ```
 
 The learned scores are close to the hand-made ones. B lands just under 0.5, so `predict` calls it legit.
-`C` sets how hard the weights are held back, as in [D11](../Day_011_ridge_and_lasso/ridge_and_lasso.md).
+`C` sets how hard the weights are held back, as in [D11](../Day_011_ridge_and_lasso/ridge_and_lasso.md): a smaller `C` holds them back harder.
 
 > **Watch out:** `predict_proba` returns one column per class. Column 1 (`[:, 1]`) is the chance of fraud.
 

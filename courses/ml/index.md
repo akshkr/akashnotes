@@ -29,79 +29,79 @@ A score on data the model has seen is a fake score. *You build:* the same model 
 Real targets depend on many inputs at once. *You build:* a rentals model on temperature, humidity, wind and hour; compare its test RMSE with D04's one-feature line.
 
 **[Day 008: Project 1: a Bike-Share Demand Baseline](Phase_1_Foundations/Day_008_project_bike_share_baseline/project_bike_share_baseline.md)**  
-Put Phase 1 together, end to end, the way you would at work. *You build:* a script and a short Markdown report: test RMSE for three models, a residuals-by-hour chart, and the blind spots (hour treated as a number) that D15 later fixes.
+Put Phase 1 together, end to end, the way you would at work. *You build:* a script and a short Markdown report: test RMSE for three models, a residuals-by-hour chart, and the blind spots (hour treated as a number) that D14 later fixes.
 
 ---
 
-## Phase 2: Supervised & Unsupervised Learning (Days 9–20)
+## Phase 2: Supervised & Unsupervised Learning (Days 9–22)
 
 **[Day 009: Gradient Descent, and Why Scaling Matters](Phase_2_Supervised_and_Unsupervised_Learning/Day_009_gradient_descent_and_scaling/gradient_descent_and_scaling.md)**  
-Most models (and every neural network) are trained by gradient descent. *You build:* gradient descent written in NumPy for D07's model, with loss-curve charts for three learning rates, run with and without scaling.
+Most models (and every neural network) are trained by gradient descent. *You build:* gradient descent written in NumPy for D07's model, with a steps-to-converge table for several learning rates, run with and without scaling.
 
 **[Day 010: Spot Overfitting with Cross-Validation](Phase_2_Supervised_and_Unsupervised_Learning/Day_010_overfitting_and_cross_validation/overfitting_and_cross_validation.md)**  
 Training error flatters a model; you need an honest estimate before tuning anything. *You build:* polynomial degrees 1–12 on a noisy curve, plotting training vs. CV error (the U-shape).
 
 **[Day 011: Regularize with Ridge and Lasso](Phase_2_Supervised_and_Unsupervised_Learning/Day_011_ridge_and_lasso/ridge_and_lasso.md)**  
-Penalizing big weights is the cheapest cure for overfitting. *You build:* the D10 degree-12 model, tamed with ridge; a lasso that drops useless features; a weight-path chart; α chosen by CV in a `Pipeline`.
+Penalizing big weights is the cheapest cure for overfitting. *You build:* the D10 degree-12 model, tamed with ridge; a lasso that drops useless features; the weights' shrinkage as α grows (playground and a printed table); α chosen by CV in a `Pipeline`.
 
 **[Day 012: Logistic Regression](Phase_2_Supervised_and_Unsupervised_Learning/Day_012_logistic_regression/logistic_regression.md)**  
 Most real decisions are yes/no: fraud, spam, churn. *You build:* a fraud-vs-legit classifier on a small generated transaction set: the sigmoid chart, the boundary chart, and log loss for good and bad predictions.
 
-**[Day 013: Classification Metrics and Thresholds](Phase_2_Supervised_and_Unsupervised_Learning/Day_013_classification_metrics/classification_metrics.md)**  
-"95% accurate" can still mean "useless"; you need the right score for the decision. *You build:* D12's classifier evaluated at three thresholds, with a precision–recall-vs-threshold chart and a threshold picked for a stated cost.
+**[Day 013: Classification Metrics: Thresholds, ROC and PR Curves](Phase_2_Supervised_and_Unsupervised_Learning/Day_013_classification_metrics/classification_metrics.md)**  
+"95% accurate" can still be useless, most of all when one class is rare. *You build:* D12's classifier at three thresholds, then a 13%-positive dataset where accuracy looks great and PR-AUC tells the truth.
 
-**[Day 014: Imbalanced Classes: ROC and PR Curves](Phase_2_Supervised_and_Unsupervised_Learning/Day_014_imbalanced_classes/imbalanced_classes.md)**  
-When one class is rare, accuracy lies, and most real problems are imbalanced. *You build:* a 13%-positive dataset: accuracy vs. PR-AUC for a naive model and a weighted one, with ROC and PR charts.
-
-**[Day 015: Prepare Messy Tabular Data](Phase_2_Supervised_and_Unsupervised_Learning/Day_015_tabular_preprocessing/tabular_preprocessing.md)**  
+**[Day 014: Prepare Messy Tabular Data](Phase_2_Supervised_and_Unsupervised_Learning/Day_014_tabular_preprocessing/tabular_preprocessing.md)**  
 Real tables have gaps and text categories; models need numbers, prepared without leaks. *You build:* revisit Project 1: treat hour and weather as categories, and see the RMSE drop. Plus a small messy table with missing values.
 
-**[Day 016: Predict by Distance: k-Nearest Neighbours](Phase_2_Supervised_and_Unsupervised_Learning/Day_016_k_nearest_neighbours/k_nearest_neighbours.md)**  
-Some of the best baselines just ask, "what did similar examples do?" *You build:* k-NN with and without scaling (a big accuracy gap); a decision-region chart for $k$ = 1, 5 and 25.
+**[Day 015: Predict by Distance: k-Nearest Neighbours](Phase_2_Supervised_and_Unsupervised_Learning/Day_015_k_nearest_neighbours/k_nearest_neighbours.md)**  
+Some of the best baselines just ask, "what did similar examples do?" *You build:* k-NN with and without scaling (a big accuracy gap); decision regions as $k$ grows (the playground), and train/test accuracy for small and large $k$.
+
+**[Day 016: Support Vector Machines](Phase_2_Supervised_and_Unsupervised_Learning/Day_016_support_vector_machines/support_vector_machines.md)**  
+When two classes can be split, some dividing lines are safer than others. *You build:* a linear SVM on 2D points showing its margin and support vectors, then an RBF SVM on a curved dataset.
 
 **[Day 017: Group Unlabeled Data with k-Means](Phase_2_Supervised_and_Unsupervised_Learning/Day_017_k_means_clustering/k_means_clustering.md)**  
-Often there are no labels, only a question like "what kinds of customers do we have?" *You build:* cluster bike-share hours into usage patterns; an elbow chart and a chart of each cluster's profile.
+Often there are no labels, only a question like "what kinds of customers do we have?" *You build:* cluster bike-share hours into usage patterns; inertia and silhouette for each $k$, and each cluster's profile (printed tables).
 
-**[Day 018: Compress Features with PCA](Phase_2_Supervised_and_Unsupervised_Learning/Day_018_pca/pca.md)**  
-Many columns carry overlapping information; fewer, better ones are faster and easier to see. *You build:* PCA on a 64-pixel digit dataset bundled with scikit-learn: an explained-variance chart, a 2D map, and a model trained on 10 components vs. all 64.
+**[Day 018: Gaussian Mixtures and EM](Phase_2_Supervised_and_Unsupervised_Learning/Day_018_gaussian_mixtures_em/gaussian_mixtures_em.md)**  
+k-means forces every point into exactly one round cluster, but real groups overlap and stretch. *You build:* k-means against a Gaussian mixture on stretched, overlapping clusters, showing each point's soft membership.
 
-**[Day 019: Turn Text into Features: Bag-of-Words and TF-IDF](Phase_2_Supervised_and_Unsupervised_Learning/Day_019_text_features_tfidf/text_features_tfidf.md)**  
-Models need numbers; text needs a way in. *You build:* TF-IDF + logistic regression on a small message set; the top-weighted words per class as a chart.
+**[Day 019: Compress Features with PCA](Phase_2_Supervised_and_Unsupervised_Learning/Day_019_pca/pca.md)**  
+Many columns carry overlapping information; fewer, better ones are faster and easier to see. *You build:* PCA on a 64-pixel digit dataset bundled with scikit-learn: the explained-variance numbers, a 2D map chart, and a model trained on 10 components vs. all 64.
 
-**[Day 020: Project 2: an SMS Spam Filter](Phase_2_Supervised_and_Unsupervised_Learning/Day_020_project_sms_spam_filter/project_sms_spam_filter.md)**  
-Ship a text classifier the way a team would. *You build:* a spam filter with a PR curve, a chosen threshold, and a table of its worst false positives and false negatives. Stretch: a k-NN baseline.
+**[Day 020: Turn Text into Features: Bag-of-Words and TF-IDF](Phase_2_Supervised_and_Unsupervised_Learning/Day_020_text_features_tfidf/text_features_tfidf.md)**  
+Models need numbers; text needs a way in. *You build:* TF-IDF + logistic regression on a small message set; the top-weighted words per class (printed).
+
+**[Day 021: Naive Bayes](Phase_2_Supervised_and_Unsupervised_Learning/Day_021_naive_bayes/naive_bayes.md)**  
+A spam filter has to learn from word counts fast, and still work with few examples. *You build:* Naive Bayes by hand on a 6-message toy, then `MultinomialNB` on SMS messages next to D20's TF-IDF + logistic regression.
+
+**[Day 022: Project 2: an SMS Spam Filter](Phase_2_Supervised_and_Unsupervised_Learning/Day_022_project_sms_spam_filter/project_sms_spam_filter.md)**  
+Ship a text classifier the way a team would. *You build:* a spam filter with a PR curve, a chosen threshold, and a table of its worst false positives and false negatives; the winner of Naive Bayes vs. logistic regression, with the reason.
 
 ---
 
-## Phase 3: Trees & Ensembles (Days 21–28)
+## Phase 3: Trees & Ensembles (Days 23–28)
 
-**[Day 021: How a Decision Tree Picks a Split](Phase_3_Trees_and_Ensembles/Day_021_decision_tree_splits/decision_tree_splits.md)**  
-Trees are the backbone of the strongest tabular models. *You build:* a split chosen by hand on 8 rows, then `DecisionTreeClassifier`, drawn and explained.
+**[Day 023: Decision Trees: How a Split Is Chosen, and When to Stop](Phase_3_Trees_and_Ensembles/Day_023_decision_trees/decision_trees.md)**  
+Trees are the backbone of the strongest tabular models. *You build:* a split chosen by hand on 8 rows, then `DecisionTreeClassifier`, and a depth-vs-error chart.
 
-**[Day 022: Control Tree Depth; Regression Trees](Phase_3_Trees_and_Ensembles/Day_022_tree_depth_and_regression_trees/tree_depth_and_regression_trees.md)**  
-An unlimited tree memorizes its training data. *You build:* a depth-vs-error chart; a regression tree on bike-share data next to D07's linear model.
-
-**[Day 023: Bagging and Random Forests](Phase_3_Trees_and_Ensembles/Day_023_random_forests/random_forests.md)**  
+**[Day 024: Bagging and Random Forests](Phase_3_Trees_and_Ensembles/Day_024_random_forests/random_forests.md)**  
 One tree is unstable; many varied trees are reliable. *You build:* one tree vs. a forest on Phase 3 data; a chart of number-of-trees vs. score; the OOB score vs. CV.
 
-**[Day 024: Boosting: Learning from Mistakes](Phase_3_Trees_and_Ensembles/Day_024_boosting/boosting.md)**  
-Boosted trees win most tabular competitions and production systems. *You build:* boosting written by hand with three shallow regression trees, plotting the fit after each one; then scikit-learn's `GradientBoostingRegressor` gives the same picture.
-
-**[Day 025: Gradient-Boosted Trees in Practice](Phase_3_Trees_and_Ensembles/Day_025_gradient_boosted_trees/gradient_boosted_trees.md)**  
-This is the strong default model for tables, so learn to use it well. *You build:* boosting on Phase 3 data vs. the forest; the validation-loss curve with the early-stopping point.
+**[Day 025: Boosting: Learning from Mistakes](Phase_3_Trees_and_Ensembles/Day_025_boosting/boosting.md)**  
+Boosted trees win most tabular competitions and production systems. *You build:* boosting by hand with three shallow trees, then histogram boosting on Phase 3 data against the forest, with the early-stopping point.
 
 **[Day 026: Explain a Model's Predictions](Phase_3_Trees_and_Ensembles/Day_026_explaining_models/explaining_models.md)**  
 Stakeholders, regulators and you yourself need to know *why* a model decides. *You build:* permutation importance and partial-dependence charts for the D25 model.
 
 **[Day 027: Tune Within a Budget](Phase_3_Trees_and_Ensembles/Day_027_tuning_within_a_budget/tuning_within_a_budget.md)**  
-Tuning can eat days of compute; spend it where it pays. *You build:* tune the D25 model with random search and halving at equal time budgets, and compare the results.
+Tuning can eat days of compute; spend it where it pays. *You build:* tune the D25 model with random search and halving at equal budgets (rows trained), and compare the results.
 
 **[Day 028: Project 3: a Credit-Default Model](Phase_3_Trees_and_Ensembles/Day_028_project_credit_default/project_credit_default.md)**  
-Bring Phase 3 together on a real risk problem. *You build:* a model comparison table, the tuned boosting model, and its importance and dependence charts, saved for Phase 5.
+Bring Phase 3 together on a real risk problem. *You build:* a model comparison table, the boosting model (the defaults won the search), its importance table and a dependence chart; Phase 5 rebuilds it.
 
 ---
 
-## Phase 4: Deep Learning (Days 29–42)
+## Phase 4: Deep Learning (Days 29–43)
 
 **[Day 029: From Neurons to a Multilayer Perceptron](Phase_4_Deep_Learning/Day_029_neurons_to_mlp/neurons_to_mlp.md)**  
 Neural networks power images, text and speech; they start from a simple unit. *You build:* logistic regression vs. an MLP on two interleaved half-moons, with both decision-boundary charts.
@@ -127,39 +127,39 @@ Deeper networks often fail to train at all, and you need to see why. *You build:
 **[Day 036: Regularize Networks: Dropout and Weight Decay](Phase_4_Deep_Learning/Day_036_dropout_and_weight_decay/dropout_and_weight_decay.md)**  
 Networks have enough capacity to memorize anything. *You build:* an overfitting MLP fixed by dropout and weight decay, with train/validation curves for each.
 
-**[Day 037: Convolutional Networks](Phase_4_Deep_Learning/Day_037_convolutional_networks/convolutional_networks.md)**  
-Images have local patterns that dense layers waste parameters on. *You build:* a hand-made edge filter applied to an image, then `nn.Conv2d` feature maps visualized.
+**[Day 037: Convolutional Networks and an Image Classifier](Phase_4_Deep_Learning/Day_037_convolutional_networks/convolutional_networks.md)**  
+Images have local patterns that dense layers waste parameters on. *You build:* a hand-made edge filter applied to an image, then a small CNN on a Fashion-MNIST slice against D33's MLP.
 
-**[Day 038: Build a CNN Image Classifier](Phase_4_Deep_Learning/Day_038_cnn_image_classifier/cnn_image_classifier.md)**  
-Put convolution to work on a real image task. *You build:* a CNN on Fashion-MNIST vs. the D33 MLP, with and without augmentation.
+**[Day 038: Transfer Learning](Phase_4_Deep_Learning/Day_038_transfer_learning/transfer_learning.md)**  
+With little data, reuse what a big network already learned. *You build:* a small pretrained CNN as a frozen feature extractor on a small resized subset, compared with D37's model. CPU-sized (the weights are a one-time download).
 
-**[Day 039: Transfer Learning](Phase_4_Deep_Learning/Day_039_transfer_learning/transfer_learning.md)**  
-With little data, reuse what a big network already learned. *You build:* a small pretrained CNN as a frozen feature extractor on a small resized subset, compared with D38's model. CPU-sized (the weights are a one-time download).
+**[Day 039: Project 4: a Clothing-Image Classifier](Phase_4_Deep_Learning/Day_039_project_clothing_classifier/project_clothing_classifier.md)**  
+Train, tune and diagnose a real image model. *You build:* a tuned CNN, its confusion matrix, an error gallery of look-alike classes, and a saved model.
 
 **[Day 040: Embeddings: Tokens as Vectors](Phase_4_Deep_Learning/Day_040_embeddings/embeddings.md)**  
-Words and IDs aren't numbers; embeddings give them learned meaning. *You build:* an embedding-bag text classifier on D20's messages, with nearest-neighbour words after training.
+Words and IDs aren't numbers; embeddings give them learned meaning. *You build:* an embedding-bag text classifier on D22's messages, with nearest-neighbour words after training.
 
 **[Day 041: Self-Attention from Scratch](Phase_4_Deep_Learning/Day_041_self_attention/self_attention.md)**  
 Attention is the core of modern sequence models. *You build:* 3-token attention worked by hand, then about 10 lines of PyTorch matching it.
 
-**[Day 042: Project 4: a Clothing-Image Classifier](Phase_4_Deep_Learning/Day_042_project_clothing_classifier/project_clothing_classifier.md)**  
-Train, tune and diagnose a real image model. *You build:* a tuned CNN, its confusion matrix, an error gallery of look-alike classes, and a saved model.
+**[Day 042: Self-Supervised Learning and Foundation Models](Phase_4_Deep_Learning/Day_042_self_supervised_learning/self_supervised_learning.md)**  
+Labels are expensive, but raw text and images are nearly free. *You build:* a tiny masked-word predictor on a small text, then its learned embeddings reused for a downstream classifier (CPU-sized).
+
+**[Day 043: Reinforcement Learning Basics](Phase_4_Deep_Learning/Day_043_reinforcement_learning_basics/reinforcement_learning_basics.md)**  
+Some problems have no labels at all, only rewards that arrive after a series of choices. *You build:* value iteration on a 4×4 gridworld in NumPy, and the greedy policy drawn as arrows.
 
 ---
 
-## Phase 5: ML in Production (Days 43–50)
+## Phase 5: ML in Production (Days 44–50)
 
-**[Day 043: From Notebook to Reproducible Script](Phase_5_ML_in_Production/Day_043_reproducible_training/reproducible_training.md)**  
-A model you can't rebuild is a model you can't trust or fix. *You build:* the D28 notebook-style code refactored into `train.py` + config, producing identical metrics twice.
-
-**[Day 044: Track Experiments](Phase_5_ML_in_Production/Day_044_experiment_tracking/experiment_tracking.md)**  
-"Which run was best, and with what settings?" needs an answer months later. *You build:* the D43 script logging to a local MLflow store, plus a comparison of several runs.
+**[Day 044: From Notebook to Reproducible, Tracked Training](Phase_5_ML_in_Production/Day_044_reproducible_training/reproducible_training.md)**  
+A model you can't rebuild, or whose best run you can't find, can't be trusted or fixed. *You build:* the D28 code as `train.py` + config, identical metrics twice, logged to a local MLflow store and compared.
 
 **[Day 045: Validate for Production Data](Phase_5_ML_in_Production/Day_045_production_validation/production_validation.md)**  
 Production data arrives in time order and in groups; random splits overstate your score. *You build:* the same model scored with random, time-based and grouped CV, showing how far the estimates move.
 
 **[Day 046: Serve a Model Behind an API](Phase_5_ML_in_Production/Day_046_serving_a_model/serving_a_model.md)**  
-A model only helps once something can call it. *You build:* a `/predict` endpoint for the D43 model, with input validation and a latency check.
+A model only helps once something can call it. *You build:* a `/predict` endpoint for the D44 model, with input validation and a latency check.
 
 **[Day 047: Detect Drift](Phase_5_ML_in_Production/Day_047_drift_detection/drift_detection.md)**  
 Models decay silently when the world changes. *You build:* a drift report comparing training data with a simulated shifted batch.

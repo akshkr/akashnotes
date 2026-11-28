@@ -68,6 +68,10 @@ def main(argv: list[str]) -> int:
             print(run.stdout[-1500:])
             print("scripts failed; fix them before checking charts")
             return 1
+        if "timed out after" in run.stdout:
+            print(run.stdout[-800:])
+            print("a script timed out, so its charts may be missing; rerun when the machine is less busy")
+            return 1
         made = {p.name: p for p in gen.glob("*.png")}
         problems = []
         if write:

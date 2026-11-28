@@ -6,7 +6,7 @@ share from one pass backward through the network.
 
 ## The idea
 
-A network is a chain of small steps: a weight changes a hidden value, which changes the prediction, which
+A network is a chain of small steps (drawn as a **computational graph**, as below): a weight changes a hidden value, which changes the prediction, which
 changes the loss. Each step has a **local slope**: how much its output moves when its input moves by 1.
 The slope of the whole chain is the product of the local slopes along it.
 
@@ -34,7 +34,7 @@ Use one example, $x = 3$ and $y = 4$, with $w_1 = 2$ and $w_2 = 0.5$.
 
 | Step | Calculation | Value |
 |---|---|---|
-| hidden input $z = w_1 x$ | $2 \times 3$ | 6 |
+| the score $z = w_1 x$ | $2 \times 3$ | 6 |
 | hidden output $h = \text{ReLU}(z)$ | $z$ is positive, so it passes | 6 |
 | prediction $\hat{y} = w_2 h$ | $0.5 \times 6$ | 3 |
 | loss $L = (\hat{y} - y)^2$ | $(3 - 4)^2$ | 1 |
@@ -45,9 +45,10 @@ Use one example, $x = 3$ and $y = 4$, with $w_1 = 2$ and $w_2 = 0.5$.
 |---|---|---|
 | loss vs. prediction | $2(\hat{y} - y) = 2(3 - 4)$ | −2 |
 | prediction vs. $h$ | $\hat{y} = w_2 h$, so the slope is $w_2$ | 0.5 |
-| $h$ vs. $w_1$ | ReLU's slope (1, since $z > 0$) times $x$ | 3 |
+| $h$ vs. $z$ | ReLU's slope: 1, since $z > 0$ | 1 |
+| $z$ vs. $w_1$ | $z = w_1 x$, so the slope is $x$ | 3 |
 
-Multiply them: the gradient for $w_1$ is $(-2)(0.5)(3) = -3$. The chain for $w_2$ is shorter. The
+Multiply them: the gradient for $w_1$ is $(-2)(0.5)(1)(3) = -3$. The chain for $w_2$ is shorter. The
 prediction moves with $w_2$ at rate $h = 6$, so its gradient is $(-2)(6) = -12$. Both are negative, so
 raising either weight lowers the loss.
 
@@ -123,7 +124,7 @@ def backprop(w1: float, w2: float) -> tuple[float, float]:
 
 
 g1, g2 = backprop(2.0, 0.5)
-eps = 1e-5
+eps = 1e-3
 n1 = (loss(2.0 + eps, 0.5) - loss(2.0 - eps, 0.5)) / (2 * eps)
 n2 = (loss(2.0, 0.5 + eps) - loss(2.0, 0.5 - eps)) / (2 * eps)
 print(f"dL/dw1: backprop {g1:+.6f}, numeric {n1:+.6f}")
@@ -141,7 +142,7 @@ after one step: w1 = 2.03, w2 = 0.62, loss = 0.0503
 One step cuts the loss from 1 to 0.0503.
 
 > **Watch out:** drop the 2 from `d_yhat` and both gradients halve, to −1.5 and −6. Training still
-> lowers the loss, just more slowly, so only the gradient check reveals the bug.
+> lowers the loss, just more slowly. Nothing crashes, so the gradient check is what catches it.
 
 ## Quick check
 

@@ -52,7 +52,7 @@ def main(argv: list[str]) -> int:
     py = next((a.split("=", 1)[1] for a in argv if a.startswith("--python=")),
               str(venv) if venv.exists() else sys.executable)
     fig_dir = next((a.split("=", 1)[1] for a in argv if a.startswith("--fig-dir=")), None)
-    tmo = int(next((a.split("=", 1)[1] for a in argv if a.startswith("--timeout=")), "45"))
+    tmo = int(next((a.split("=", 1)[1] for a in argv if a.startswith("--timeout=")), "120"))
     tag = (re.search(r"Day_\d{3}", str(lesson)) or re.search(r"[^/]+(?=\.md$)", str(lesson))).group(0)
     out = Path("/tmp/run_scripts") / (course.id if course else "_") / tag
     out.parent.mkdir(parents=True, exist_ok=True)

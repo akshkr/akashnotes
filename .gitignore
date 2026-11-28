@@ -182,3 +182,7 @@ cython_debug/
 # Un-ignore a dataset here once its licence allows redistribution.
 courses/ml/datasets/*
 !courses/ml/datasets/bike_sharing/
+!courses/ml/datasets/sms_spam/
+!courses/ml/datasets/credit_default/
+!courses/ml/datasets/fashion_mnist/
+courses/ml/datasets/fashion_mnist/full/

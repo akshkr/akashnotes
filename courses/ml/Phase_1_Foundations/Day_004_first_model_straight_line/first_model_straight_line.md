@@ -52,7 +52,7 @@ For a row whose real value is $y$, the residual is $y - \hat{y}$.
 {"title": "Fit the line to the five dock hours",
  "points": [[5, 50], [10, 120], [15, 150], [20, 190], [25, 260]],
  "xLabel": "Temperature (°C)", "yLabel": "Rentals per hour",
- "w": {"min": 0, "max": 20, "step": 0.5, "initial": 3},
+ "w": {"min": 0, "max": 20, "step": 0.1, "initial": 3},
  "b": {"min": -50, "max": 100, "step": 1, "initial": 0},
  "metric": "rmse", "showBest": true}
 ```
@@ -91,7 +91,7 @@ holds $b$; the trailing underscore marks values that `fit` learned.
 
 > **Watch out:** the feature must be a table (rows and columns), even with one column. A flat
 > `np.array([5, 10, 15, 20, 25])` raises `ValueError: Expected 2D array, got 1D array instead`. Fix it with
-> `x.reshape(-1, 1)`, or with double brackets in pandas: `df[["temp_c"]]`.
+> `.reshape(-1, 1)` on that array, or with double brackets in pandas: `df[["temp_c"]]`.
 
 Now the same fit on 17,379 real hours of Capital Bikeshare rentals in Washington, D.C. The file stores the
 temperature as °C ÷ 41, so the script multiplies it back.
@@ -121,7 +121,7 @@ w = 9.30 rentals per °C, b = -0.04
  -5.0 °C ->  -46.5 rentals per hour
 ```
 
-Each extra degree adds about 9.3 rentals an hour, so at 25 °C the crew should plan for about 232. At
+Each extra degree adds about 9.3 rentals an hour, so at 25 °C the crew should plan for about 232, whatever the hour. At
 −5 °C the line predicts −46.5 rentals, which is impossible. The coldest hour in the data was 0.8 °C, and a
 line never bends, so past the data it keeps falling below zero.
 

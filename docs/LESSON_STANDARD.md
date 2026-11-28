@@ -98,6 +98,9 @@ A lesson embeds a widget with a fenced block, ```` ```toy <name> ````, whose bod
 settings. The site renders the widget (server-rendered first, then interactive). GitHub shows the JSON, so
 keep it tidy and small (5–20 points).
 
+The **full catalogue** (32 widgets, each one's exact settings, and which day uses which) is in
+[`PLAYGROUNDS.md`](PLAYGROUNDS.md). The four below were the first built.
+
 | Name | What the reader does | Key settings |
 |---|---|---|
 | `line-fit` | Drags slope `w` and intercept `b` of ŷ = wx + b; red bars show each residual; the error updates live; **Show the best line** snaps to least squares (and only then prints it) | `points` `[[x, y]…]`, `xLabel`, `yLabel`, `w`/`b` ranges `{min, max, step, initial}`, `metric` (`rmse`/`mae`/`mse`), `showBest` |
@@ -110,7 +113,7 @@ Examples to copy:
 ```toy line-fit
 {"title": "Fit the line to the five dock hours", "points": [[5, 50], [10, 120], [15, 150], [20, 190], [25, 260]],
  "xLabel": "Temperature (°C)", "yLabel": "Rentals per hour",
- "w": {"min": 0, "max": 20, "step": 0.5, "initial": 3}, "b": {"min": -50, "max": 100, "step": 1, "initial": 0},
+ "w": {"min": 0, "max": 20, "step": 0.1, "initial": 3}, "b": {"min": -50, "max": 100, "step": 1, "initial": 0},
  "metric": "rmse", "showBest": true}
 ```
 

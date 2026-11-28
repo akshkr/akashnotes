@@ -50,14 +50,16 @@ see "Adding a playground" there. Until it exists, the writer describes the widge
 | k-fold cross-validation | D10 |
 | `Pipeline`; choosing a hyperparameter by CV | D11 |
 | Threshold tuning; precision/recall | D13 |
-| Imputation, one-hot encoding, `ColumnTransformer` | D15 |
-| TF-IDF text features | D19 |
+| Imputation, one-hot encoding, `ColumnTransformer` | D14 |
+| TF-IDF text features | D20 |
 | Early stopping | D25 |
 | Random search and successive halving | D27 |
 | The PyTorch training loop | D32 |
 | Softmax and cross-entropy | D33 |
-| Image augmentation | D38 |
+| Image augmentation | D37 |
 | Model serialization | D46 |
+| Naive Bayes; Bayes' rule | D21 |
+| Experiment tracking (MLflow) | D44 |
 
 ## 6. Gates
 
