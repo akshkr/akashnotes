@@ -204,7 +204,9 @@ server-side copy, not a page bug).
 2. Every number comes from a script's output, a hand calculation on the page, or `REFERENCE.md`.
 3. Every term is defined before (or where) it's first used, including in playground labels.
 4. The playground starts wrong and the best answer is reachable; it shows the idea, not decoration.
-5. Every quiz question has one clearly right answer, and its `why` teaches something.
+5. Every quiz question has one clearly right answer, and its `why` teaches something. Questions also appear on the
+   site's home page (the warm-up deck), labelled only with the course, day and lesson title, so each must make sense
+   without the lesson open.
 6. Nothing is copied or closely paraphrased from a book or course.
 
 ## 10. Open items
