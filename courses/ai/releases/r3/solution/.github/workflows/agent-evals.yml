@@ -1,0 +1,49 @@
+# .github/workflows/agent-evals.yml: the PR tier on every push, the live tier nightly (Days 47, 62).
+# GitHub runs workflows only from a repository's root: use it once this project is its own repo,
+# with datasets/orbit copied in and uv.lock committed (uv sync --locked needs it).
+name: agent-evals
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "41 3 * * *"            # nightly live tier on main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write              # gh pr comment needs this
+
+concurrency:
+  group: agent-evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20             # a hard stop on a runaway live run
+    env:
+      ORBIT_DATA: datasets/orbit
+      ATLAS_MODEL: gpt-6-luna
+      # live off-PR, or on a labelled same-repo PR; fork PRs get no secrets, so they replay only
+      LIVE: ${{ github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'live-evals') && github.event.pull_request.head.repo.full_name == github.repository) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+      - run: uv sync --locked --dev
+      - name: Offline proofs (crash-resume, approvals, injection)
+        run: uv run pytest tests -q
+      - name: Recorded tier ($0)
+        if: env.LIVE != 'true'
+        run: uv run python -m atlas.evals.agent_evals --tier pr
+      - name: Live tier (paid)
+        if: env.LIVE == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: uv run python -m atlas.evals.agent_evals --tier nightly
+      - name: PR comment
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file reports/pr_comment.md --edit-last --create-if-none

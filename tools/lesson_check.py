@@ -12,6 +12,12 @@ AI course's template, deprecated-API list and budget are described here; the ML 
 template (the "idea in one picture" callout, an Interview check on non-setup/project days), its
 scikit-learn/PyTorch/pandas watch-list, a 1,800-2,500-word core (max 2,800) and 2 + 1 exercises.
 
+AI v3: an AI lesson without "## At a Glance" is a rewritten (v3) lesson and gets check_ai3's rules instead of the
+v2 template and budget: the sections for its day type (SYLLABUS.md "Type:"), 3–5 numbered steps, one runnable end
+block with a `# run:` line and a text output, nothing runnable before it, a 2–3 question quiz, at most one Go deeper
+block, one Watch out, no banned sections, meta phrases or LaTeX, and prose-only length (400–800; warn past 1,200;
+HARD past 2,000). The end block warns past 60 lines or on lines over ~80 characters; it never fails on length.
+
 Checks (HARD = non-zero exit, warn = printed only):
   HARD  fence parity: every ``` opener has a closer
   HARD  python: every block starts with `# script_id: day_NNN_<slug>/<name>` (or carries `# fragment`)
@@ -97,13 +103,14 @@ ML_CONCEPT = [
     ("A tiny example", re.compile(r"^## A tiny example\s*$", re.I | re.M)),
     ("Try it", re.compile(r"^## Try it\s*$", re.I | re.M)),
 ]
-# The playgrounds the site renders (ai-blog components/lesson/toys.ts); STYLE_GUIDE §5 documents their settings.
+# The playgrounds the site renders (ai-blog components/lesson/toys.ts, `ToyName`), shared by every course.
 # The full list and each one's settings: docs/PLAYGROUNDS.md (the contract between writers and the blog).
-ML_TOYS = {"line-fit", "sigmoid", "backprop", "quiz",
+TOYS = {"tokenizer", "bpe", "cost", "line-fit", "sigmoid", "backprop", "quiz",
            "rule-filter", "correlation", "holdout", "weighted-sum", "gradient-descent", "poly-fit", "prep",
            "classify-2d", "margin", "kmeans", "pca", "tfidf", "bayes", "split", "ensemble", "permutation", "search",
            "minibatch", "softmax", "depth", "convolution", "layers", "embedding", "gridworld", "latency", "drift",
-           "fairness", "capacity"}
+           "fairness", "capacity", "flow-stepper", "grounding"}
+ML_TOYS = TOYS   # the old name, kept for anything that still imports it
 ML_DEPRECATED = [
     (re.compile(r"squared\s*=\s*False"), "mean_squared_error(squared=False) is gone (scikit-learn 1.9) — use root_mean_squared_error"),
     (re.compile(r"OneHotEncoder\([^)]*\bsparse\s*="), "OneHotEncoder(sparse=) — use sparse_output="),
@@ -116,8 +123,24 @@ ML_DEPRECATED = [
     (re.compile(r"@app\.on_event\("), "FastAPI @app.on_event — use lifespan"),
 ]
 
+# AI v3 (courses/ai on the ai-v3 branch): retired APIs and model IDs the v3 style guide bans in code (§4), on top of
+# DEPRECATED. A line that labels the anti-pattern ("legacy", "don't", …) is skipped, as for every profile.
+AI3_DEPRECATED = DEPRECATED + [
+    (re.compile(r"[\"'](?:gpt-4o(?:-mini)?|gpt-4\.1(?:-mini|-nano)?|o3(?:-mini)?|whisper-1)[\"']"), "a retired model ID: read MODEL from REFERENCE.md (default gpt-6-luna)"),
+    (re.compile(r"[\"']type[\"']\s*:\s*[\"']json_object[\"']"), "JSON mode: use structured outputs (responses.parse / text_format)"),
+    (re.compile(r"\btype\s*=\s*[\"']messages[\"']"), "Gradio type=\"messages\" is gone in Gradio 6"),
+    (re.compile(r"from ragas import evaluate|ragas\.evaluate\("), "ragas.evaluate() as the main path (deprecated)"),
+    (re.compile(r"create_react_agent"), "langgraph.prebuilt.create_react_agent: use create_agent"),
+    (re.compile(r"\bgptcache\b", re.I), "GPTCache (unmaintained)"),
+    (re.compile(r"fine_tuning\.jobs"), "OpenAI fine-tuning jobs (not taught: closing)"),
+    (re.compile(r"beta\.(?:assistants|threads)\b"), "the Assistants API (retired)"),
+    (re.compile(r"client\.evals\."), "the OpenAI Evals platform (not taught)"),
+]
+
 PROFILES = {
     "ai": {"template": TEMPLATE, "deprecated": DEPRECATED, "core": (2000, 3000, 3300), "solutions": (4, 5), "concept": False},
+    # An AI lesson without "## At a Glance" is a v3 lesson (LESSON_STANDARD §2.2); check_ai3 holds its rules.
+    "ai3": {"template": [], "deprecated": AI3_DEPRECATED, "core": None, "solutions": None, "concept": False},
     # No word budget for ML (v2): each lesson is as long as its idea needs. Only the script count is capped.
     "ml": {"template": ML_TEMPLATE, "deprecated": ML_DEPRECATED, "core": None, "solutions": None, "concept": True},
 }
@@ -152,7 +175,7 @@ def check_prices(text: str) -> list[str]:
 
 
 def check_toys(text: str) -> list[str]:
-    """ML playground fences: a known name, valid JSON settings, one in "Try it" and a quiz in "Quick check"."""
+    """Playground fences: a known name, valid JSON settings, one in "Try it" and a quiz in "Quick check"."""
     errs = []
     sections = {m.group(1).strip().lower(): m.start() for m in re.finditer(r"^## (.+)$", text, re.M)}
     def section_of(pos: int) -> str:
@@ -164,8 +187,8 @@ def check_toys(text: str) -> list[str]:
     found: dict[str, list[str]] = {}
     for m in re.finditer(r"^```toy[ \t]+(\S+)[^\n]*\n(.*?)^```\s*$", text, re.M | re.S):
         name, body = m.group(1), m.group(2).strip()
-        if name not in ML_TOYS:
-            errs.append(f"playground: unknown toy '{name}' (known: {', '.join(sorted(ML_TOYS))})")
+        if name not in TOYS:
+            errs.append(f"playground: unknown toy '{name}' (known: {', '.join(sorted(TOYS))})")
             continue
         dupes: list[str] = []
 
@@ -204,6 +227,233 @@ def profile_for(path: Path) -> dict:
     except Exception:  # noqa: BLE001 — a missing or broken courses.json falls back to the AI rules
         c = None
     return PROFILES.get(c.id if c else "ai", PROFILES["ai"])
+
+
+# --------------------------------------------------------------------------- AI v3 lessons
+# LESSON_STANDARD §2.2 (the AI structure and day types) and courses/ai/STYLE_GUIDE.md §2–§4. The v2 AI lessons keep
+# the "ai" profile until each is rewritten; a lesson without "## At a Glance" gets these rules.
+AT_A_GLANCE = re.compile(r"^#{2,3} .*at a glance", re.I | re.M)
+AI3_ORDER = ["the big picture", "how it works", "how to decide", "what this release adds", "when to use it",
+             "try it", "the code", "the numbers", "one example", "quick check", "next"]
+AI3_TYPES = {   # day type (SYLLABUS.md "Type:") -> (required H2s, optional H2s)
+    "concept": ({"the big picture", "how it works", "the code", "quick check", "next"}, {"when to use it", "try it"}),
+    "decision": ({"the big picture", "how to decide", "the code", "quick check", "next"}, {"try it"}),
+    "capstone": ({"the big picture", "what this release adds", "the code", "the numbers", "quick check", "next"}, set()),
+    "career": ({"the big picture", "how it works", "one example", "quick check", "next"}, set()),
+    "setup": ({"the big picture", "how it works", "the code", "quick check", "next"}, set()),
+}
+# LESSON_STANDARD §2.2 "Exceptions": exactly these. D60/D82: the end block isn't Python; D68: no code; D98: a career
+# day with one code block (a kata) in "One example".
+AI3_END_LANGS = {60: {"markdown", "md"}, 82: {"dockerfile"}}
+AI3_NO_CODE_OK = {68}
+AI3_CAREER_CODE_OK = {98}
+RUN_LINE_RE = re.compile(r"^# run: (?:runs|needs key|needs service \([^)]+\)|needs GPU)(?: · \S.*)?$")
+META_RE = re.compile(r"\b(?:in this lesson|in today's lesson|today you(?:'ll| will)|as we(?:'ve| have)? (?:saw|seen)|"
+                     r"let's dive|in summary|to summari[sz]e|to recap|we'll cover|by the end of this)\b", re.I)
+FILLER_RE = re.compile(r"\b(?:just|simply|obviously|trivial(?:ly)?|easy|easily)\b", re.I)
+BANNED_H = re.compile(r"^(?:at a glance|common pitfalls|pitfalls|where we stop|key takeaways|takeaways|quick reference|"
+                      r"exercises?|references|further reading|interview\b.*|summary|recap|what.s next|go deeper.*)$", re.I)
+_DAY_TYPES: dict[Path, dict[int, str]] = {}
+
+
+def ai3_day_type(path: Path, day: int) -> str | None:
+    """The day's Type from its course's SYLLABUS.md (`- **Type:** concept · …`), or None."""
+    root = next((p for p in path.resolve().parents if (p / "SYLLABUS.md").exists() and (p / "day_map.json").exists()),
+                Path(__file__).resolve().parent.parent / "courses" / "ai")
+    if root not in _DAY_TYPES:
+        syl = (root / "SYLLABUS.md").read_text(encoding="utf-8") if (root / "SYLLABUS.md").exists() else ""
+        _DAY_TYPES[root] = {int(d): t.lower() for d, t in re.findall(
+            r"^### D(\d{3}) · .*?$\n- \*\*Type:\*\* ([A-Za-z]+)", syl, re.M)}
+    return _DAY_TYPES[root].get(day)
+
+
+def _words(s: str) -> int:
+    return len(re.findall(r"\b\w+\b", s))
+
+
+def check_ai3(path: Path, text: str, bl: list, day: int | None, budget: bool | None = None) -> tuple[list[str], list[str]]:
+    hard, warn = [], []
+    dtype = ai3_day_type(path, day) if day else None
+    if dtype not in AI3_TYPES:
+        warn.append(f"v3: no Type for day {day} in SYLLABUS.md; checked as a concept day")
+        dtype = "concept"
+    lines = text.splitlines()
+    heads, in_code = [], False                      # (level, title, line) outside code fences
+    for i, ln in enumerate(lines, 1):
+        if ln.startswith("```"):
+            in_code = not in_code
+            continue
+        m = None if in_code else re.match(r"^(#{1,3}) +(.+?)\s*$", ln)
+        if m:
+            heads.append((len(m.group(1)), m.group(2), i))
+    h2 = [(t.strip(), i) for lvl, t, i in heads if lvl == 2]
+    names = [t.lower() for t, _ in h2]
+    pretty = lambda n: n[0].upper() + n[1:]
+    # ---- sections: required, allowed, banned, order
+    if sum(1 for lvl, _, _ in heads if lvl == 1) != 1:
+        hard.append("v3: the lesson needs exactly one '# Title'")
+    required, optional = AI3_TYPES[dtype]
+    required = set(required) - ({"the code"} if day in AI3_NO_CODE_OK else set())
+    allowed = required | optional | ({"the code"} if day in AI3_NO_CODE_OK else set())
+    for lvl, t, i in heads:
+        if lvl >= 2 and BANNED_H.match(t.strip()):
+            hard.append(f"L{i}: v3: no '{t.strip()}' section in an AI lesson (LESSON_STANDARD §2.0)")
+    for n in sorted(required - set(names), key=AI3_ORDER.index):
+        hard.append(f"v3 {dtype} day: missing '## {pretty(n)}'")
+    for (t, i), n in zip(h2, names):
+        if n not in allowed and not BANNED_H.match(n):
+            hard.append(f"L{i}: v3 {dtype} day: unexpected section '## {t}' (allowed: "
+                        f"{', '.join(pretty(x) for x in sorted(allowed, key=AI3_ORDER.index))})")
+    for n in sorted({n for n in names if names.count(n) > 1}):
+        hard.append(f"v3: '## {pretty(n)}' appears more than once")
+    known = [n for n in names if n in AI3_ORDER]
+    if known != sorted(known, key=AI3_ORDER.index):
+        hard.append("v3: sections out of order: " + " · ".join(pretty(n) for n in known))
+    span = {}                                       # first occurrence of each H2 -> (heading line, last line)
+    for k, (n, (_, i)) in enumerate(zip(names, h2)):
+        span.setdefault(n, (i, h2[k + 1][1] - 1 if k + 1 < len(h2) else len(lines)))
+    sec_text = lambda n: "\n".join(lines[span[n][0]:span[n][1]]) if n in span else ""
+    in_sec = lambda n, ln: n in span and span[n][0] < ln <= span[n][1]
+    prose = _strip_code(text)
+    # ---- hook
+    first_h2 = h2[0][1] if h2 else len(lines)
+    h1 = next((i for lvl, _, i in heads if lvl == 1), 0)
+    hook = " ".join(l for l in lines[h1:first_h2 - 1] if l.strip() and not l.startswith(("#", ">", "|", "<")))
+    if not hook.strip():
+        hard.append("v3: no hook: 1–3 sentences on the problem between the title and '## The big picture'")
+    elif len(re.findall(r"[.!?](?:\s|$)", hook)) > 4:
+        warn.append("v3: the hook runs past 4 sentences (target 1–3)")
+    # ---- the big picture: one diagram; the SWE box at most once
+    mermaids = [b for b in bl if b[0] == "mermaid"]
+    if "the big picture" in span and not any(in_sec("the big picture", b[1]) for b in mermaids):
+        (warn if dtype == "career" else hard).append("v3: '## The big picture' needs a diagram of the whole idea")
+    swe = len(re.findall(r"^> \*\*Coming from Software Engineering\?", text, re.M))
+    if swe > 1:
+        hard.append(f"v3: {swe} 'Coming from Software Engineering?' boxes (at most one)")
+    # ---- how it works: 3–5 numbered steps
+    if "how it works" in span:
+        steps = [(t, i) for lvl, t, i in heads if lvl == 3 and in_sec("how it works", i)]
+        if not 3 <= len(steps) <= 5:
+            (hard if dtype == "concept" else warn).append(f"v3: '## How it works' has {len(steps)} steps (3–5 '### N. …')")
+        bad = [t for k, (t, _) in enumerate(steps, 1) if not re.match(rf"{k}\. \S", t)]
+        if bad:
+            (hard if dtype == "concept" else warn).append(f"v3: number the steps '### 1. …', '### 2. …' (not: {bad[0]!r})")
+    # ---- code: one runnable end block; nothing runnable before it
+    py = lambda b: b[0] in ("python", "py")
+    frag = lambda b: "# fragment" in b[2]
+    end_langs = AI3_END_LANGS.get(day, {"python", "py"})
+    if "the code" in span:
+        # A capstone's block is one function from its release folder (STYLE_GUIDE §5): it may be a `# fragment`,
+        # as long as the section links the folder (`../../releases/rN/`), whose tests prove it.
+        cap = dtype == "capstone"
+        cands = [b for b in bl if in_sec("the code", b[1]) and b[0] in end_langs and (cap or not frag(b))]
+        if len(cands) != 1 and day not in AI3_NO_CODE_OK:
+            hard.append(f"v3: '## The code' needs exactly one {'' if cap else 'runnable '}block (found {len(cands)})")
+        if cap and not re.search(r"\]\([./]*releases/r\d/?\)", sec_text("the code")):
+            hard.append("v3 capstone: '## The code' must link its release folder, e.g. [the R1 folder](../../releases/r1/)")
+        for b in cands[:1]:
+            body = b[2].splitlines()
+            n = len(body)
+            if n > 60:     # owner, 2026-11-30: "aim ~40 and warn >60, don't fail"
+                warn.append(f"L{b[1]}: v3: the end block is {n} lines (aim for about 40; say why in your report)")
+            wide = [k for k, l in enumerate(body, 1) if len(l) > 88]
+            if wide:
+                warn.append(f"L{b[1]}: v3: {len(wide)} end-block line(s) over ~80 characters (they scroll on a phone)")
+            if cap and frag(b):
+                continue                            # the release folder's tests run it
+            if py(b):
+                second = next((l.strip() for l in body[1:] if l.strip()), "")
+                if not RUN_LINE_RE.match(second):
+                    hard.append(f"L{b[1]}: v3: the end block's second line must be "
+                                "`# run: <runs | needs key | needs service (X) | needs GPU> · <install>`")
+                if not any(o[0] == "text" and o[1] > b[1] and in_sec("the code", o[1]) for o in bl):
+                    hard.append(f"L{b[1]}: v3: no ```text output after the end block (until outputs are recorded, "
+                                "write `Output pending: filled from a recorded run.`)")
+                if re.search(r"\bclient\.|OpenAI\(|\.responses\.", b[2]) and not re.search(r"^Cost: ", sec_text("the code"), re.M):
+                    warn.append("v3: the end block calls a model but has no 'Cost: …' line under its output")
+    for b in bl:
+        if py(b) and not frag(b) and not in_sec("the code", b[1]):
+            if dtype == "career" and day in AI3_CAREER_CODE_OK and in_sec("one example", b[1]):
+                continue
+            hard.append(f"L{b[1]}: v3: runnable Python outside '## The code': mark it `# fragment`, or fold it into the end block")
+    if dtype == "career" and day not in AI3_CAREER_CODE_OK and any(py(b) for b in bl):
+        hard.append("v3: a career day has no code")
+    frags = [b for b in bl if py(b) and frag(b)]
+    if len(frags) > 2:
+        warn.append(f"v3: {len(frags)} `# fragment` blocks (earlier blocks only when a step needs an API call's shape)")
+    for b in bl:
+        if b[0] in ("text", "json") and not in_sec("the code", b[1]) and len(b[2].splitlines()) > 10:
+            warn.append(f"L{b[1]}: v3: a {b[0]} shape of {len(b[2].splitlines())} lines (keep shapes to 10 or fewer)")
+    # ---- quick check: a quiz of 2–3 questions
+    for m in re.finditer(r"^```toy[ \t]+quiz[^\n]*\n(.*?)^```\s*$", text, re.M | re.S):
+        try:
+            qs = json.loads(m.group(1)).get("questions", [])
+        except (json.JSONDecodeError, AttributeError):
+            continue                                # check_toys reports bad JSON
+        if not 2 <= len(qs) <= 3:
+            hard.append(f"v3: the quiz has {len(qs)} question{'' if len(qs) == 1 else 's'} (2–3)")
+    # ---- Go deeper: one <details>, after the quiz and before Next, at most ~300 words
+    det = [(i, l) for i, l in enumerate(lines, 1) if "<details" in l and not any(b[1] < i <= b[1] + len(b[2].splitlines()) for b in bl)]
+    if len(det) > 1:
+        hard.append(f"v3: {len(det)} <details> blocks (one 'Go deeper' block at most)")
+    for i, l in det[:1]:
+        if not re.search(r"<summary>\s*Go deeper:", l + (lines[i] if i < len(lines) else "")):
+            hard.append(f"L{i}: v3: the collapsed block's summary must start 'Go deeper:'")
+        if not (span.get("quick check", (10**9,))[0] < i < span.get("next", (0,))[0]):
+            hard.append(f"L{i}: v3: the Go deeper block goes after '## Quick check' and before '## Next'")
+        close = next((j for j in range(i, len(lines) + 1) if "</details>" in lines[j - 1]), len(lines))
+        w = _words(re.sub(r"<[^>]+>", " ", "\n".join(lines[i - 1:close])))
+        if w > 400:
+            hard.append(f"v3: Go deeper is {w} words (at most 300)")
+        elif w > 320:
+            warn.append(f"v3: Go deeper is {w} words (at most 300)")
+    # ---- one Watch out; no "Where we stop"; no meta; no LaTeX
+    wo = len(re.findall(r"^> \*\*Watch out:\*\*", text, re.M))
+    if wo > 1:
+        hard.append(f"v3: {wo} 'Watch out' lines (at most one)")
+    if re.search(r"^> \*\*Where we stop", text, re.M):
+        hard.append("v3: no 'Where we stop' box in an AI lesson")
+    for m in list(META_RE.finditer(prose))[:3]:
+        hard.append(f"v3: meta phrase {m.group(0)!r}: say the thing instead (LESSON_STANDARD §2.0 'Say it once')")
+    fill = FILLER_RE.findall(prose)
+    if fill:
+        warn.append(f"v3: filler words: {', '.join(sorted({f.lower() for f in fill}))} (STYLE_GUIDE §1)")
+    if "$$" in prose:
+        hard.append("v3: no LaTeX in AI lessons (KaTeX is off): write formulas as plain text or a table")
+    # ---- Next: one sentence
+    if len(re.findall(r"[.!?](?:\s|$)", re.sub(r"\]\([^)]*\)", "]", sec_text("next")))) > 2:
+        warn.append("v3: '## Next' runs past one or two sentences")
+    # ---- pictures and size
+    for b in mermaids:
+        body = re.sub(r"\A\s*---\n.*?\n---\n", "", b[2], flags=re.S)   # YAML config front matter isn't the diagram
+        n = len([l for l in body.splitlines() if l.strip() and not l.strip().startswith("%%")])
+        if n > 18:
+            warn.append(f"L{b[1]}: v3: a {n}-line diagram (one point, about 8 nodes)")
+    if dtype in ("concept", "decision") and len(mermaids) < 2:
+        warn.append(f"v3: {len(mermaids)} diagram(s); a concept lesson usually has 3–5")
+    rows, tables, fenced = 0, [], False
+    for ln in lines + [""]:
+        if ln.startswith("```"):
+            fenced = not fenced
+        if not fenced and ln.startswith("|"):     # tables in the page, not inside code blocks
+            rows += 1
+        elif rows:
+            tables.append(rows - 2)
+            rows = 0
+    if any(r > 6 for r in tables):
+        warn.append(f"v3: a table with {max(tables)} rows (steps use 5 or fewer)")
+    core = re.sub(r"<details>.*?</details>", " ", prose, flags=re.S)
+    prose_words = _words("\n".join(l for l in core.splitlines() if not l.startswith(("|", "#", "<"))))
+    # Length is prose only (owner, 2026-11-30): "keep it 400–800; don't go beyond 1,200 unless really necessary;
+    # fail past 2,000". Code, the quiz, playground settings and diagrams don't count.
+    if prose_words > 2000:
+        hard.append(f"v3 length: {prose_words} words of prose (400–800; past 2,000 fails)")
+    elif prose_words > 1200:
+        warn.append(f"v3 length: {prose_words} words of prose, past 1,200: only if the idea really needs it (target 400–800)")
+    elif not 400 <= prose_words <= 800:
+        warn.append(f"v3 length: {prose_words} words of prose (target 400–800)")
+    warn.append(f"v3 stats: {dtype} day · {prose_words} words of prose · {len(mermaids)} diagrams")
+    return hard, warn
 
 
 STDLIB = set(getattr(sys, "stdlib_module_names", ())) | {"__future__"}
@@ -281,6 +531,7 @@ def check_imports(sid: str, src: str, sibling_modules: set[str]) -> list[str]:
 
 KNOWN_THIRD_PARTY = {
     "openai", "anthropic", "torchvision", "mlflow", "joblib", "tiktoken", "pydantic", "pydantic_ai", "numpy", "pandas", "sklearn", "scipy",
+    "sqlglot", "rank_bm25", "bs4", "yaml", "pypdf", "pdfplumber", "sentence_transformers",
     "matplotlib", "plotly", "langchain", "langchain_core", "langchain_openai", "langchain_community",
     "langchain_chroma", "langchain_text_splitters", "langgraph", "llama_index", "dspy", "crewai", "crewai_tools",
     "chromadb", "psycopg", "psycopg2", "pgvector", "sqlalchemy", "ragas", "datasets", "langsmith", "phoenix",
@@ -317,6 +568,8 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
     hard, warn = [], []
     prof = profile_for(path)
     text = path.read_text(encoding="utf-8")
+    if prof is PROFILES["ai"] and DAY_DIR_RE.search(str(path)) and not AT_A_GLANCE.search(text):
+        prof = PROFILES["ai3"]      # a rewritten (v3) AI lesson: LESSON_STANDARD §2.2
     bl, balanced = blocks(text)
     if not balanced or sum(1 for ln in text.splitlines() if ln.startswith("```")) % 2:
         hard.append("unbalanced code fences")
@@ -413,7 +666,13 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
             (hard if opts["links_final"] else warn).append(f"relative link does not resolve (yet): {target}")
 
     # ---- template (lessons only; primers have their own anatomy)
-    if opts["template"] and day:
+    if prof is PROFILES["ai3"] and day:
+        hard.extend(check_toys(text))
+        if opts["template"]:
+            h3, w3 = check_ai3(path, text, bl, int(day), opts.get("budget"))
+            hard.extend(h3)
+            warn.extend(w3)
+    elif opts["template"] and day:
         if prof is PROFILES["ml"]:
             # STYLE_GUIDE §2.4: the callout's chart or diagram goes right after the blockquote, not inside it
             cm = re.search(r"^> \*\*The idea in one picture.*?(?=^(?!>))", text, re.M | re.S)
@@ -432,7 +691,7 @@ def check_file(path: Path, opts: dict) -> tuple[list[str], list[str], dict]:
         if ex and "<details" not in text[text.find(ex.group(0)[:40]):]:
             warn.append("exercises have no collapsible <details> solutions")
 
-    if opts.get("budget") is not None and day:
+    if opts.get("budget") is not None and day and prof is not PROFILES["ai3"]:   # v3 length: check_ai3
         st = budget_stats(text, math=prof is PROFILES["ml"])
         be, bw = check_budget(st, capstone=opts.get("capstone", False) or "capstone" in path.parent.name, prof=prof)
         (hard if opts["budget"] else warn).extend(be)

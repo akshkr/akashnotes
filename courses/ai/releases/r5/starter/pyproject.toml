@@ -1,0 +1,31 @@
+[project]
+name = "atlas-r5"
+version = "5.0.0"
+description = "Atlas R5, Launch: R2-R4 behind one API with auth, quotas, caching, resilience, SLOs and a load test (Days 89-90)"
+requires-python = ">=3.11"
+dependencies = [
+    "anyio==4.16.0",
+    "arize-phoenix-otel==0.17.3",
+    "fakeredis==2.40.0",
+    "fastapi==0.162.0",
+    "gradio==6.31.0",
+    "httpx2==2.16.0",
+    "markdown-it-py==4.2.0",
+    "numpy==2.4.6",
+    "openai==3.46.0",
+    "opentelemetry-api==1.45.2",
+    "opentelemetry-sdk==1.45.2",
+    "psycopg[binary]==3.3.8",
+    "pydantic==2.14.3",
+    "redis==8.1.0",
+    "rq==3.0.0",
+    "tiktoken==0.14.0",
+    "uvicorn==0.54.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]          # tests import scripts.* as well as atlas.*

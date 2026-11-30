@@ -1,0 +1,38 @@
+name = "R5 · Launch"
+day = 90                # the release day; Part 1 (integrate and harden) is Day 89
+
+[[todo]]
+file = "atlas/api/deps.py"
+function = "build_deps"
+hint = """
+The composition root: build every long-lived object once, from settings. The model list is
+settings.model, then settings.fallback_models, then STRONG, without repeats. Only the reference
+backend gets a real AsyncOpenAI(timeout=30.0, max_retries=0): ResilientLLM is the one retry layer.
+The inner client is ParseShim(client), or FakeAsyncClient(FaultInjector({})) on the stub backend;
+outside prod, wrap it in ChaosClient(inner, ops_redis). Then build_pools(inner, models), the async
+Redis (get_redis) and the sync ops Redis (get_sync_redis), make settings.state_dir, and return Deps
+with the services, the cache (your _embedder, settings.cache_threshold), the event log and key store
+under state_dir, the quotas and limiter on the async Redis, the release watcher and the doc chunks.
+"""
+
+[[todo]]
+file = "scripts/load_test.py"
+function = "summarize"
+hint = """
+Percentiles come from pct() and use only the 200s, so fast 429s can't make a step look quick:
+p50, p95, p99, and the p95 of the 200s that have a ttft_ms. The three failure kinds stay apart, each
+a share of all n shots (4 places): error_rate (status >= 500; 599 = dropped connection), own_429_rate
+(status 429) and provider_429_rate (absorbed: a fallback or degraded answer). rps_achieved is
+n / elapsed_s (2 places); tokens_per_min is all tokens x 60 / elapsed_s, a whole number; cost_usd
+sums the shots' cost (4 places). Pass aborted through. LoadReport takes its fields in order.
+"""
+
+[[todo]]
+file = "atlas/slo.py"
+function = "slo_report"
+hint = """
+One SLOResult per SLO over the last window_days of events. Each SLO's SLIS judge turns an event
+(and whether its online checks passed, from checks_by_request) into True, False or None; None is
+not counted. actual = good / counted, and NaN when nothing was counted: no data is not 100%.
+budget_left = 1 - (1 - actual) / (1 - target). Round actual to 4 places and the budget to 3.
+"""

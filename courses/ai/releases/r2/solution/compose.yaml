@@ -1,0 +1,19 @@
+# compose.yaml: Postgres 18 + pgvector 0.8.7 for Atlas (Day 26). Start: docker compose up -d
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: atlas   # local dev only; never reuse this password anywhere real
+      POSTGRES_DB: atlas
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql   # PG 18 images keep data here, not in .../data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+volumes:
+  pgdata:

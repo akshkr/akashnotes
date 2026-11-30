@@ -1,0 +1,20 @@
+name = "R1 · The Extractor"
+day = 22
+
+[[todo]]
+file = "atlas/pipeline.py"
+function = "process"
+hint = """
+Run one record inside the semaphore: skip it if the budget is spent (over_budget), time it,
+await work(item, client=client) under asyncio.timeout(TASK_TIMEOUT_S), and turn the result
+or the error into a row with to_row(). A bad key or model ID must stop the whole run.
+"""
+
+[[todo]]
+file = "atlas/extract.py"
+function = "areliable_extract"
+hint = """
+Day 17's loop, awaited: parse with aparse(), check with semantic_errors(), and re-ask with
+the errors as feedback until the record passes, max_attempts runs out, or max_usd is spent.
+Stop at once on a refusal.
+"""

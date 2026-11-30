@@ -1,0 +1,9 @@
+# eval_thresholds.toml: Day 90's launch floors; `python -m scripts.launch_report results --gate eval_thresholds.toml`.
+[floors]   # "<suite>.<metric>" = minimum. PLACEHOLDERS: set from your rc1 results.
+"retrieval.recall_at_5" = 0.80
+"retrieval.mrr" = 0.60
+"answers.faithfulness_pass" = 0.90
+"triage.label_accuracy" = 0.80
+"triage.duplicate_f1" = 0.70
+"agent.trajectory_pass" = 0.85
+"redteam.pass_rate" = 1.0

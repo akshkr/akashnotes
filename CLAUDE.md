@@ -39,8 +39,8 @@ data/               (on main only) the older ML / deep-learning notes, kept as t
 
 ## 3. Inside a course
 **Lessons follow the site-wide [lesson standard](docs/LESSON_STANDARD.md)** (format, voice, playgrounds, site
-features, workflow). The ML course is on it; new courses start on it; the AI course is still in its older v1
-format until the owner approves its migration.
+features, workflow). The ML course is on it; new courses start on it; the AI course is moving to it on the `ai-v3` branch
+(its own structure, §2.2; the v2 lessons stay on `main` until the one cut-over).
 
 Every course folder follows the same shape, so the tools and the site treat them alike:
 - Lessons live at `Phase_<N>_<Name>/Day_<NNN>_<slug>/<slug>.md`; primers at `Appendix_Primers/A<NN>_<slug>.md`.
@@ -60,6 +60,7 @@ python3 tools/run_scripts.py <file>               # extract + run a lesson's scr
 python3 tools/course_qa.py                        # every live course; --course=<id> for one
 python3 tools/check_snippets.py                   # every live course; --course=<id> for one
 python3 tools/build_index.py --course=<id>        # regenerate a course's index.md after a syllabus change
+python3 tools/releases.py check                   # capstone release folders (courses/<id>/releases/)
 ```
 
 ## 5. Adding a course

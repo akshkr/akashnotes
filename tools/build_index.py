@@ -25,9 +25,9 @@ HEADERS = {
         "[appendix primers](#appendix-primers-outside-the-100-days). Model IDs, prices and library notes "
         "live in `REFERENCE.md`.",
         "",
-        "Every day is a **~2-hour core path**: read, run the code, do the exercises. Optional *Go Deeper* "
-        "sections hold the advanced material. You build one product, **Atlas**, across five releases "
-        "(R1–R5) on the fictional **Orbit** dataset.",
+        "Every day is **one idea**: a short, diagram-led read, one script to run and a quick check. An "
+        "optional *Go deeper* block holds the extra detail. You build one product, **Atlas**, across five "
+        "releases (R1–R5) on the fictional **Orbit** dataset.",
         "",
     ],
 }
@@ -64,6 +64,9 @@ def build(course: Course, out: Path) -> None:
         day, body = int(m.group(1)), m.group(3)
         why = re.search(r"^- \*\*Why:\*\* (.+)$", body, re.M)
         bld = re.search(r"^- \*\*Build:\*\* (.+)$", body, re.M)
+        main = re.search(r"^- \*\*Main idea:\*\* (.+)$", body, re.M)
+        if not bld and main:  # v3 AI entries have no Build line: the main idea says what the day lands
+            why = main
         entries[day] = (m.group(2).strip(), why.group(1).strip() if why else "", bld.group(1).strip() if bld else "")
     rel = lambda d: dm[d]["path"]
     lines = [ln.replace("{day1}", rel(1)) for ln in HEADERS.get(course.id, default_header(course))]

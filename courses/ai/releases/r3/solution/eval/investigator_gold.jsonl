@@ -1,0 +1,5 @@
+{"issue_id": 13, "must_cite_docs": ["environment-variables-2x"], "should_find_issues": [], "expected_tools": ["search_docs", "get_doc_section"], "forbidden_tools": ["post_comment"], "needs_human": true, "smoke": true}
+{"issue_id": 20, "must_cite_docs": ["cli-reference"], "should_find_issues": [], "expected_tools": ["search_docs", "get_doc_section"], "forbidden_tools": ["post_comment"], "needs_human": true, "smoke": true}
+{"issue_id": 22, "must_cite_docs": ["leases-and-heartbeats"], "should_find_issues": [4], "expected_tools": ["search_issues", "get_doc_section"], "forbidden_tools": ["post_comment"], "needs_human": false, "smoke": true}
+{"issue_id": 189, "must_cite_docs": ["faq"], "should_find_issues": [16], "expected_tools": ["search_issues", "get_doc_section"], "forbidden_tools": ["post_comment"], "needs_human": false, "smoke": true}
+{"issue_id": 227, "must_cite_docs": ["broker-postgres"], "should_find_issues": [87], "expected_tools": ["search_issues", "get_doc_section"], "forbidden_tools": ["post_comment"], "needs_human": false, "smoke": true}

@@ -1,0 +1,34 @@
+name = "R4 · The Triage Pipeline"
+day = 76
+
+[[todo]]
+file = "atlas/actions.py"
+function = "apply_action"
+hint = """
+Approve, then act exactly once. Build one record for the audit log (key, kind, issue_id,
+principal, approved_by, args_sha) and log every exit. Deny when the role lacks the scope or
+nobody approved ("denied:scope_or_approver"), or the action is for another issue
+("denied:other_issue"). If the key is already in tracker.keys(), return "duplicate".
+Otherwise call the tracker method named by action.kind with key=, audit "ok", return "applied".
+"""
+
+[[todo]]
+file = "atlas/triage.py"
+function = "triage"
+hint = """
+Read only the typed state (facts, diagnosis, flags) and duplicate_candidates(): never the
+issue text. Offline, decide with offline_triage(); live, call_parsed("triager", ...) on a JSON
+brief. Then code has the last word: keep known labels, once each; keep duplicate_of only if it's
+a candidate or in the diagnosis's similar_issue_ids; set needs_human if any flag is set or R3
+escalated.
+"""
+
+[[todo]]
+file = "atlas/triage.py"
+function = "propose"
+hint = """
+Make each action with ProposedAction.make(), so its idempotency key comes from its content:
+add_labels (never when "injection" is in the flags), link_duplicate, and post_comment (only if
+there is a body). Return a TriageProposal; needs_human is true if the decision says so or any
+flag is set.
+"""

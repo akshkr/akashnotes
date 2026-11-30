@@ -5,7 +5,7 @@ The interactive widgets lessons embed with ```` ```toy <name> ```` + one JSON ob
 settings) and the blog (which renders them). Every setting is optional unless marked **required**; defaults
 are in brackets. All maths runs in the browser on the given data, deterministically (seeded where random).
 
-Status: ✅ built (2026-11-28: all 32 widgets are built and registered).
+Status: ✅ built: the 32 widgets of 2026-11-28, plus the AI course's `flow-stepper` and `grounding` (2026-11-30, `ai-blog` branch `ai-v3`).
 
 ## Shared conventions
 - `title` (string) on every widget; a sensible default otherwise.
@@ -175,7 +175,7 @@ and peak requests per second and the servers needed at peak.
 
 ---
 
-## Day → playground map
+## Day → playground map (ML)
 
 Setup and project days (D02, D08, D22, D28, D39, D50) have no playground.
 
@@ -196,3 +196,80 @@ Setup and project days (D02, D08, D22, D28, D39, D50) have no playground.
 | 15 | classify-2d | 32 | minibatch | 48 | fairness |
 | 16 | margin | 33 | softmax | 49 | capacity |
 | 17 | kmeans | 34 | gradient-descent (optimizers) | | |
+
+---
+
+## The AI course (v3)
+
+The AI course has a playground only where interacting makes the idea clearer than a diagram (LESSON_STANDARD
+§6; the day's `Type:` line in `courses/ai/SYLLABUS.md` names it). The site can't call a model, so every widget
+simulates in the browser or replays recorded data.
+
+### ✅ `flow-stepper`: step through a run (D08, D35, D48, D55)
+Messages between actors (app, model, tool, person), drawn as a sequence diagram that grows one step at a time:
+**Next message**, **Back**, **Run to the end**, **Reset**. Optional sliders set an agent loop's stop rules. The check
+happens before each call to the model: the call doesn't happen if it would pass the turn cap or the token
+budget, and the run stops there with its reason (D48).
+
+| Setting | Meaning |
+|---|---|
+| `actors` **required** | 2–5 names, left to right |
+| `steps` **required** | 1–30 `{"from", "to", "label", "note"?, "tokens"?}`; `from`/`to` are actors; count a call's `tokens` on the step sent to the model |
+| `model` | the actor that counts as the model [the one named "model", else the second] |
+| `turns` | a slider range for the most model turns allowed [none]; give it to show the cap |
+| `tokens` | a slider range for the run's token budget [none]; give it to show the budget |
+| `stopNote` | the line where the run stops ["The loop stops here and returns what it has so far."] |
+| `hint` | the line under the title ["Press Next message to send one message at a time."] |
+
+Start it wrong: for D48, set the budget's `initial` below the run's total, so the reader sees the loop stop and
+then finds the budget that lets it finish. D55's approve / edit / reject branch isn't supported yet (steps are
+linear), so show one path, or add `choices` before D55 is written.
+
+### ✅ `grounding`: keep only what the sources say (D28)
+The question, the sources as toggles (in the prompt or not), and the model's claims, each with the quote it cites.
+With **Check every quote** on, a claim is kept only if its quote is in its source word for word (ignoring case,
+curly quotes and line breaks). Otherwise it's struck. A claim whose source isn't in the prompt is greyed out ("not
+in the prompt"). When nothing survives, the answer is "I don't know".
+
+| Setting | Meaning |
+|---|---|
+| `sources` **required** | 1–8 `{"id", "text", "title"?}`, unique ids |
+| `claims` **required** | 1–8 `{"text", "quote", "source"}`; `source` is a source id |
+| `question` | shown above the sources |
+| `include` | the source ids in the prompt at the start [all] |
+| `check` | whether the quote check starts on [false: the reader turns it on] |
+| `checkSwitch` | show the check's switch [true] |
+
+### ✅ `cost`: what will this prompt cost? (D07, D18)
+Drag the prompt's length in words, and see tokens and price per row (a language or content type, each with
+its own tokens-per-word ratio). With `cacheMinTokens`, each row also says whether a prompt that long can be
+cached, and with `cachedPerMillion`, what a cache hit costs (D18).
+
+| Setting | Meaning |
+|---|---|
+| `pricePerMillion` | US dollars per 1M input tokens [2.5] |
+| `languages` | 1–6 rows `{"name", "perWord", "color"?}` [English 1.33, Python 1.9, Hindi 3.4] |
+| `min`, `max`, `step`, `initial` | the word slider [100, 20,000, 100, 2,000] |
+| `cacheMinTokens` | the shortest prompt the provider caches, in tokens [none: no cache column] |
+| `cachedPerMillion` | US dollars per 1M cached input tokens, shown as the hit price on rows that can cache [none] |
+
+### Day → playground map (AI)
+
+23 days. ✅ built · ✦ planned · ◇ build only if a diagram can't do the job.
+
+| Day | Playground | Day | Playground | Day | Playground |
+|---|---|---|---|---|---|
+| 04 | tokenizer ✅ | 23 | embedding ✅ | 46 | judge-agreement ◇ |
+| 05 | context-budget ✦ | 25 | chunker ◇ | 48 | flow-stepper ✅ (pilot) |
+| 06 | softmax ✅ | 28 | grounding ✅ (pilot) | 49 | context-budget ✦ |
+| 07 | cost ✅ | 29 | rank-metrics ✦ | 55 | flow-stepper ✅ (needs `choices`) |
+| 08 | flow-stepper ✅ | 31 | rank-metrics ✦ | 69 | attack-defence ◇ |
+| 09 | run-compare ✦ (needs recorded outputs, Q4) | 32 | context-budget ✦ | 84 | resilience ◇ |
+| 15 | schema-check ◇ | 35 | flow-stepper ✅ | 86 | drift ✅ |
+| 18 | cost ✅ | | | 93 | capacity ✅ |
+
+**Planned:**
+- **`context-budget`:** the reader packs system text, history, sources and tools into a window and sees the cost
+  and what gets cut.
+- **`rank-metrics`:** the reader reorders results and sees recall@k and MRR change.
+- **`run-compare`:** recorded runs side by side (prompt A/B, effort low/high).

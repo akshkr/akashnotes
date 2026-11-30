@@ -1,0 +1,34 @@
+name = "R2 · Ask"
+day = 34
+
+[[todo]]
+file = "atlas/ui/app.py"
+function = "respond"
+hint = """
+The chat callback Gradio calls. Return guard(message)'s refusal if there is one, before any model
+call. Otherwise call ask() over INDEX with groups=("public",) and the history run through flatten().
+Its claims are the ones that checked out; with none, return IDK_TEXT alone. Otherwise number the
+claims from 1: each sentence followed by " [n]", joined with spaces, then a blank line, "**Sources**",
+and one line per claim: 1. `doc_id`: "quote".
+"""
+
+[[todo]]
+file = "atlas/rag.py"
+function = "run_rag"
+hint = """
+Time the request. Rewrite the question with rewrite_query() if there's history. retrieve() does
+the hybrid search (groups and filters go inside it) and reranks to k; pack the hits with
+build_context(). With nothing packed, abstain (no claims, none struck) without calling the model.
+Otherwise generate_answer(), then split its claims with check_claims(draft.claims, used hits).
+Return RagRun(query, Answer(claims=kept), struck, used hits, seconds).
+"""
+
+[[todo]]
+file = "atlas/memory_index.py"
+function = "export_snapshot"
+hint = """
+index.export_rows(groups) gives the (chunk, vector) pairs those groups may read; nothing else
+goes in the folder. Write chunks.jsonl (one model_dump_json() per line), vectors.npy (the stacked
+vectors, or an empty (0, 1) float32 array) and manifest.json with embed_model (index.embed_model),
+groups and the chunk count. Return the count.
+"""

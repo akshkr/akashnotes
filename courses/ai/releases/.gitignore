@@ -1,0 +1,15 @@
+# Made by running a release; never committed. (R2's snapshots/ holds issue text with synthetic PII.)
+.venv/
+uv.lock
+logs/
+out/
+reports/
+.atlas/
+runs/
+snapshots/
+.cache/
+.gradio/
+results/
+.env
+__pycache__/
+.pytest_cache/

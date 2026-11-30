@@ -6,6 +6,8 @@ Usage:
     python3 tools/run_scripts.py <lesson.md> [--python=PATH] [--timeout=SECONDS] [--fig-dir=DIR]
 
 - Extracts each script_id group (via lesson_check.py --extract) into /tmp/run_scripts/<course>/<Day_NNN>/.
+- A v3 block marked `# run: runs` must print exactly the text block shown after it (LESSON_STANDARD §5);
+  a mismatch, or `Output pending` on such a block, is a failure.
 - Runs EVERY script. Failures caused only by a missing API key or an unavailable service
   (Postgres/Redis/Docker/Ollama, network) are reported as "needs key/service", not as failures.
   Introspect the SDK calls in those scripts instead.
@@ -39,6 +41,40 @@ NEEDS_ENV_RE = re.compile(r"OPENAI_API_KEY|ANTHROPIC_API_KEY|api_key|Missing cre
 API_RE = re.compile(r"OpenAI\(|AsyncOpenAI\(|client\.responses|Anthropic\(|AsyncAnthropic\(")
 
 
+PENDING = "Output pending: filled from a recorded run."
+
+
+def shown_outputs(text: str) -> dict[str, str]:
+    """For each v3 block marked `# run: runs` (LESSON_STANDARD §5: no key, no service), the text block that
+    follows it: the output the lesson shows, which must be what the script really prints."""
+    from lesson_check import SCRIPT_ID_RE, blocks
+    bl, _ = blocks(text)
+    shown = {}
+    for i, (lang, _start, code) in enumerate(bl):
+        lines = [l.strip() for l in code.splitlines() if l.strip()]
+        if lang not in ("python", "py") or len(lines) < 2 or not re.match(r"^# run: runs\b", lines[1]):
+            continue
+        m = SCRIPT_ID_RE.match(lines[0])
+        nxt = bl[i + 1] if i + 1 < len(bl) else None
+        if m and nxt and nxt[0] == "text":
+            shown[m.group(1)] = nxt[2]
+    return shown
+
+
+def output_mismatch(got: str, shown: str) -> str | None:
+    """None if the script printed what the lesson shows (trailing spaces and blank edges ignored)."""
+    norm = lambda t: [l.rstrip() for l in t.strip("\n").splitlines()]
+    want, have = norm(shown), norm(got)
+    if want == [PENDING]:
+        return "a `runs` block shows `Output pending`; paste its real output (LESSON_STANDARD §5)"
+    if want == have:
+        return None
+    for k, (a, b) in enumerate(zip(have, want), 1):
+        if a != b:
+            return f"output differs from the lesson at line {k}: printed {a[:60]!r}, shown {b[:60]!r}"
+    return f"output has {len(have)} lines, the lesson shows {len(want)}"
+
+
 def main(argv: list[str]) -> int:
     """Run one lesson's scripts. Concurrent runs of the same lesson take turns (a lock per lesson),
     because they share its extraction folder."""
@@ -65,6 +101,7 @@ def main(argv: list[str]) -> int:
     if fig_dir:
         env["ML_FIG_DIR"] = str(Path(fig_dir).resolve())
     ok, failed, timed, api = [], [], [], []
+    expected = shown_outputs(lesson.read_text(encoding="utf-8"))   # v3 `# run: runs` blocks → their text block
     # Run in DOCUMENT order (first appearance of each script_id), the order a learner follows;
     # later scripts often read files that earlier ones wrote (e.g. runs/cases.jsonl).
     order = []
@@ -104,6 +141,12 @@ def main(argv: list[str]) -> int:
                 proc.communicate()
                 raise
             r = subprocess.CompletedProcess(proc.args, proc.returncode, out_s, err_s)
+            sid = str(s.relative_to(out).with_suffix(""))
+            if r.returncode == 0 and sid in expected:
+                problem = output_mismatch(r.stdout, expected[sid])
+                if problem:
+                    failed.append(f"{s.name}: {problem}")
+                    continue
             if r.returncode == 0:
                 ok.append(s.name)
             else:

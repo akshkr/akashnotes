@@ -1,0 +1,14 @@
+# release.toml: Day 87's pins and canaries. The API re-reads it while running (ATLAS_RELEASE_FILE).
+# Not to be confused with ../release.toml, which tells tools/releases.py how to build starter/.
+[prompts]
+ask = "v3"                 # what everyone runs (the pin)
+
+[models]
+ask = "gpt-6-luna"
+
+[[canaries]]
+flag = "prompt.ask"        # "<prompt|model>.<name>"
+control = "v3"             # must equal the pin above
+candidate = "v4"
+pct = 10                   # share of units that get the candidate
+unit = "user"              # bucket by user: sticky for a whole chat

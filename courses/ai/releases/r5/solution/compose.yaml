@@ -1,0 +1,11 @@
+# compose.yaml: Redis only, for running R5 locally against a real Redis (Day 78).
+# Run: docker compose up -d redis, then ATLAS_REDIS_URL=redis://localhost:6379/0
+services:
+  redis:
+    image: redis:8
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

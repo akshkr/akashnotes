@@ -1,6 +1,9 @@
-# Syllabus v2: 100 Days from Software Engineer (or Fresher) to AI Engineer
+# Syllabus v3: 100 Days from Software Engineer (or Fresher) to AI Engineer
 
-> **Status: REVISED DRAFT for Gate 2 (owner approval).**
+> **Status: v3, approved by the owner 2026-11-30 (branch `ai-v3`).** v2's days, titles and order are unchanged;
+> each day now follows the AI lesson structure in `docs/LESSON_STANDARD.md` §2.2: one main idea, 3–5 steps,
+> one code block at the end. The v3 changes are listed at the end.
+>
 >
 > **Sources:**
 > - 100 per-day digests (`.restructure/v2/days/`) and the coverage map (`.restructure/v2/coverage.md`)
@@ -11,7 +14,7 @@
 
 ## Design rules
 
-1. **Order = dependency order.** No day's Learn or Build uses a concept from a later day.
+1. **Order = dependency order.** No day's steps or code use a concept from a later day.
    Forward mentions are pointers only ("we go deeper in Day N").
 2. **Evals come back at every stage:**
    - D7: hand-checked comparison
@@ -23,13 +26,16 @@
    - D75: red-team suite
    - D87: eval-gated releases
 
-   Every eval-phase Build must show a **measured improvement** to the product.
+   Every eval-phase day must show a **measured improvement** (a before/after number).
 3. **Security appears where each risk first shows up:**
-   - D28: indirect injection via documents, plus permission-filtered retrieval
+   - D27: permission-filtered retrieval, in code; D28: a warning on poisoned documents
    - D37: approval gates on the first tool with side effects
    - D68–76: the deep dive
 4. **One product, "Atlas", in five releases.**
-   - Each release starts from the previous release's tagged reference solution, so a stuck learner can continue.
+   - Each release is a tested folder in the repo with `starter/` (2–3 key functions left empty, with failing
+     tests) and `solution/`. The capstone page's one code block is one of those functions, so learners wire
+     the system themselves; a stuck learner continues from `solution/`.
+   - Lesson code stands alone (stand-ins for earlier days' work); the release folders carry the product.
    - Each ships a numbers-first README (eval scores, $/request, p95, known failures) and a 2-minute demo.
 5. **Stack:**
    - **Model API:** OpenAI Responses (`client.responses.*`) is primary. Chat Completions appears once (D12), for legacy code and OpenAI-compatible servers. **Anthropic** appears only in D2 and D7.
@@ -37,20 +43,23 @@
    - **Tooling:** Gradio for UIs; Python ≥ 3.11 with uv.
    - **Model IDs:** one `MODEL` constant per lesson. Default to the cheapest current model (`gpt-6-luna` ⚠ verify).
    - **Never taught** (retired or closing): the OpenAI Evals platform, Assistants API, Agent Builder, reusable prompt objects, OpenAI self-serve fine-tuning, GPTCache.
-6. **Every day declares four things:**
-   - **Depth** (intro / working / deep)
-   - **Stops at** (its ceiling, from research A §4)
-   - **Fast path** (what an experienced engineer can skip)
-   - **Cost** (estimated API spend for its Build on the default model)
+6. **Every day declares:**
+   - **Type** (concept, decision, capstone, career, setup) and its **Try it** playground, if any
+   - **Why** (the problem) and the **Main idea** (the one thing the lesson lands)
+   - **How it works** (3–5 steps; decision days: **How to decide**; capstones: **What this release adds** and **The numbers**)
+   - **The code** (the one end block; career days: **One example**)
+   - **Leaves** (what the v2 lesson taught that this one doesn't, and where it went)
+   - **Stops at** (its ceiling, from research A §4) and **Cost** (estimated API spend for its code on the default model)
 
-   Math lives only in optional *Under the hood* asides.
+   No math beyond arithmetic; KaTeX stays off.
 7. **Fresher support:**
    - 13 appendix primers outside the 100 days, each tied to a "read before" day.
-   - A plain-language version next to every SWE analogy, and terms defined before use.
+   - Terms defined before use; a short SWE analogy only where it helps.
    - Sync code first; async is optional until D22.
    - A no-cost way to share every artifact (a Gradio `share=True` link, local, or a free tier where one actually exists; FACTS_PACK serving_ft_prod).
-8. **Every hardware- or account-dependent Build has a fallback:** Colab for GPUs, local for cloud, file-based for audio.
-9. **Each repeated topic has one owner.** The day marked "**Owns:**" teaches it in full. Later days teach only the new part ("**Reuses:** Dxx").
+8. **Every hardware- or account-dependent day has a fallback:** Colab for GPUs, local for cloud, file-based for audio.
+9. **Each repeated topic has one owner.** The day marked **owns** in its steps teaches it in full. Later days teach only the new part and link to the owner.
+10. **No exercise sections.** Practice comes from each lesson's code, playgrounds and quiz, and from the capstones' starter folders.
 
 ## Phase map
 
@@ -89,813 +98,1038 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 ## Phase 0: Start Here
 
 ### D001 · The AI Engineer: Role, Skills & How to Use This Course · `REWRITE`
+- **Type:** career
 - **Why:** You need a map before the journey: what AI engineers do (vs ML engineers and data scientists), and how your skills transfer.
-- **Learn:** the role and the 2026 job signal; dual-track guidance (switching roles vs first role); the course structure, primers and Atlas storyline; how to read the lesson markers (depth, stop line, fast path).
-- **Build:** a self-scored skills audit (revisited on D63 and D100).
-- **Prereqs:** none · **Depth:** intro · **Stops at:** no code · **Fast path:** skim the role table · **Cost:** $0
+- **Main idea:** AI engineers build products on top of models, not the models themselves; this course trains that job in 100 short days around one product, Atlas.
+- **How it works:** what AI engineers build vs ML engineers and data scientists (table) → a week on the Atlas team → what employers ask for (3 numbers) → how a lesson works (the new shape, as one diagram) → your skills audit.
+- **One example:** a filled-in skills audit.
+- **Leaves:** the two tracks (switching vs first role) → one line + D63 · "How to read a lesson" (fast path, depth markers) → cut, since those markers are gone · the mindset shift → cut. **It must stop promising 2 hours a day.**
+- **Prereqs:** none · **Stops at:** no code · **Cost:** $0
 - **From:** old 1.
 
 ### D002 · Setup & Your First LLM Call · `NEW`
+- **Type:** setup
 - **Why:** Every later day runs code, so get a safe, working setup on day one.
-- **Learn:**
-  - uv and Python ≥ 3.11, with pinned dependencies.
-  - API keys, `.env` files, never committing secrets, spend limits, and a **whole-course budget estimate** (⚠ verify prices).
-  - A first `client.responses.create`: reading `output_text` and `usage`, and working out what one call cost.
-  - One Anthropic "hello", for comparison only.
-  - The Atlas repo, with an `AGENTS.md` so coding assistants are used responsibly from the start.
-- **Build:** `hello_llm.py` and the Atlas project skeleton.
-- **Prereqs:** D1; primers A1, A2, A5 (status codes) · **Depth:** intro · **Stops at:** SDK internals (D12) · **Fast path:** seniors do only the first call and the cost calc (30 min) · **Cost:** < $0.01
+- **Main idea:** Set up a safe project (uv, a key that never reaches git, a spend limit), make one call, and read what it cost.
+- **How it works:** the toolchain (diagram) → a uv project, plus the Orbit data (clone the course repo; `ORBIT_DATA` points at it) → the key in `.env`, plus a spend limit → the first call → `usage` → dollars.
+- **The code:** one `responses.create`; print `output_text`, `usage` and the cost.
+- **Leaves:** bad key, no credit, wrong model → a 3-row error → fix table · the Atlas skeleton → cut · `AGENTS.md` → one line pointing to D60 · the Anthropic call → Go deeper · no card yet? a local model via `base_url` → Go deeper, pointing to D91 (some features won't work locally) · the whole-course budget → one line.
+- **Prereqs:** D1; primers A1, A2, A5 (status codes) · **Stops at:** SDK internals (D12) · **Cost:** < $0.01
 - **From:** old 10 (install/keys), old 1:288.
 
 ## Phase 1: How LLMs Work
 
 ### D003 · What an LLM Is (and Isn't) · `NEW`
+- **Type:** concept
 - **Why:** A correct mental model prevents most beginner mistakes, such as expecting facts, determinism or memory.
-- **Learn:** next-token prediction; how models are built (pretraining → post-training, intuition only); hallucination and the knowledge cutoff; statelessness; what models are good and bad at.
-- **Build:** a probe script that shows non-determinism, the knowledge cutoff, and a confident wrong answer.
-- **Prereqs:** D2; primer A11a (model words) · **Depth:** intro · **Stops at:** training math; architecture (D5) · **Fast path:** skim if you've shipped an LLM feature · **Cost:** < $0.01
+- **Main idea:** An LLM predicts the next token from patterns in its training text, which is why its answers vary, it has a knowledge cutoff, it forgets between calls, and it can be confidently wrong.
+- **How it works:** predict one token by hand (a 4-row probability table) → how models are made: pretraining, then post-training (diagram) → the four consequences, each with a one-line example.
+- **When to use it:** good at / bad at (table).
+- **The code:** the same prompt three times, plus one question past the cutoff; print the replies.
+- **Leaves:** the reusable probe harness → cut.
+- **Prereqs:** D2; primer A11a (model words) · **Stops at:** training math; architecture (D5) · **Cost:** < $0.01
 - **From:** old 3 (framing).
 
 ### D004 · Tokens: How Models Read Text · `REWRITE`
+- **Type:** concept · **Try it:** `tokenizer` · **pilot**
 - **Why:** Tokens drive cost, context limits and odd failures (spelling, numbers, other languages).
-- **Learn:**
-  - BPE intuition.
-  - Counting tokens locally with `o200k_base`, as a **labelled approximation** (tiktoken has no gpt-6 entry).
-  - Exact counts from the token-count endpoint (⚠ verify).
-  - Token economics by hand, and token-boundary gotchas.
-- **Build:** `count_tokens()` plus a back-of-envelope cost sheet. (The cost *tracker* comes in D12.)
-- **Prereqs:** D2–3 · **Depth:** working · **Stops at:** implementing or training a tokenizer · **Fast path:** gotchas section only · **Cost:** ~$0
+- **Main idea:** Models read, bill and limit text in tokens, not words, so measure text in tokens before you pay for it.
+- **How it works:** the shared `_seconds` piece (diagram) → BPE by hand (`low lower lowest`, three merges) → input and output tokens and their two prices → where tokens surprise you (error codes, paths, non-English text).
+- **The code:** count one Orbit issue, then all 240, with tiktoken's `o200k_base` (labelled as an approximation) and price them.
+- **Leaves:** exact counts from the token-count endpoint → one line · the realistic `count_tokens()` and cost sheet → cut · the unknown-model error → the Watch out.
+- **Prereqs:** D2–3 · **Stops at:** implementing or training a tokenizer · **Cost:** ~$0
 - **From:** old 2 (texting-shorthand BPE diagram).
 
 ### D005 · Inside the Transformer: Attention & Context Windows · `REWRITE`
+- **Type:** concept · **Try it:** `context-budget` ✦
 - **Why:** Attention explains context limits, "lost in the middle", and why long prompts add latency.
-- **Learn:**
-  - Attention as a fuzzy lookup, in words and pictures. Q/K/V names go in *Under the hood*.
-  - Context windows and the **>272K long-context surcharge** (⚠ verify).
-  - The KV cache as a cost/latency idea.
-  - Context rot.
-- **Build:** a context-budget calculator, plus a **multi-needle-with-distractors** test (not the saturated single-needle test).
-- **Prereqs:** D4 · **Depth:** intro · **Stops at:** matrix math, positional-encoding math · **Fast path:** diagrams + experiment · **Cost:** ~$0.05
+- **Main idea:** Attention lets every token look at every other token, which is why the context window is a fixed budget and long prompts cost more time, more money and some accuracy.
+- **How it works:** attention as a fuzzy lookup, by hand (one word, three scores) → the pipeline: tokens → vectors → attention layers → next token (diagram) → the window as a budget: input + output must fit → long context gets slower, pricier (the >272K surcharge) and less reliable (lost in the middle).
+- **The code:** a budget check: count a prompt's tokens and test whether it fits with room left for the answer.
+- **Leaves:** the KV cache → one line · the multi-needle test → Go deeper · Q/K/V names → Go deeper.
+- **Prereqs:** D4 · **Stops at:** matrix math, positional-encoding math · **Cost:** ~$0.05
 - **From:** old 3 (fuzzy-join analogy, "your app drops messages" diagram).
 
 ### D006 · Controlling Generation: Sampling & Reasoning Effort · `MERGE`
+- **Type:** concept · **Try it:** `softmax`
 - **Why:** You need to know which generation knobs exist on modern models, and which are now off-limits.
-- **Learn:**
-  - Next-token distributions.
-  - **Offline temperature/top-p simulators as the core**, so learners can see sampling on any model.
-  - Live sampling only with `reasoning={"effort":"none"}` on models that allow it (⚠ verify which).
-  - Why sampling params are rejected otherwise.
-  - Effort levels vs latency and cost; `max_output_tokens` and the `incomplete` status; determinism for tests.
-- **Build:** the simulators, plus an effort sweep that prints cost and latency.
-- **Prereqs:** D3–5 · **Depth:** working · **Stops at:** logit math, beam search, RL training · **Fast path:** effort section · **Cost:** ~$0.05
+- **Main idea:** Two knobs shape an answer: reasoning effort (how much the model thinks first) and sampling (how each token is picked), which works only at effort `none` and only on some models.
+- **How it works:** a distribution by hand (5 tokens) → temperature and top-p reshape it → reasoning models reject sampling settings; effort trades cost and latency for quality → `max_output_tokens` and the `incomplete` status.
+- **The code:** one Orbit question at effort none / low / medium; print the answer, tokens, latency and cost.
+- **Leaves:** the offline simulators → replaced by the playground · seeded sampling → cut · determinism for tests → one line + D19 · the 400 for `temperature` → the Watch out.
+- **Prereqs:** D3–5 · **Stops at:** logit math, beam search, RL training · **Cost:** ~$0.05
 - **From:** old 4 (simulators, salvage #3), old 5 (penalties reduced to one line).
 
 ### D007 · Choosing a Model: Capability, Cost, Latency & Lifecycle · `NEW`
+- **Type:** decision · **Try it:** `cost`
 - **Why:** Model choice is the biggest lever on cost and quality, and model IDs go stale within a single cohort.
-- **Learn:**
-  - Tiers (cheap / mid / flagship) and effort; open-weight vs hosted.
-  - Reading pricing pages; measuring total latency.
-  - Lifecycle: GPT-6 models are alias-only (no dated snapshots), so pinning is shown with a model that has snapshots (`gpt-5.5` → `gpt-5.5-2026-04-23`), alongside real shutdowns (o3/gpt-5 on 2026-12-11; gpt-4o on 2027-01-14).
-  - Reading model IDs from config.
-  - The provider landscape, with Claude as one comparison row.
-- **Build:** the same task across tiers, graded on **10 hand-checked items (exact match)**, producing a cost/latency/accuracy table. It's redone with real evals in D20–21.
-- **Prereqs:** D4, D6 · **Depth:** working · **Stops at:** benchmark methodology · **Fast path:** lifecycle + table · **Cost:** ~$0.10
+- **Main idea:** Pick the cheapest model and effort that passes your own checks, and read the model ID from config, because models retire.
+- **How to decide:** tiers × effort (table) → start cheap; step up only when checks fail (decision diagram) → one issue priced on three tiers, by hand → lifecycle: aliases, snapshots and shutdown dates.
+- **The code:** one task on three tiers over 10 hand-checked items; print accuracy, cost and latency.
+- **Leaves:** the provider landscape → one table, with Claude as one row · open-weight vs hosted → one line + D91 · benchmarks → cut.
+- **Prereqs:** D4, D6 · **Stops at:** benchmark methodology · **Cost:** ~$0.10
 - **From:** old 11 (model selection), old 33 (pricing).
 
 ## Phase 2: Building with LLM APIs
 
 ### D008 · Messages, Roles & Conversation State · `REWRITE`
+- **Type:** concept · **Try it:** `flow-stepper`
 - **Why:** Roles and statelessness are the foundation of every chat app and agent.
-- **Learn:**
-  - Instructions vs developer/user/assistant inputs; system-prompt anatomy.
-  - **The Responses output-item model.**
-  - Carrying history yourself (`input += response.output`).
-  - `previous_response_id`, which still bills the prior tokens.
-  - `store` defaults to true (⚠ verify).
-  - Pointers: compaction (a documented feature, not a preview) is covered in D49; `store=False` in D73. `previous_response_id` can't be combined with `conversation`.
-- **Build:** a CLI chat with a persona and explicit history.
-- **Prereqs:** D2–7 · **Depth:** working · **Stops at:** memory (D50), context engineering (D49) · **Fast path:** output-item model · **Cost:** ~$0.02
+- **Main idea:** The model forgets everything between calls, so every call carries the whole conversation: instructions, the messages so far, and the new input.
+- **How it works:** a 3-message conversation by hand → roles: instructions vs developer, user and assistant → the response is a list of output items → carry history yourself (`input += response.output`) → or let the server hold it with `previous_response_id` (still billed).
+- **The code:** a 2-turn chat that carries history; print the second answer and each turn's input tokens.
+- **Leaves:** the persona CLI chat → cut · the `store` default → one line + D73 · compaction → one line + D49.
+- **Prereqs:** D2–7 · **Stops at:** memory (D50), context engineering (D49) · **Cost:** ~$0.02
 - **From:** old 6 (stateless diagram, "where does it go" flowchart), old 36.
 
 ### D009 · Writing Effective Prompts · `NEW`
+- **Type:** concept · **Try it:** `run-compare` ✦ (needs recorded runs)
 - **Why:** Clear prompts beat clever tricks. This is the core craft.
-- **Learn:** being specific (goal, audience, constraints, format); delimiters and XML/Markdown sections; templates and variables; decomposition; positive vs negative instructions; anti-patterns ("magic phrases").
-- **Build:** a template library, plus a before/after rewrite of a weak prompt.
-- **Prereqs:** D8 · **Depth:** working · **Stops at:** automated optimization (D21) · **Fast path:** anti-patterns · **Cost:** ~$0.02
+- **Main idea:** Brief the model like a new colleague: goal, audience, constraints and output format, in clearly marked sections.
+- **How it works:** the vague prompt fails (its output) → rewrite it by hand (the four parts) → mark the sections with tags → templates with variables → one job per prompt.
+- **The code:** the vague prompt and the rewrite on the same Orbit issue; print both answers.
+- **Leaves:** the template library → cut · measuring the rewrite → one line + D20 · anti-patterns (magic phrases) → the Watch out.
+- **Prereqs:** D8 · **Stops at:** automated optimization (D21) · **Cost:** ~$0.02
 - **From:** old 6 (templates), old 94 (anti-patterns).
 
 ### D010 · Few-Shot Prompting · `REWRITE`
+- **Type:** concept
 - **Why:** Examples are the fastest way to pin down format, tone and labels.
-- **Learn:** zero-shot vs few-shot; choosing and ordering examples; the token cost of shots; dynamic selection (pointer to D23); when structured outputs replace format examples.
-- **Build:** a few-shot classifier vs zero-shot, scored on a small labelled set (accuracy only).
-- **Prereqs:** D9; primer A12 (eval metrics basics) · **Depth:** working · **Stops at:** fine-tuning (D94) · **Fast path:** example selection · **Cost:** ~$0.05
+- **Main idea:** Show the model a few labelled examples and it copies their labels and format more reliably than instructions alone, at a token cost on every call.
+- **How it works:** label 4 issues by hand → the prompt shape: instructions, shots, query → choosing and ordering shots → what shots cost.
+- **The code:** zero-shot vs 4-shot labels (one shot per label) on 10 held-out Orbit issues; print accuracy and input tokens.
+- **Leaves:** dynamic shot selection → one line (pick the shots closest to the query; D23 shows how to measure "closest") · the how-many-shots sweep → Go deeper · when structured outputs replace format examples → one line + D16.
+- **Prereqs:** D9; primer A12 (eval metrics basics) · **Stops at:** fine-tuning (D94) · **Cost:** ~$0.05
 - **From:** old 7.
 
 ### D011 · Reasoning: Chain-of-Thought & Reasoning Models · `MERGE`
+- **Type:** concept
 - **Why:** Know when to prompt a model to "think", and when to just raise its effort setting.
-- **Learn:**
-  - Chain-of-thought (CoT) prompting, taught as a **heuristic** (most useful at effort `none`; unverified as a rule, so say so).
-  - Reasoning models and effort; hidden reasoning tokens and their cost.
-  - Extracting final answers; reasoning items across turns.
-  - Self-consistency as an **offline aside**: "re-run a flaky test, trust the majority".
-- **Build:** a "same problem, three ways" benchmark: plain, CoT, effort.
-- **Prereqs:** D6, D10 · **Depth:** working · **Stops at:** how reasoning models are trained · **Fast path:** effort vs CoT table · **Cost:** ~$0.10
+- **Main idea:** For multi-step questions, either ask the model to show its working or raise a reasoning model's effort; on modern models, effort usually wins.
+- **How it works:** one problem worked by hand → a CoT prompt at effort `none` → the same problem at higher effort → hidden reasoning tokens bill as output → pull out the final answer.
+- **The code:** the same problem three ways (plain, CoT, effort); print each answer, its tokens and its cost.
+- **Leaves:** self-consistency (majority vote) → Go deeper · reasoning items across turns → one line.
+- **Prereqs:** D6, D10 · **Stops at:** how reasoning models are trained · **Cost:** ~$0.10
 - **From:** old 8 (self-consistency, salvage #5), old 9.
 
 ### D012 · The OpenAI SDK in Production Code · `MERGE`
+- **Type:** concept
 - **Why:** Real code needs error handling, timeouts, retries, usage tracking and visibility.
-- **Learn:**
-  - Error types, and the SDK's built-in retries and timeouts.
-  - httpx2 note (⚠ verify).
-  - **Owns:** the usage → cost tracker (one for the whole course).
-  - **Basic local tracing:** log every call; local Phoenix + OpenInference auto-instrumentation (this traces `responses.create`; the official OTel openai-v2 instrumentation does not).
-  - The async client as an *optional* block; a one-box Chat Completions comparison.
-  - An optional zero-cost aside on pointing `base_url` at a local model (see D91).
-- **Build:** `llm.py`, a helper (call, cost log, trace, errors) reused for the rest of the course.
-- **Prereqs:** D2, D8; primer A4a (optional) · **Depth:** working · **Stops at:** SDK internals, custom backoff (D84) · **Fast path:** cost tracker + tracing · **Cost:** ~$0.02
+- **Main idea:** Put every model call behind one small function that sets timeouts and retries, turns usage into dollars, and logs the call.
+- **How it works:** read one failure by hand (error class → retry or not, table) → timeouts and the SDK's built-in retries → usage → cost (**owns** the cost tracker) → one log line per call; because every call goes through this one function, it's also the one place to swap providers.
+- **When to use it:** Responses or Chat Completions? (3 rows: new code; legacy code; OpenAI-compatible servers), with the same call in both shapes.
+- **The code:** `complete()` with a timeout and `max_retries`, cost from `usage`, one JSON log line.
+- **Leaves:** local tracing with Phoenix → D42 · the async client → one line (the same calls with `await`; primer A4a) and the rest in Go deeper · the local-model `base_url` aside → D91.
+- **Prereqs:** D2, D8; primer A4a (optional) · **Stops at:** SDK internals, custom backoff (D84) · **Cost:** ~$0.02
 - **From:** old 10 (finish_reason as truncated HTTP, usage → cost), old 11.
 
 ### D013 · Streaming Responses · `MERGE`
+- **Type:** concept
 - **Why:** Streaming is the baseline UX for every chat and agent app.
-- **Learn:** time to first token (TTFT); typed Responses stream events; collect-while-streaming; cancellation; usage on streams. Terminal only; HTTP/SSE serving is D77.
-- **Build:** a streaming CLI chat that reports TTFT and throughput.
-- **Prereqs:** D12; primer A5 · **Depth:** working · **Stops at:** web transports (D77, D79) · **Fast path:** event types table · **Cost:** ~$0.02
+- **Main idea:** Stream the answer as it's generated, so users see the first words long before the last, and measure that time to first token (TTFT).
+- **How it works:** read a stream by hand (an event list) → event types and deltas → TTFT vs total time (a timeline diagram) → keep the full text and usage while streaming → cancel cleanly.
+- **The code:** stream one answer; print the deltas, then TTFT, total time and tokens per second.
+- **Leaves:** the streaming chat build → cut · three common mistakes → the Watch out (the worst one).
+- **Prereqs:** D12; primer A5 · **Stops at:** web transports (D77, D79) · **Cost:** ~$0.02
 - **From:** old 12, old 13.
 
 ### D014 · Multimodal Inputs: Images, Files & Audio · `REWRITE`
+- **Type:** concept
 - **Why:** Screenshots, PDFs and voice notes are routine inputs, and native file input changes when you need a parser at all.
-- **Learn:** `input_image` and image token cost (count it with the token-count endpoint; published figures exist only for some models); `input_file` for PDFs; transcription with `gpt-transcribe` (⚠ verify; whisper-1 retires 2027-02-26); extracting text vs sending the file.
-- **Build:** a screenshot → structured bug report converter, plus a one-shot PDF Q&A.
-- **Prereqs:** D12 · **Depth:** working · **Stops at:** vision internals, realtime voice (D81) · **Fast path:** file input · **Cost:** ~$0.10
+- **Main idea:** Send images and PDFs straight to the model as input items, transcribe audio first, and decide per file whether to send it whole or extract its text.
+- **How it works:** one image request by hand (the JSON shape) → image tokens and the detail setting → PDFs as `input_file` → audio: transcribe, then prompt.
+- **When to use it:** parse it or send it? (table).
+- **The code:** a screenshot → a short bug report.
+- **Leaves:** fixtures and the compact wrapper → cut · the PDF Q&A build → step only.
+- **Prereqs:** D12 · **Stops at:** vision internals, realtime voice (D81) · **Cost:** ~$0.10
 - **From:** old 32, old 10 (vision).
 
 ### D015 · Pydantic for LLM Apps · `REWRITE`
+- **Type:** concept · **Try it:** `schema-check` ✦
 - **Why:** Typed, validated data is how model output becomes safe to use.
-- **Learn:** Pydantic v2 models, types, coercion, validators and nesting; `Field` descriptions → JSON Schema; validating untrusted output.
-- **Build:** the Atlas schema library, with validation tests.
-- **Prereqs:** D12; primer A3 · **Depth:** working · **Stops at:** custom core schemas · **Fast path:** "LLM-specific Pydantic" section only (20 min) · **Cost:** $0
+- **Main idea:** Validate model output with a Pydantic model, so bad data fails loudly at the boundary instead of deep inside your code.
+- **How it works:** valid JSON, wrong data (example) → the parts of a model: types, `Field`, validators → coercion, extra keys, missing fields (table) → `Field` descriptions become the schema the model sees.
+- **The code:** an `IssueRecord` model checking three JSON strings (one good, two bad); print the errors. No API key.
+- **Leaves:** the Atlas schema library → R1 · normalizers → one line · validation tests → cut (today's code already checks good and bad JSON).
+- **Prereqs:** D12; primer A3 · **Stops at:** custom core schemas · **Cost:** $0
 - **From:** old 14 ("TypeScript of Python", JSON Schema ≈ OpenAPI).
 
 ### D016 · Structured Outputs: Native JSON Schema & Extraction · `MERGE`
+- **Type:** concept
 - **Why:** Native strict schemas make JSON output reliable, and extraction is the most common production LLM task.
-- **Learn:** `responses.parse(text_format=Model)`; strict mode and schema limits; refusals; JSON mode vs structured outputs; extraction patterns (multi-entity, optional fields, enums, "unknown").
-- **Build:** the Atlas document extractor, the core of R1.
-- **Prereqs:** D15 · **Depth:** working · **Stops at:** constrained-decoding internals · **Fast path:** none; this is core · **Cost:** ~$0.05
+- **Main idea:** Give the model a strict JSON Schema and it can only answer in that shape, which makes extraction reliable.
+- **How it works:** prompted JSON breaks (example) → the schema the model receives → `responses.parse(text_format=…)` → refusals and the incomplete status → extraction patterns: optional fields, enums, "unknown".
+- **The code:** extract an `IssueRecord` from one Orbit issue with `responses.parse`.
+- **Leaves:** JSON mode vs structured outputs → one labelled comparison line · strict-mode limits → Go deeper · the Atlas extractor → R1.
+- **Prereqs:** D15 · **Stops at:** constrained-decoding internals · **Cost:** ~$0.05
 - **From:** old 14 (extraction), old 29 (strict mode, annotated schema).
 
 ### D017 · Handling Semantic Failures: Validate, Re-ask, Bound · `REWRITE`
+- **Type:** concept
 - **Why:** Valid JSON can still be wrong. Catch semantic failures and recover safely.
-- **Learn:** semantic validation; re-asking with the error as feedback; capping attempts; configuring SDK retries and timeouts. **D84 owns custom backoff and circuit breakers.**
-- **Build:** `reliable_extract()` with feedback retry.
-- **Prereqs:** D16; primer A10 · **Depth:** working · **Stops at:** network resilience (D84) · **Fast path:** feedback-retry pattern · **Cost:** ~$0.05
+- **Main idea:** Valid JSON can still be wrong, so check the facts in code, re-ask once or twice with the error as feedback, then stop.
+- **How it works:** check one record by hand → which failures deserve a re-ask (table) → re-ask with feedback → cap the attempts → two tiers: SDK retries for the network, re-asks for the content.
+- **The code:** a minimal `reliable_extract()`: parse → check → re-ask with feedback, at most twice.
+- **Leaves:** measuring the upgrade → one line · the break-it variants → the Watch out.
+- **Prereqs:** D16; primer A10 · **Stops at:** network resilience (D84) · **Cost:** ~$0.05
 - **From:** old 15 (failure → recovery table, feedback-retry sequence).
 
 ### D018 · Cost & Latency Engineering: Caching, Batch & Budgets · `REWRITE`
+- **Type:** concept · **Try it:** `cost`
 - **Why:** Cost and latency decide whether a feature ships.
-- **Learn:**
-  - **Owns: provider prompt caching** (prefix ordering, billed cache writes, TTLs; ⚠ verify).
-  - Batch/Flex for **offline (deferred) jobs**.
-  - Choosing effort and tier per task.
-  - Per-run and per-job budgets (per-user quotas are D83).
-- **Build:** a caching experiment that measures hit rate and savings, extending the D12 tracker.
-- **Prereqs:** D7, D12 · **Depth:** working · **Stops at:** semantic caching and routing (D85) · **Fast path:** caching math · **Cost:** ~$0.10
+- **Main idea:** Much of a bill is repeated or needlessly urgent work: cache the unchanging prefix, batch what can wait, and stop any run that exceeds its budget.
+- **How it works:** caching savings by hand → how prompt caching works: prefix order, TTL, cache writes (**owns**) → batch and flex for offline jobs → a budget that stops a run.
+- **The code:** two calls that share a long prefix; print `cached_tokens` and the saving.
+- **Leaves:** effort and tier per task → one line + D07 · latency and p95 → one line + D42 · the caching experiment → the end block.
+- **Prereqs:** D7, D12 · **Stops at:** semantic caching and routing (D85) · **Cost:** ~$0.10
 - **From:** old 33 (with its caching math fixed).
 
 ### D019 · Testing LLM Code · `REWRITE`
+- **Type:** concept
 - **Why:** Glue code, parsing and retries need tests that don't call the API.
-- **Learn:** the testing pyramid for LLM apps; mocking the client; recorded-response fixtures; schema/contract tests; prompt snapshots; markers for live tests; CI basics.
-- **Build:** a mocked pytest suite for the extractor, plus a GitHub Actions workflow.
-- **Prereqs:** D16–17; primer A9 (includes a first Actions workflow) · **Depth:** working · **Stops at:** quality evals (D20) · **Fast path:** LLM-specific fixtures + snapshots · **Cost:** $0
+- **Main idea:** Test your glue code without calling the API by swapping the real client for a fake that returns recorded responses.
+- **How it works:** one fake by hand → the LLM testing pyramid (diagram) → inject a fake client → recorded-response fixtures → live tests behind a marker.
+- **The code:** a small function, a fake client and a pytest test of its retry path.
+- **Leaves:** contract and snapshot tests → one line · the GitHub Actions workflow → Go deeper · "what tests can't tell you" → the Next line (D20).
+- **Prereqs:** D16–17; primer A9 (includes a first Actions workflow) · **Stops at:** quality evals (D20) · **Cost:** $0
 - **From:** old 16 (test table, typed mock factory, tiered CI).
 
 ### D020 · Your First Eval Set · `NEW`
+- **Type:** concept
 - **Why:** Tests check your code; evals check the model's behaviour. Start the habit now.
-- **Learn:** a golden set; code-based checks (exact, contains, schema, tolerance); binary pass/fail; pass-rate thresholds; running a small sample in CI; reading failures.
-- **Build:** `evals/` for the extractor: 20 cases, a runner and a CI gate.
-- **Prereqs:** D16, D19; A12 · **Depth:** intro · **Stops at:** judges, error analysis (D43–46) · **Fast path:** none · **Cost:** ~$0.05/run
+- **Main idea:** An eval set is an exam with an answer key: fixed cases, simple checks, and a pass rate that must stay above a line.
+- **How it works:** grade 3 cases by hand → the parts: cases, checks, pass rate, threshold → checks as small functions (exact, contains, schema, tolerance) → read the failures, not only the score.
+- **The code:** 5 cases, 2 checks, a runner that prints the pass rate and exits non-zero below 80%.
+- **Leaves:** the CI gate → one line + D47 · running twice to see flakiness → the Watch out.
+- **Prereqs:** D16, D19; A12 · **Stops at:** judges, error analysis (D43–46) · **Cost:** ~$0.05/run
 - **From:** old 16, old 17 (the Evaluate concept).
 
 ### D021 · Prompts as Code & Model Migrations · `MERGE`
+- **Type:** concept
 - **Why:** Prompts and model IDs change constantly. Version them, and gate changes with evals.
-- **Learn:**
-  - A **file-based** prompt registry (OpenAI's reusable prompts close 2026-11-30).
-  - Model IDs driven by config; regression testing with the D20 set.
-  - **Owns:** the small-scale model-migration drill.
-  - An optional DSPy section (`model_type="responses"`; ⚠ verify).
-- **Build:** the registry, plus `migrate_model.py`, which re-runs evals and reports the diff.
-- **Prereqs:** D9, D20 · **Depth:** working · **Stops at:** production A/B testing (D87) · **Fast path:** migration drill · **Cost:** ~$0.10
+- **Main idea:** Keep prompts and model IDs in versioned files, and change either only when the eval set says the new version is no worse.
+- **How it works:** "which prompt shipped?" → a file-based registry (versions and a hash) → model and effort from config → diff two eval reports → the migration drill (**owns**).
+- **The code:** load prompt v1 and v2 from files, run both on 3 typed-in cases, print the diff.
+- **Leaves:** the lock file → one line · DSPy → Go deeper · "every number traces back" → cut.
+- **Prereqs:** D9, D20 · **Stops at:** production A/B testing (D87) · **Cost:** ~$0.10
 - **From:** old 94 (PromptRegistry), old 17 (DSPy, as a section).
 
 ### D022 · Capstone R1: The Extractor · `REWRITE`
+- **Type:** capstone
 - **Why:** Assemble Phase 2 into a tested, evaluated pipeline.
-- **Learn:** integrating schemas, structured outputs, re-asking, streaming progress, batching, cost reporting, tests and evals. This is the first required async code (gather + semaphore; primer A4a).
-- **Build:** **R1 Extractor**, turning docs and issues into typed records. Ships with field-level accuracy, $/1k docs, p95 latency, a tagged reference solution and a README.
-- **Prereqs:** D8–21 · **Depth:** working · **Stops at:** serving (D77) · **Fast path:** start from the starter repo · **Cost:** ~$0.50
+- **Main idea:** R1 turns Orbit's docs and issues into typed, checked records, and proves it with numbers.
+- **What this release adds:** load → extract (parse + re-ask) → validate → records + report (diagram); running many extractions at once with a semaphore (timeline diagram).
+- **The code:** the async extract loop with a semaphore (primer A4b moves to "read before D22").
+- **The numbers:** field accuracy, $ per 1,000 docs, p95.
+- **Leaves:** the package files, tests and eval runner → the R1 folder in the repo · concurrency by hand → the timeline diagram.
+- **Prereqs:** D8–21; primer A4b · **Stops at:** serving (D77) · **Cost:** ~$0.50
 - **From:** old 18 (ETL bridge, pipeline flowchart, semaphore batch; fixes its multi-file `script_id` bug).
 
 ## Phase 3: Retrieval (RAG)
 
 ### D023 · Embeddings & Semantic Similarity · `MERGE`
+- **Type:** concept · **Try it:** `embedding`
 - **Why:** Embeddings let software compare meaning, which powers search, RAG, dedup and routing.
-- **Learn:** embeddings as meaning-vectors; cosine on normalized vectors (vs dot product and L2); the embeddings API (dimensions, batching, cost, caching); **a 20-query labelled set and hit@k**, to evaluate on *your* data (reused in D25–27).
-- **Build:** numpy semantic search over the Atlas corpus, with a hit@k report.
-- **Prereqs:** D12; primers A6, A12 · **Depth:** working · **Stops at:** training embedders · **Fast path:** labelled-set section · **Cost:** ~$0.02
+- **Main idea:** An embedding turns text into a vector, so texts that mean similar things sit close together and you can search by meaning.
+- **How it works:** three arrows by hand (cosine of 2-D vectors) → the embeddings API: dimensions, batching, cost → cosine on normalized vectors → check it on your data: a few labelled queries and hit@k.
+- **The code:** embed 6 Orbit doc snippets and 2 queries; print each query's best match and its cosine.
+- **Leaves:** dot product and L2 → one line · caching embeddings → cut · the 20-query set → step 4 shrinks to 3 queries; D29 grows it.
+- **Prereqs:** D12; primers A6, A12 · **Stops at:** training embedders · **Cost:** ~$0.02
 - **From:** old 19 ("hash for meaning"), old 20 ([1,1] vs [2,2] demo), old 21.
 
 ### D024 · Ingesting Documents: Parsing PDFs, HTML & More · `REWRITE`
+- **Type:** concept
 - **Why:** Parsing quality caps RAG quality.
-- **Learn:** plain-text vs layout-aware extraction; pypdf/pdfplumber (pypdf 7; ⚠ verify); HTML cleanup; OCR and model-based parsing for scans; native file input as the alternative (D14); keeping structure and metadata.
-- **Build:** `load_document()`, which keeps headings, tables and metadata.
-- **Prereqs:** D14 · **Depth:** working · **Stops at:** writing parsers · **Fast path:** structure preservation · **Cost:** ~$0
+- **Main idea:** Retrieval can only find what parsing kept, so turn each document into clean text that keeps its headings, tables and metadata.
+- **How it works:** 9 lines of HTML by hand (junk vs content) → Markdown first → HTML without the junk → PDFs: text, tables, pages → scans: OCR or send the file (D14).
+- **When to use it:** choosing a parser (table).
+- **The code:** `load_document()` for Markdown and HTML; print the sections with their metadata.
+- **Leaves:** `load_corpus()` → cut · PDF library details → the step.
+- **Prereqs:** D14 · **Stops at:** writing parsers · **Cost:** ~$0
 - **From:** old 24 (with its newline bug fixed).
 
 ### D025 · Chunking Strategies · `REWRITE`
+- **Type:** concept · **Try it:** `chunker` ✦
 - **Why:** Chunking decides what retrieval can find.
-- **Learn:** token-aware fixed-size; recursive and structure-aware; overlap; semantic chunking; **contextual chunk headers** (contextual *retrieval* is D31); comparing chunkers with D23's hit@k.
-- **Build:** a `Chunker` with 3 strategies, plus a hit@k comparison.
-- **Prereqs:** D4, D23, D24 · **Depth:** working · **Stops at:** late chunking · **Fast path:** comparison table · **Cost:** ~$0.05
+- **Main idea:** Cut documents into small, self-contained chunks, because one vector per page blurs its meaning and retrieval returns chunks, not pages.
+- **How it works:** cut 12 sentences by hand → fixed size, by tokens, with overlap → split on structure (headings) → a contextual header on each chunk → compare chunkers with hit@k (a 3-row result table).
+- **The code:** a token-aware chunker on one Orbit doc; print the chunk count and the first chunk with its header.
+- **Leaves:** semantic chunking → Go deeper.
+- **Prereqs:** D4, D23, D24 · **Stops at:** late chunking · **Cost:** ~$0.05
 - **From:** old 25 (before/after diagram, markdown-header chunker; fixes its overlap bugs).
 
 ### D026 · Vector Search with pgvector · `MERGE`
+- **Type:** concept
 - **Why:** Vector search is just a table with a vector column and `ORDER BY distance LIMIT k`. pgvector is the default production vector store.
-- **Learn:**
-  - pgvector, run from a **ready-made `compose.yaml`**.
-  - Distance operators; HNSW vs IVFFlat, tuned with hit@k.
-  - Content-hash IDs, upserts (`ON CONFLICT`), deletes and metadata filters.
-  - When a dedicated vector DB is worth it (comparison table).
-- **Build:** `index.py`, which stores chunks and runs filtered search.
-- **Prereqs:** D23, D25; primers A7 (read during D23–25), A8 (read the day before) · **Depth:** working · **Stops at:** ANN internals · **Fast path:** HNSW table + upsert pattern · **Cost:** ~$0.05
+- **Main idea:** Vector search is a database table with a vector column, queried with `ORDER BY distance LIMIT k`.
+- **How it works:** three rows by hand → the table and the distance operator → an HNSW index to make it fast → upserts by content hash, filters by metadata.
+- **When to use it:** pgvector vs a dedicated vector database (3 rows).
+- **The code:** create the table, insert 5 chunks with typed-in vectors, query the top 3 (*needs Postgres from compose*).
+- **Leaves:** IVFFlat → one line · three common errors → the Watch out.
+- **Prereqs:** D23, D25; primers A7 (read during D23–25), A8 (read the day before) · **Stops at:** ANN internals · **Cost:** ~$0.05
 - **From:** old 22 ("indexed column ranked by similarity", HNSW table), old 23 (content-hash dedup).
 
 ### D027 · Hybrid Search: Keywords + Vectors · `MERGE`
+- **Type:** concept
 - **Why:** Vectors miss exact terms such as error codes and names.
-- **Learn:** Postgres full-text search (`tsvector`, `ts_rank_cd`; **not true BM25**, since it has no corpus statistics; true BM25 comes from an extension or `rank_bm25`, as an aside); reciprocal rank fusion (RRF); **Owns:** metadata and permission (ACL) filters as a mechanism; when keyword-only search wins.
-- **Build:** `hybrid_search()` with RRF, compared against vector-only search on hit@k.
-- **Prereqs:** D26 · **Depth:** working · **Stops at:** learned sparse retrieval (aside) · **Fast path:** RRF · **Cost:** ~$0.02
+- **Main idea:** Run keyword search and vector search side by side and merge their rankings, because vectors miss exact terms like `ORB-1301`.
+- **How it works:** vectors miss an error code (example) → keyword search → fuse two lists by hand with RRF → filter by permissions before ranking (**owns** ACL filters).
+- **When to use it:** when keyword-only wins (2 rows).
+- **The code:** BM25 scores over 6 chunks plus typed-in vector ranks → drop the chunks this user may not see → RRF → the fused top 3.
+- **Leaves:** Postgres `tsvector` details and "not true BM25" → one line · proving the ACL with two users → the Watch out.
+- **Prereqs:** D26 · **Stops at:** learned sparse retrieval (aside) · **Cost:** ~$0.02
 - **From:** old 22 (hybrid search, with its LEFT JOIN bug fixed), old 23.
 
 ### D028 · Building the RAG Pipeline: Grounded Answers with Citations · `REWRITE`
+- **Type:** concept · **Try it:** `grounding` · **pilot**
 - **Why:** The core pattern: retrieve, assemble, answer, cite.
-- **Learn:** assembling context within a token budget; grounding and saying "I don't know"; citations; multi-turn RAG. **Security touchpoint:** indirect injection through a poisoned document, and "filter by authorization, then rank".
-- **Build:** `ask()`, which answers with citations.
-- **Prereqs:** D16, D27 · **Depth:** working · **Stops at:** agentic retrieval (D52) · **Fast path:** security touchpoint · **Cost:** ~$0.05
+- **Main idea:** Answer only from retrieved text, cite every claim with a quote, check the quotes in code, and say "I don't know" when none survive.
+- **How it works:** retrieve (the 3 chunks) → pack the prompt: rules, tagged sources, the question; stop adding sources when the token budget is spent → answer with citations (sentence | quote) → check every quote (the struck row) → say "I don't know".
+- **The code:** 5 typed-in Orbit chunks → `responses.parse(Answer)` → quote check → print the answer or "I don't know".
+- **Leaves:** the context budget → one line in step 2 · ACL filters → D27 · the poisoned doc → the Watch out + D69 · follow-up questions → one sentence in step 1 (rewrite a follow-up into a standalone question first), details in Go deeper · the helper kit and exercises → cut.
+- **Prereqs:** D16, D27 · **Stops at:** agentic retrieval (D52) · **Cost:** ~$0.05
 - **From:** old 26 (RAG as dependency injection), old 62 (poisoned-doc diagram), old 67 ("filter by authorization, then rank").
 
 ### D029 · Evaluating Retrieval · `MERGE`
+- **Type:** concept · **Try it:** `rank-metrics` ✦
 - **Why:** Most bad RAG answers are retrieval failures. Measure before tuning.
-- **Learn:** growing the labelled set; **core metrics: recall@k and MRR** (precision@k and NDCG go in *Under the hood*); diagnosing whether a failure is retrieval, ranking or generation.
-- **Build:** a retrieval eval harness, plus a baseline report.
-- **Prereqs:** D23, D28 · **Depth:** working · **Stops at:** IR research metrics · **Fast path:** diagnosis tree · **Cost:** ~$0.02
+- **Main idea:** Measure whether retrieval finds the right chunks (recall@k, MRR) before tuning anything, because most bad answers start there.
+- **How it works:** score one ranking by hand → recall@k and MRR → grow the labelled set → which failed: retrieval, ranking or generation? (decision diagram).
+- **The code:** recall@5 and MRR over 5 labelled queries with typed-in rankings.
+- **Leaves:** precision@k and NDCG → Go deeper · three ways to get a wrong number → the Watch out.
+- **Prereqs:** D23, D28 · **Stops at:** IR research metrics · **Cost:** ~$0.02
 - **From:** old 92 (harness, diagnosis tree; fixes its recall@k claim), old 23 ("answer key as unit test").
 
 ### D030 · Evaluating RAG Answers · `MERGE`
+- **Type:** concept
 - **Why:** A faithful answer and a relevant answer are different things.
-- **Learn:** faithfulness, answer relevance and context relevance; a **hand-built** binary judge (the full discipline is D45–46); reference-free vs reference-based evals; DeepEval as an optional extra; RAGAS mentioned only, not installed: a fresh 0.4.3 install breaks and downgrades openai (RAGAS `evaluate()` is deprecated; ⚠ verify).
-- **Build:** an answer eval for `ask()`, added to the runner.
-- **Prereqs:** D20, D28 · **Depth:** intro · **Stops at:** judge validation (D46) · **Fast path:** judge prompt · **Cost:** ~$0.10
+- **Main idea:** Grade an answer on separate questions (is it faithful to the sources? does it answer what was asked?), because the right pages can still give a wrong answer.
+- **How it works:** grade 3 answers by hand → the four questions → a binary faithfulness judge → with or without a reference answer.
+- **The code:** a faithfulness judge on 3 typed-in (answer, sources) pairs; print pass/fail and the reason.
+- **Leaves:** DeepEval and RAGAS → one line · the eval suite → cut.
+- **Prereqs:** D20, D28 · **Stops at:** judge validation (D46) · **Cost:** ~$0.10
 - **From:** old 60, old 58 (RAG judge).
 
 ### D031 · Improving Retrieval: Reranking & Contextual Retrieval · `MERGE`
+- **Type:** concept · **Try it:** `rank-metrics` ✦
 - **Why:** These are the highest-leverage fixes, once you can measure.
-- **Learn:**
-  - **Core:** reranking (a managed API or a small cross-encoder; ⚠ verify IDs).
-  - **Core:** contextual retrieval (LLM-written chunk context + BM25), including what it costs.
-  - **Optional:** multi-query and HyDE.
-  - Measuring each change with D29.
-- **Build:** a before/after table: vector → hybrid → +rerank → +contextual.
-- **Prereqs:** D29 · **Depth:** working · **Stops at:** training rerankers · **Fast path:** results table · **Cost:** ~$0.30
+- **Main idea:** Two fixes for the right chunk that isn't found or isn't first: add a line of context to each chunk before indexing, and re-sort a wide shortlist with a slower, smarter model.
+- **How it works:** re-sort 4 candidates by hand → a cross-encoder reranker → contextual retrieval (a sticky note on every chunk) → what each step bought (a ladder table).
+- **The code:** rerank 8 typed-in candidates with a small cross-encoder; print the order before and after.
+- **Leaves:** three reranker backends → one line · multi-query and HyDE → Go deeper · contextual retrieval's cost → one line.
+- **Prereqs:** D29 · **Stops at:** training rerankers · **Cost:** ~$0.30
 - **From:** old 92 (reranking), old 26 (multi-query).
 
 ### D032 · Long Context vs RAG & Managed Retrieval · `NEW`
+- **Type:** decision · **Try it:** `context-budget` ✦
 - **Why:** Sometimes the right answer is "don't build RAG at all".
-- **Learn:**
-  - Long-context trade-offs: cost, latency, lost-in-the-middle, the 272K surcharge.
-  - Prompt caching for large static context (reusing D18).
-  - **Owns:** hosted `file_search` and vector stores (⚠ verify pricing).
-  - A decision table.
-- **Build:** the same questions answered three ways, comparing cost and quality.
-- **Prereqs:** D18, D29 · **Depth:** working · **Stops at:** vendor-specific tuning · **Fast path:** decision table · **Cost:** ~$0.50
+- **Main idea:** Before building RAG, check whether pasting the whole corpus (with caching) or a hosted `file_search` answers well enough for less work.
+- **How to decide:** three ways: the whole manual, the right pages, a librarian (diagram) → price one question each way, by hand → the decision table (corpus size, change rate, cost, accuracy).
+- **The code:** 3 questions answered with long context and with `file_search` (**owns**); print cost and right/wrong.
+- **Leaves:** lost in the middle → one line + D05 · losing the cache → the Watch out.
+- **Prereqs:** D18, D29 · **Stops at:** vendor-specific tuning · **Cost:** ~$0.50
 - **From:** old 26 (RAG vs long-context flowchart).
 
 ### D033 · RAG over Structured Data: Text-to-SQL, Tables & Graphs · `NEW`
+- **Type:** concept
 - **Why:** Much business data lives in databases, not documents.
-- **Learn:** text-to-SQL as **structured output plus validated execution** (read-only connection **plus** `setlimit(SQLITE_LIMIT_ATTACHED, 0)`, a sqlglot SELECT-only check, allowlists, row limits; `mode=ro` alone still lets `ATTACH` write); table QA; knowledge graphs/GraphRAG and when relationships pay off (optional; neo4j 6, ⚠ verify).
-- **Build:** a safe `ask_sql()` over the Atlas issues database (SQLite).
-- **Prereqs:** D16, D28; A7 · **Depth:** working · **Stops at:** ontology design · **Fast path:** safety section · **Cost:** ~$0.05
+- **Main idea:** For questions that count or filter, have the model write SQL as structured output, and run it only through a read-only, checked executor.
+- **How it works:** write the query by hand → SQL as structured output → a safe executor in layers: read-only, SELECT-only check, row limit, no `ATTACH` → run it and answer from the rows.
+- **The code:** `ask_sql()` over Orbit's SQLite database; print the SQL, the check result and the rows.
+- **Leaves:** table QA → one line · GraphRAG → Go deeper · "measured end to end" → cut.
+- **Prereqs:** D16, D28; A7 · **Stops at:** ontology design · **Cost:** ~$0.05
 - **From:** old 27 (GraphRAG, now a section).
 
 ### D034 · Capstone R2: Ask, a RAG Assistant with a UI · `REWRITE`
+- **Type:** capstone
 - **Why:** Turn Phase 3 into a measured, cited assistant that other people can try.
-- **Learn:** using R1 records as chunk metadata; the full ingest → hybrid → rerank → cite pipeline; retrieval and answer evals in CI; a **~20-line Gradio front end** shared with a free temporary `share=True` link as the first shareable artifact (free HF CPU Spaces now need PRO; permanent hosting comes in D82).
-- **Build:** **R2 Ask**: chat with citations, a before/after eval table, a demo of permission-filtered retrieval, and a public demo URL.
-- **Prereqs:** D22–33 · **Depth:** working · **Stops at:** exposing it as a tool (D40), production serving (D77) · **Fast path:** starter repo · **Cost:** ~$0.50
+- **Main idea:** R2 is a cited RAG assistant with a UI, measured before and after each retrieval fix.
+- **What this release adds:** ingest → hybrid → rerank → cite (diagram); the permission-filtered demo; a Gradio front end with a share link, plus a short recorded demo for the README, because share links are temporary.
+- **The code:** the ~20-line Gradio front end wired to `ask()`.
+- **The numbers:** recall@5 and MRR before/after, faithfulness, $ per answer.
+- **Leaves:** the pipeline code → the R2 folder in the repo.
+- **Prereqs:** D22–33 · **Stops at:** exposing it as a tool (D40), production serving (D77) · **Cost:** ~$0.50
 - **From:** old 34 (now built from the phase's own pieces), old 86 (Gradio basics).
 
 ## Phase 4: Tools & MCP
 
 ### D035 · Function Calling: The Tool Loop · `MERGE`
+- **Type:** concept · **Try it:** `flow-stepper`
 - **Why:** Tools let a model act and fetch live data. They're the building block of every agent.
-- **Learn:** the model never runs your code, you are the executor; function tools; the Responses loop (`function_call` → `function_call_output`); `tool_choice`; iteration caps.
-- **Build:** an Atlas assistant with real tools: `search_issues`, `get_doc_section`, and a safe AST-based calculator.
-- **Prereqs:** D12, D16 · **Depth:** working · **Stops at:** autonomous agents (D48) · **Fast path:** loop diagram + code · **Cost:** ~$0.05
+- **Main idea:** The model never runs your code: it asks for a tool call, your code runs it and sends the result back, until the model answers.
+- **How it works:** one tool call by hand (the JSON) → the function tool definition → the loop: `function_call` → run → `function_call_output` → steering with `tool_choice` → cap the loop.
+- **The code:** one tool (`search_issues` over 5 typed-in issues) and the loop, capped at 5 turns.
+- **Leaves:** the calculator tool → cut · the realistic version (caps, usage, call log) → cut.
+- **Prereqs:** D12, D16 · **Stops at:** autonomous agents (D48) · **Cost:** ~$0.05
 - **From:** old 28 (sequence diagram, max rounds), old 30, old 35 (AST calculator).
 
 ### D036 · Designing Tools: Schemas, Strict Mode & Descriptions · `MERGE`
+- **Type:** concept
 - **Why:** Tool quality affects reliability more than prompts do.
-- **Learn:** Pydantic → tool schema; strict mode and its limits; naming and namespacing; descriptions; token-efficient responses; error messages the model can act on; consolidating tools.
-- **Build:** a refactored toolset, scored before and after on a 20-case tool-choice eval.
-- **Prereqs:** D20, D35 · **Depth:** working · **Stops at:** tool search over huge toolsets (aside) · **Fast path:** design checklist · **Cost:** ~$0.10
+- **Main idea:** Tools are the model's only interface to your system, so give them clear names, strict schemas, short descriptions and errors the model can act on.
+- **How it works:** read a strict schema by hand → from a Pydantic model to a tool → the design checklist (table) → measure with a tool-choice eval (a before/after result).
+- **The code:** a Pydantic model → a strict tool; one call that shows the model picking it with valid arguments.
+- **Leaves:** the `@tool` decorator and `dispatch()` → the capstones · strict mode's limits → the Watch out.
+- **Prereqs:** D20, D35 · **Stops at:** tool search over huge toolsets (aside) · **Cost:** ~$0.10
 - **From:** old 29 (Pydantic → JSON Schema table).
 
 ### D037 · Robust Tool Execution: Parallel Calls, Errors & Approvals · `REWRITE`
+- **Type:** concept
 - **Why:** Real tools time out, fail and have side effects.
-- **Learn:** parallel tool calls; transient vs permanent errors; timeouts that actually return; idempotency. **Security touchpoint:** approval gates for side effects, and the lethal trifecta (preview of D68).
-- **Build:** a `ToolExecutor` with timeouts, error envelopes and an approval hook.
-- **Prereqs:** D17, D35; primer A4b · **Depth:** working · **Stops at:** sandboxing (D72) · **Fast path:** error taxonomy · **Cost:** ~$0.05
+- **Main idea:** Real tools are slow, fail and change things, so run them in parallel with timeouts, return errors the model can act on, and ask before any side effect.
+- **How it works:** timelines by hand (serial vs parallel) → timeouts that return → error envelopes: transient vs permanent → approval before side effects.
+- **The code:** 3 stand-in tools run in parallel with timeouts (one fails); print the envelopes; one `post_comment` waits for approval.
+- **Leaves:** the lethal trifecta → the Watch out + D68 · the realistic `ToolExecutor` → the capstones.
+- **Prereqs:** D17, D35; primer A4b · **Stops at:** sandboxing (D72) · **Cost:** ~$0.05
 - **From:** old 31 (transient/permanent taxonomy, dead-letter-queue bridge; fixes its timeout bug).
 
 ### D038 · Built-in Tools: Web Search & Code Interpreter · `NEW`
+- **Type:** decision
 - **Why:** Hosted tools cover common needs without any infrastructure.
-- **Learn:** web search with citations ($ per call; ⚠ verify); the code interpreter / hosted execution; when built-in beats DIY; programmatic tool calling (⚠ verify, or drop). File search belongs to D32.
-- **Build:** a research helper that combines web search with your own tool.
-- **Prereqs:** D35 · **Depth:** working · **Stops at:** computer use (D72) · **Fast path:** cost/when table · **Cost:** ~$0.20
+- **Main idea:** For web search and running code, the provider's hosted tools often beat building your own, when their cost and limits fit.
+- **How to decide:** one web-search response read by hand (call + citations) → hosted vs your own tool (table) → mixing hosted tools with yours.
+- **The code:** one call with web search; print the answer, its citations and the cost line.
+- **Leaves:** the code interpreter → one step · programmatic tool calling → cut (it was "verify or drop").
+- **Prereqs:** D35 · **Stops at:** computer use (D72) · **Cost:** ~$0.20
 - **From:** new.
 
 ### D039 · MCP: Connecting to Tool Servers · `REPLACE` (moved from old 95)
+- **Type:** concept
 - **Why:** MCP is to tools what LSP is to editors: one protocol, many clients and servers.
-- **Learn:**
-  - Hosts, clients and servers; tools, resources and prompts.
-  - Transports (stdio, Streamable HTTP); the 2026 spec revision (⚠ verify).
-  - Using a **public remote** server through the Responses API.
-  - Using a **local stdio** server through your own Python MCP client.
-  - Finding servers in the registry.
-- **Build:** an assistant that uses one public remote server and one local server.
-- **Prereqs:** D35–36 · **Depth:** working · **Stops at:** JSON-RPC internals; OAuth (D74) · **Fast path:** architecture diagram · **Cost:** ~$0.05
+- **Main idea:** MCP is a standard socket for tools: a server written once works in any MCP-aware app.
+- **How it works:** a conversation by hand (list tools → call tool) → hosts, clients and servers; tools, resources and prompts → transports: stdio and Streamable HTTP → your own Python client → a remote server through the Responses API, with approvals (the request shape, ≤10 lines).
+- **The code:** a Python MCP client that starts a ~6-line stand-in stdio server, lists its tools and calls one. No API key.
+- **Leaves:** the hosted `tools=[{"type": "mcp", …}]` call → the shape in step 5 · bridging MCP tools into your loop → cut · registry and trust → the Watch out.
+- **Prereqs:** D35–36 · **Stops at:** JSON-RPC internals; OAuth (D74) · **Cost:** ~$0.05
 - **From:** old 95 (N×M diagram, client parts), updated to MCP SDK v2.
 
 ### D040 · Building an MCP Server · `REPLACE` (moved from old 95)
+- **Type:** concept
 - **Why:** Wrapping your systems as MCP servers makes them usable from any agent or IDE.
-- **Learn:** `MCPServer` (SDK v2; ⚠ verify) tools and resources; input validation; read-only by default; Streamable HTTP; testing with a Python test client (the Inspector needs Node; ⚠ verify); versioning.
-- **Build:** an **R2-as-MCP** server (`search_docs`, `ask`), run locally. Remote hosting and OAuth come in D74.
-- **Prereqs:** D34, D39 · **Depth:** working · **Stops at:** auth servers · **Fast path:** server skeleton · **Cost:** ~$0.02
+- **Main idea:** Wrap your system as a small MCP server whose tools are read-only by default and check every input.
+- **How it works:** design the contract by hand (names, arguments, errors) → the first server → validation and actionable errors → read-only by default → test it from a Python client.
+- **The code:** a server with `search_docs` over 5 typed-in chunks, called once from an in-process client.
+- **Leaves:** the Atlas server with `ask` → R3 · versioning → one line · remote hosting → D74's Go deeper.
+- **Prereqs:** D34, D39 · **Stops at:** auth servers · **Cost:** ~$0.02
 - **From:** old 95 (server, `safe_path`; fixes its writable-SQL issue).
 
 ### D041 · Workflow Patterns: Chaining, Routing & Parallelization · `NEW`
+- **Type:** decision
 - **Why:** Most "agent" problems are better solved with a fixed workflow.
-- **Learn:** prompt chaining with gates; routing; parallelization (sectioning, voting); **code-decided** orchestrator–workers; **Owns: evaluator–optimizer**; workflow vs agent.
-- **Build:** an **Atlas issue-router** workflow: classify → route → parallel checks → evaluator loop.
-- **Prereqs:** D16, D35; A4a · **Depth:** working · **Stops at:** agents (D48), LLM-decided supervisors (D66) · **Fast path:** pattern table · **Cost:** ~$0.10
+- **Main idea:** Most "agent" problems are better solved by a fixed workflow where your code decides the steps: chain, route, run in parallel, or loop with an evaluator.
+- **How to decide:** one issue by hand → the five patterns (one small diagram each; **owns** evaluator–optimizer) → workflow or agent? (decision diagram).
+- **The code:** an issue router: classify → route to one of two prompts → one evaluator check.
+- **Leaves:** the measured router → one line · one mega-prompt → the Watch out.
+- **Prereqs:** D16, D35; A4a · **Stops at:** agents (D48), LLM-decided supervisors (D66) · **Cost:** ~$0.10
 - **From:** old 50 (patterns).
 
 ## Phase 5: Evaluation & Observability
 
 ### D042 · Tracing & Observability in Depth · `MERGE`
+- **Type:** concept
 - **Why:** You can't debug or evaluate what you can't see. D12 logged single calls; now you trace whole systems.
-- **Learn:** traces and spans for LLM, tool and retrieval steps; OpenTelemetry GenAI conventions (status: Development, now in the `semantic-conventions-genai` repo) as the emerging standard; auto-instrumentation via **Phoenix/OpenInference by default** (it records `llm.*` attributes, and the official openai-v2 instrumentation doesn't yet trace Responses) (LangSmith and Langfuse optional); token, latency and cost metrics (p50/p95).
-- **Build:** tracing for R2 and D41, plus a cost/latency dashboard.
-- **Prereqs:** D12, D34, D41; A10 · **Depth:** working · **Stops at:** writing exporters · **Fast path:** OTel attribute table · **Cost:** ~$0.05
+- **Main idea:** A trace is an itemised receipt for one request: a tree of spans showing every model call, tool call and retrieval step with its time, tokens and cost.
+- **How it works:** nest spans by hand → traces, spans and OpenTelemetry → auto-instrument with Phoenix and OpenInference → spans to numbers: p50, p95, cost per request → fix one hotspot.
+- **The code:** local Phoenix tracing around two nested calls (*needs the Phoenix service*).
+- **Leaves:** GenAI semantic conventions → one small table · backends → one line · the dashboard → cut.
+- **Prereqs:** D12, D34, D41; A10 · **Stops at:** writing exporters · **Cost:** ~$0.05
 - **From:** old 56, old 57.
 
 ### D043 · Building Eval Datasets: Golden, Synthetic & Production · `NEW`
+- **Type:** concept
 - **Why:** The dataset *is* the eval. Coverage and labels matter more than metrics.
-- **Learn:** golden sets; synthetic generation (dimensions × personas, filtering, dedup); planning for production samples (D86); labelling; versioning; small-sample caveats.
-- **Build:** a 100-case versioned dataset for R2.
-- **Prereqs:** D20, D29 · **Depth:** working · **Stops at:** benchmark construction · **Fast path:** synthetic-generation recipe · **Cost:** ~$0.20
+- **Main idea:** The dataset is the eval: cover the situations users actually bring, by mixing a small golden set, synthetic cases built from dimensions, and real samples.
+- **How it works:** a dataset as a test plan: dimensions × personas (table) → synthetic cases from the grid → filter, dedupe, ground → real cases from Orbit issues → label and version.
+- **The code:** 6 synthetic cases from a 2 × 3 grid with structured output, deduped; print them.
+- **Leaves:** the labelling workflow → one line · the slice baseline → one line.
+- **Prereqs:** D20, D29 · **Stops at:** benchmark construction · **Cost:** ~$0.20
 - **From:** old 77 (synthetic generation, from the eval angle).
 
 ### D044 · Error Analysis: From Traces to Failure Modes · `NEW`
+- **Type:** concept
 - **Why:** Good evals come from looking at real failures, not from generic metrics.
-- **Learn:** running the D43 set through traced R2; open coding → a failure taxonomy; prioritizing by frequency × impact; turning failure modes into binary criteria. **Owns:** the failure-taxonomy method (D58 applies it to agents).
-- **Build:** a failure-mode table, three new criteria, and **a measured fix to R2**.
-- **Prereqs:** D42, D43 · **Depth:** working · **Stops at:** qualitative-research methods · **Fast path:** taxonomy template · **Cost:** ~$0.10
+- **Main idea:** Read real failures, name what went wrong, and count the names; fix the most frequent, most harmful mode first.
+- **How it works:** read a trace like a bug report → open notes → a taxonomy (**owns** the method) → rank by frequency × impact → turn the top mode into a yes/no check.
+- **The code:** tally typed-in notes into failure modes and rank them. No API key.
+- **Leaves:** sampling strategies → one line · fix and measure → one line (the result).
+- **Prereqs:** D42, D43 · **Stops at:** qualitative-research methods · **Cost:** ~$0.10
 - **From:** old 47 (failure modes).
 
 ### D045 · LLM-as-Judge · `REWRITE`
+- **Type:** concept
 - **Why:** Open-ended quality needs a grader that scales.
-- **Learn:** one judge per failure mode; binary verdicts over Likert scales; structured verdicts with reasons; pairwise comparison; cost-tiered judging.
-- **Build:** judges for R2's top failure modes, added to the runner.
-- **Prereqs:** D16, D44 · **Depth:** working · **Stops at:** fine-tuned judges · **Fast path:** judge template · **Cost:** ~$0.20
+- **Main idea:** When code can't check quality, use a model as the grader: one judge per failure mode, a yes/no verdict, and a reason.
+- **How it works:** the anatomy of a judge prompt (shape) → yes/no beats a 1–5 scale → one judge per mode vs one judge for everything → pairwise: which version is better?
+- **The code:** two yes/no judges, one for each of D44's top two failure modes, over the same 3 answers; print each verdict and reason.
+- **Leaves:** cost-tiered judging → one line · judges in the runner → cut.
+- **Prereqs:** D16, D44 · **Stops at:** fine-tuned judges · **Cost:** ~$0.20
 - **From:** old 58 (pairwise comparison).
 
 ### D046 · Trusting Your Judge · `REWRITE`
+- **Type:** concept · **Try it:** `judge-agreement` ✦
 - **Why:** An unvalidated judge is just another opinion.
-- **Learn:** **core:** percent agreement and TPR/TNR against ~30 human labels; position and verbosity bias (position-swap test); anchors and calibration; iterating on the judge. Kappa and confidence intervals go in *Under the hood*.
-- **Build:** a judge-vs-human agreement report.
-- **Prereqs:** D45; A12 · **Depth:** intro→working · **Stops at:** psychometrics · **Fast path:** swap test + agreement · **Cost:** ~$0.10
+- **Main idea:** A judge is only useful once you've measured how often it agrees with human labels, on passes and on failures.
+- **How it works:** grade the grader by hand (a 2 × 2 table) → agreement, TPR, TNR → label 30 cases blind → test for position bias (swap) → fix the judge and re-measure on held-out labels.
+- **The code:** agreement, TPR and TNR from two typed-in label lists. No API key.
+- **Leaves:** kappa and confidence intervals → Go deeper · the agreement report → cut.
+- **Prereqs:** D45; A12 · **Stops at:** psychometrics · **Cost:** ~$0.10
 - **From:** old 59 (position-swap test, anchors, kappa worked example 7/10 → 0.615).
 
 ### D047 · Evals in CI: Regression Gates at Scale · `NEW`
+- **Type:** concept
 - **Why:** Evals only protect you if they block bad changes. R2 already has a basic gate; now make it robust.
-- **Learn:** fast vs full suites; flake handling and repeats; sampling and caching to control cost; diff comments on PRs; gating a model migration; a pytest harness by default, Promptfoo optional (Node; ⚠ verify).
-- **Build:** a CI workflow that catches a deliberately seeded R2 regression and comments the diff.
-- **Prereqs:** D19, D21, D45 · **Depth:** working · **Stops at:** building an eval platform · **Fast path:** flake handling · **Cost:** ~$0.10/run
+- **Main idea:** Turn evals into a CI gate that blocks regressions, with repeats for flaky cases and caching to keep each run cheap.
+- **How it works:** a gate as a smoke alarm → a fast suite on each PR, the full suite nightly (the workflow file's shape, ≤10 lines of YAML) → flakes: repeat and quarantine → cost: cache and sample → a diff comment people read.
+- **The code:** a gate script that compares a run's pass rate with the baseline (typed-in results) and exits non-zero on a drop.
+- **Leaves:** the full workflow (secrets, caching) → Go deeper · Promptfoo → one line · gating a model migration → one line + D87.
+- **Prereqs:** D19, D21, D45 · **Stops at:** building an eval platform · **Cost:** ~$0.10/run
 - **From:** old 16 (tiered CI), old 94 (regression).
 
 ## Phase 6: Agents
 
 ### D048 · Your First Agent: The Loop, Stop Conditions & Budgets · `MERGE`
+- **Type:** concept · **Try it:** `flow-stepper` · **pilot**
 - **Why:** An agent is a loop in which the model picks the next step. Build it by hand so frameworks never feel like magic.
-- **Learn:** the loop on native tool calls (not regex-parsed ReAct); stop conditions (done, steps, time, tokens, errors); budgets; graceful shutdown that returns a partial result; tracing each step.
-- **Build:** `run_agent()` from scratch, with Atlas tools (R2 search, issues).
-- **Prereqs:** D35–37, D42 · **Depth:** working · **Stops at:** frameworks (D53+) · **Fast path:** stop-condition checker · **Cost:** ~$0.10
+- **Main idea:** An agent is a loop in which the model picks the next tool until it's done, and your code stops it on steps, time, tokens or errors.
+- **How it works:** one run by hand (a sequence diagram) → the loop → five stop conditions (state diagram) → budgets → return a partial result, not a crash.
+- **The code:** a ~25-line loop with 2 tools over typed-in Orbit issues, `max_steps` and a token budget; print the steps.
+- **Leaves:** tracing each step → one line + D42 · the 5-issue scoreboard → one line · the realistic agent → the capstones.
+- **Prereqs:** D35–37, D42 · **Stops at:** frameworks (D53+) · **Cost:** ~$0.10
 - **From:** old 35 (rubber-duck framing), old 37 (StopConditionChecker, graceful shutdown).
 
 ### D049 · Context Engineering · `NEW`
+- **Type:** concept · **Try it:** `context-budget` ✦
 - **Why:** Long-running agents fail because their context gets polluted, not because the model is weak.
-- **Learn:**
-  - What fills the context window; budgeting with an output reserve.
-  - Compaction, server-side (⚠ verify) and DIY summarizing.
-  - Clearing tool results; just-in-time retrieval by reference.
-  - Context rot.
-  - Pointer only: sub-agent isolation is covered in D64.
-- **Build:** a `ContextManager` for the D48 agent, measured before and after on tokens and quality.
-- **Prereqs:** D5, D48 · **Depth:** working · **Stops at:** framework memory APIs · **Fast path:** budget diagram · **Cost:** ~$0.10
+- **Main idea:** Keep the agent's context small and relevant: count what fills it, reserve room for the answer, and clear or compact old tool results.
+- **How it works:** a budget by hand → count before you cut → clear old tool results → fetch by reference → compaction (summarize).
+- **When to use it:** which strategy when (table).
+- **The code:** a `ContextManager` that clears all but the last 2 tool results; print tokens before and after. No API key.
+- **Leaves:** server-side compaction → one line · broken call/result pairs → the Watch out.
+- **Prereqs:** D5, D48 · **Stops at:** framework memory APIs · **Cost:** ~$0.10
 - **From:** old 46 (zone-budget diagram, trimming with an output reserve), old 6 (SummarizingConversationManager), old 36.
 
 ### D050 · Memory for Agents · `MERGE`
+- **Type:** concept
 - **Why:** Useful agents remember the right things across sessions, and forget the rest.
-- **Learn:** short-term vs long-term memory; what to store (facts, preferences, episodes); retrieval-based memory; summarization; storage in SQLite/pgvector; privacy and deletion.
-- **Build:** a long-term memory store for the agent.
-- **Prereqs:** D26, D49 · **Depth:** working · **Stops at:** comparing memory products · **Fast path:** what-to-store table · **Cost:** ~$0.05
+- **Main idea:** Save only what will help a future run (facts, preferences, outcomes) and recall it by search, instead of keeping everything.
+- **How it works:** what to keep, by hand → short-term vs long-term → remember and recall (search) → write memories safely: no secrets or PII, and deletable.
+- **The code:** a SQLite memory store: remember 4 items, recall the top 2 for a new issue.
+- **Leaves:** summarized memory → one line · "remember everything" → the Watch out · the repeat-issue measurement → one line.
+- **Prereqs:** D26, D49 · **Stops at:** comparing memory products · **Cost:** ~$0.05
 - **From:** old 46, old 44 (memory parts).
 
 ### D051 · Planning & Re-planning · `NEW`
+- **Type:** concept
 - **Why:** Multi-step tasks go better with an explicit plan that adapts when steps fail.
-- **Learn:** plan-and-execute; how to represent a plan; re-planning on failure; when raising reasoning effort replaces explicit planning. The critic loop belongs to D41.
-- **Build:** a plan-and-execute agent, compared against the D48 loop on 5 tasks.
-- **Prereqs:** D11, D48 · **Depth:** working · **Stops at:** tree search / MCTS · **Fast path:** results comparison · **Cost:** ~$0.15
+- **Main idea:** For multi-step tasks, have the model write the plan as data, run it step by step, and re-plan only when a step fails.
+- **How it works:** a plan by hand → the plan as data (a schema) → execute it → re-plan on failure.
+- **When to use it:** plan, loop, or just higher effort? (table).
+- **The code:** `make_plan()` with structured output → run stand-in steps, one fails → `replan()`; print each step.
+- **Leaves:** plan vs loop, measured → one line.
+- **Prereqs:** D11, D48 · **Stops at:** tree search / MCTS · **Cost:** ~$0.15
 - **From:** new.
 
 ### D052 · Agentic RAG: Search as a Tool · `NEW`
+- **Type:** concept
 - **Why:** Hard questions need several searches, with reasoning between them.
-- **Learn:** retrieval as a tool; query planning and multi-hop search; when to stop searching; the deep-research pattern; agentic vs classic RAG, compared on the D29/D30 evals.
-- **Build:** a multi-hop agent over R2 plus web search.
-- **Prereqs:** D31, D38, D48 · **Depth:** working · **Stops at:** search-engine internals · **Fast path:** eval comparison · **Cost:** ~$0.30
+- **Main idea:** Give retrieval to the agent as a tool, so it can search again with a better query when the first results don't answer the question.
+- **How it works:** a two-hop question by hand → search as a tool → when to stop searching → the deep-research pattern (diagram).
+- **When to use it:** agentic vs classic RAG (table, with the measured result).
+- **The code:** a search tool over 6 typed-in chunks inside a small loop; print both queries and the answer.
+- **Leaves:** adding the web → one line + D38 · proving the fixes offline → cut.
+- **Prereqs:** D31, D38, D48 · **Stops at:** search-engine internals · **Cost:** ~$0.30
 - **From:** new.
 
 ### D053 · LangGraph I: Graphs, State & Routing · `MERGE`
+- **Type:** concept
 - **Why:** Explicit graphs give you control when the loop needs structure. LangGraph is the capstone runtime.
-- **Learn:** `langchain.agents.create_agent` for the standard loop, and `StateGraph` when you need control; state, `TypedDict` and reducers (glossed); nodes, conditional edges, cycles; compile/invoke/stream; `InMemorySaver` (⚠ verify).
-- **Build:** the agent rebuilt as a LangGraph graph.
-- **Prereqs:** D48; primer A3 (`TypedDict`/`Annotated`) · **Depth:** working · **Stops at:** LangGraph platform · **Fast path:** create_agent vs graph · **Cost:** ~$0.10
+- **Main idea:** LangGraph turns the agent loop into an explicit graph of nodes, edges and shared state, which gives you control when the loop needs structure.
+- **How it works:** your loop is already a state machine (diagram) → nodes, edges and state (reducers in one sentence) → conditional edges for routing → `create_agent` for the standard case.
+- **The code:** a 2-node `StateGraph` (model → tools) with a conditional edge, run on one issue.
+- **Leaves:** `Command` routing → one line · parity with the D48 loop → cut.
+- **Prereqs:** D48; primer A3 (`TypedDict`/`Annotated`) · **Stops at:** LangGraph platform · **Cost:** ~$0.10
 - **From:** old 41 (loop vs state machine diagram, reducers), old 42, old 43.
 
 ### D054 · LangGraph II: Durable Execution, Checkpoints & Time Travel · `MERGE`
+- **Type:** concept
 - **Why:** Production agents must survive restarts, pick up where they left off, and be debuggable step by step.
-- **Learn:** checkpointers (SQLite/Postgres) and `thread_id` (a "save-game slot"); resuming after a crash; state history; replay and fork; **Owns:** idempotent side effects. Background mode and queues are D78.
-- **Build:** a crash-and-resume demo, plus a replay-to-debug drill.
-- **Prereqs:** D53 · **Depth:** working · **Stops at:** checkpoint internals · **Fast path:** resume demo · **Cost:** ~$0.10
+- **Main idea:** Save the agent's state after every step so a crashed run resumes where it stopped, and make every side effect safe to run twice.
+- **How it works:** a crash on paper → checkpointer + `thread_id` → resume → idempotent side effects (**owns**) → replay and fork.
+- **The code:** a SQLite checkpointer; run, crash at step 2, resume with the same `thread_id`; print the steps.
+- **Leaves:** picking a checkpointer → one line · the time-travel drill → Go deeper.
+- **Prereqs:** D53 · **Stops at:** checkpoint internals · **Cost:** ~$0.10
 - **From:** old 44, old 45 ("thread_id = save-game slot"; fixes its `update_state` errors).
 
 ### D055 · Human-in-the-Loop: Approvals, Edits & Feedback · `MERGE`
+- **Type:** concept · **Try it:** `flow-stepper`
 - **Why:** High-stakes actions need a human checkpoint, and human feedback improves agent output.
-- **Learn:** `interrupt()` + `Command(resume=)`; approve, edit and reject flows; risk-based gates (deny by default on timeout); injecting feedback into state; audit logs. The Agents SDK's approvals are an aside.
-- **Build:** an approval-gated "label or comment on an issue" tool in the **local Atlas mock tracker**, with edit and resume.
-- **Prereqs:** D37, D54 · **Depth:** working · **Stops at:** workflow-engine products · **Fast path:** interrupt pattern · **Cost:** ~$0.05
+- **Main idea:** Pause the agent before a risky action, let a person approve, edit or reject it, and resume from exactly that point.
+- **How it works:** three outcomes by hand → `interrupt()` and `Command(resume=…)` → risk-based gates (deny on timeout) → an audit log.
+- **The code:** a tiny graph that pauses before `post_comment`, then resumes with an edited approval.
+- **Leaves:** feedback and revisions → one line · "the node runs twice" → the Watch out.
+- **Prereqs:** D37, D54 · **Stops at:** workflow-engine products · **Cost:** ~$0.05
 - **From:** old 69 (with/without HITL flowchart), old 70 (deny by default), old 71, old 72.
 
 ### D056 · The OpenAI Agents SDK · `REPLACE` (old 96 Claude Agent SDK)
+- **Type:** concept
 - **Why:** OpenAI's agent SDK packages the loop, tools, handoffs, guardrails, sessions and tracing.
-- **Learn:** `Agent`/`Runner`, tools, sessions, guardrails and tracing (pinned `openai-agents==0.24.0`, per FACTS_PACK agents_frameworks); a thin adapter so SDK churn doesn't spread through your code; choosing a runtime (your own loop vs the SDK vs LangGraph vs OpenAI's managed Agents API, which appears in the docs but not in the released `openai` 3.46 SDK, so prose only).
-- **Build:** the D48 agent ported to the SDK, compared against LangGraph.
-- **Prereqs:** D48, D53 · **Depth:** working · **Stops at:** SDK internals · **Fast path:** runtime decision table · **Cost:** ~$0.10
+- **Main idea:** The Agents SDK packages the loop, tools, sessions, guardrails and tracing; put it behind a thin adapter so its changes don't spread through your code.
+- **How it works:** one turn by hand → `Agent` and `Runner` → sessions, guardrails and approvals (table) → tracing on by default → the adapter.
+- **When to use it:** your loop vs the SDK vs LangGraph (table).
+- **The code:** the D48 agent as an SDK `Agent` with one tool, run with `Runner.run_sync`.
+- **Leaves:** testing without a key → one line · the managed Agents API → one line.
+- **Prereqs:** D48, D53 · **Stops at:** SDK internals · **Cost:** ~$0.10
 - **From:** old 96 (loop and triage patterns).
 
 ### D057 · The Agent Framework Landscape · `MERGE`
+- **Type:** decision
 - **Why:** You'll meet many frameworks at work. Know what each one automates, and when to use none.
-- **Learn:**
-  - Comparison rows for: your own loop, LangGraph, the Agents SDK, LangChain `create_agent`, **PydanticAI** (DI and TestModel testing), LlamaIndex and CrewAI.
-  - Lock-in and debuggability.
-  - Which model IDs each framework supports (e.g. llama-index; ⚠ verify).
-- **Build:** the same task in **PydanticAI**, tested with TestModel, plus a short trade-off note.
-- **Prereqs:** D53, D56, D19 · **Depth:** intro · **Stops at:** deep dives into extra frameworks · **Fast path:** comparison table · **Cost:** ~$0.05
+- **Main idea:** Choose a framework by what it automates and what it hides; often your own small loop is enough.
+- **How to decide:** the comparison table, seven rows → lock-in and debuggability → a decision diagram.
+- **The code:** the same 3-case task through your D48 loop and the D56 SDK agent; print pass rate, steps, tokens and lines of code.
+- **Leaves:** PydanticAI (and `TestModel` testing) → one table row · dependency injection → one line · four silent defaults → the Watch out.
+- **Prereqs:** D53, D56, D19 · **Stops at:** deep dives into extra frameworks · **Cost:** ~$0.05
 - **From:** old 38, old 39, old 40 (DI/TestModel), old 53–55 (as rows).
 
 ### D058 · Debugging Agents · `REWRITE`
+- **Type:** concept
 - **Why:** Agents fail in new ways: loops, wrong tools, lost context, hallucinated arguments.
-- **Learn:** a catalogue of agent failure modes (applying D44's method); reading agent traces; replay (reusing D54); minimal repros; fix patterns.
-- **Build:** three broken agent runs, diagnosed and fixed.
-- **Prereqs:** D42, D44, D54 · **Depth:** working · **Stops at:** framework internals · **Fast path:** catalogue · **Cost:** ~$0.10
+- **Main idea:** Debug an agent by reading its trace like a flight recording: name the failure, fix one thing, and turn it into a test.
+- **How it works:** one run by hand → the failure catalogue (table: loops, wrong tool, lost context, bad arguments) → a loop detector → replay and a minimal repro → the bug becomes a test.
+- **The code:** `detect_failures()` over a typed-in trace (repeated calls, an unknown tool). No API key.
+- **Leaves:** three broken runs → one table.
+- **Prereqs:** D42, D44, D54 · **Stops at:** framework internals · **Cost:** ~$0.10
 - **From:** old 47 (failure flowchart, AgentTrace).
 
 ### D059 · Evaluating Agents · `REWRITE`
+- **Type:** concept
 - **Why:** Checking only the final answer misses bad paths. Agents need trajectory evals.
-- **Learn:** task success; tool-call correctness; trajectory checks (expected sequences, step counts); judge-based process evals; simulated users; cost and latency per task.
-- **Build:** an agent eval suite, run in CI.
-- **Prereqs:** D45–47, D48 · **Depth:** working · **Stops at:** benchmark construction · **Fast path:** trajectory asserts · **Cost:** ~$0.30/run
+- **Main idea:** Grade the agent's path, not only its answer: which tools it called, in what order, in how many steps, at what cost.
+- **How it works:** one case by hand → trajectory checks → a process judge, used carefully → repeats and pass^k → the suite and its gate.
+- **The code:** trajectory checks over a typed-in trace: the expected tools, a step limit, a forbidden tool.
+- **Leaves:** simulated users → Go deeper.
+- **Prereqs:** D45–47, D48 · **Stops at:** benchmark construction · **Cost:** ~$0.30/run
 - **From:** old 61.
 
 ### D060 · Coding Agents & Agent Skills · `NEW`
+- **Type:** concept
 - **Why:** 20% of job postings name coding agents. Use them well, and package your team's know-how as skills.
-- **Learn:** working with coding agents (scoped tasks, AGENTS.md, reviewing diffs, tests as guardrails); safe modes and permissions; Agent Skills (`SKILL.md`; ⚠ verify); when to trust generated code.
-- **Build:** a skill for the Atlas repo, plus one agent-built feature that you review and test.
-- **Prereqs:** D2, D19, D48 · **Depth:** working · **Stops at:** building a coding-agent product · **Fast path:** review checklist · **Cost:** varies (a tool subscription is optional)
+- **Main idea:** Treat a coding agent like a fast junior with amnesia: a scoped task, written rules (`AGENTS.md`) and tests first, then review every diff.
+- **How it works:** one task by hand → guardrails first: tests and `AGENTS.md` → run the agent, review the diff → permission modes → Agent Skills (`SKILL.md`).
+- **The code:** a `SKILL.md` for the Atlas repo (a file, not Python).
+- **Leaves:** trust boundaries → the Watch out.
+- **Prereqs:** D2, D19, D48 · **Stops at:** building a coding-agent product · **Cost:** varies (a tool subscription is optional)
 - **From:** new.
 
 ### D061 · Capstone R3, Part 1: The Atlas Issue Investigator · `REWRITE`
+- **Type:** capstone
 - **Why:** Assemble Phase 6 into a durable, traced agent that does real work.
-- **Learn:** a LangGraph agent that takes a new issue, searches the docs (R2 via the MCP server), past issues and the web, and writes a cited diagnosis; context engineering; a checkpointer.
-- **Build:** a working investigator, assembled from the starter repo and the D48–60 parts.
-- **Prereqs:** D38, D40, D47, D48–60 · **Depth:** working · **Stops at:** multi-agent (D64) · **Fast path:** starter repo · **Cost:** ~$0.50
+- **Main idea:** R3 is a LangGraph agent that takes a new Orbit issue, searches the docs, past issues and the web, and writes a cited diagnosis.
+- **What this release adds:** the architecture: R2 through the MCP server, the tools, the checkpointer (diagram); one case file by hand.
+- **The code:** assembling the graph.
+- **The numbers:** on the 5-issue smoke set: success, steps, $ per issue.
+- **Prereqs:** D38, D40, D47, D48–60 · **Stops at:** multi-agent (D64) · **Cost:** ~$0.50
 - **From:** old 48 (fixes the missing checkpointer and the multi-file `script_id` bug).
 
 ### D062 · Capstone R3, Part 2: Durable, Evaluated, Shippable · `NEW`
+- **Type:** capstone
 - **Why:** An agent is only portfolio-grade when you can prove it works.
-- **Learn:** a crash-and-resume demo; HITL on risky steps; trajectory evals in CI; a numbers-first README (eval scores, $/issue, p95); a tagged reference solution.
-- **Build:** **R3**, released.
-- **Prereqs:** D61 · **Depth:** working · **Stops at:** — · **Fast path:** — · **Cost:** ~$0.50
+- **Main idea:** An agent is shippable when it survives a crash, asks before risky steps, and is gated by trajectory evals in CI.
+- **What this release adds:** crash and resume; approvals, shown stopping an injected issue's write (D55's gate; the full defence is D69); two CI tiers (diagram).
+- **The code:** the trajectory-eval gate.
+- **The numbers:** trajectory pass rate, $ per issue, p95.
+- **Prereqs:** D61 · **Stops at:** — · **Cost:** ~$0.50
 - **From:** old 48.
 
 ### D063 · Career Checkpoint · `REWRITE`
+- **Type:** career
 - **Why:** Turn three releases into career assets while your momentum is high.
-- **Learn:** re-running the D1 audit; mapping R1–R3 to job requirements; resume and LinkedIn bullets (dual track); when to start applying. **Freshers start a DSA plan now**, because it takes months.
-- **Build:** an updated audit, 3 resume bullets, an application plan and a DSA schedule.
-- **Prereqs:** D62 · **Depth:** intro · **Stops at:** interview prep (D97–98) · **Fast path:** bullets only · **Cost:** $0
+- **Main idea:** Turn R1–R3 into proof an employer can check: re-score your audit, map the releases to job requirements, and write bullets backed by numbers.
+- **How it works:** re-score the audit → map a real posting to what you built → from project to bullet → when to start applying: switching roles vs a first role (2-row table; freshers start a DSA plan now).
+- **One example:** a resume bullet, before and after.
+- **Leaves:** the DSA plan's details → one line + link · the 30-day application plan → one line.
+- **Prereqs:** D62 · **Stops at:** interview prep (D97–98) · **Cost:** $0
 - **From:** old 49 (stale facts fixed).
 
 ## Phase 7: Multi-Agent Systems
 
 ### D064 · Multi-Agent Systems: When (Not) to Use Them · `REWRITE`
+- **Type:** decision
 - **Why:** Multiple agents add cost and new ways to fail. Use them only when they pay off.
-- **Learn:** topologies (supervisor, agents-as-tools, handoff, network); **Owns:** sub-agent context isolation, the real benefit; failure modes (errors compounding, context lost at handoffs); cost; a decision table.
-- **Build:** one Atlas task done by a single agent and by two agents, measured.
-- **Prereqs:** D41, D62 · **Depth:** working · **Stops at:** swarm research · **Fast path:** decision table · **Cost:** ~$0.20
+- **Main idea:** Split work across agents only when isolating context pays for the extra cost and the new ways to fail; otherwise keep one agent.
+- **How to decide:** count tokens by hand (one agent vs a manager and two helpers) → four ways to wire agents (diagram) → context isolation, the real benefit (**owns**) → how multi-agent systems fail → the decision table.
+- **The code:** one Atlas task done by one agent and by two; print tokens, cost and success.
+- **Prereqs:** D41, D62 · **Stops at:** swarm research · **Cost:** ~$0.20
 - **From:** old 50 (topology chooser).
 
 ### D065 · Handoffs & Agents-as-Tools · `MERGE`
+- **Type:** concept
 - **Why:** These are the two building blocks behind most production multi-agent systems.
-- **Learn:** handoffs with typed contracts (Agents SDK); agents-as-tools; passing the right context; guardrails at boundaries; per-agent tracing.
-- **Build:** the D41 issue router rebuilt as **triage-agent handoffs**, measuring the cost and quality difference against the workflow.
-- **Prereqs:** D41, D56, D64 · **Depth:** working · **Stops at:** A2A internals · **Fast path:** delta report · **Cost:** ~$0.20
+- **Main idea:** Agents cooperate in two ways: a handoff transfers the conversation to a specialist; an agent-as-tool is consulted and hands back an answer.
+- **How it works:** transfer vs consult (two sequence diagrams) → one issue traced by hand → typed handoff contracts → guardrails at the boundary.
+- **When to use it:** handoff, agent-as-tool, or plain code routing (table).
+- **The code:** an Agents SDK triage agent with one handoff and one agent-as-tool.
+- **Leaves:** the Atlas triage team → R4.
+- **Prereqs:** D41, D56, D64 · **Stops at:** A2A internals · **Cost:** ~$0.20
 - **From:** old 51 (routing), old 96 (handoffs).
 
 ### D066 · Supervisor & Parallel Workers with LangGraph · `MERGE`
+- **Type:** concept
 - **Why:** A supervisor with parallel workers is the workhorse orchestration shape. Here an **LLM decides** the fan-out; in D41, code did.
-- **Learn:** supervisor routing; parallel workers and joins; shared vs private state; stopping rules; per-worker budgets.
-- **Build:** a supervisor that runs 3 investigators in parallel and synthesizes their findings.
-- **Prereqs:** D53, D64 · **Depth:** working · **Stops at:** distributed execution · **Fast path:** state design · **Cost:** ~$0.30
+- **Main idea:** A supervisor model decides which workers to run; they run in parallel on private state, and a join step merges their findings.
+- **How it works:** trace the state by hand → supervisor, `Send` and join → shared vs private state → budgets and partial results.
+- **The code:** a LangGraph fan-out to 3 stand-in workers and a join.
+- **Leaves:** supersteps → one line · the measured comparison → one line.
+- **Prereqs:** D53, D64 · **Stops at:** distributed execution · **Cost:** ~$0.30
 - **From:** old 51 (LangGraph), old 55 (DAG diagram).
 
 ### D067 · Debate, Consensus & Multi-Agent Operations · `MERGE`
+- **Type:** concept
 - **Why:** Debate sometimes beats a single strong model, and multi-agent systems need discipline on cost and tracing.
-- **Learn:** debate and consensus, and when they beat a single model; per-agent cost budgets; tracing and evaluating multi-agent runs; agent interoperability (A2A, a short section). The critic loop is reused from D41.
-- **Build:** an eval of debate vs a single model, comparing quality and cost.
-- **Prereqs:** D59, D66 · **Depth:** working · **Stops at:** A2A protocol details · **Fast path:** results table · **Cost:** ~$0.40
+- **Main idea:** Several agents voting or debating can beat one model on hard judgments, but only if you measure it and cap each agent's budget.
+- **How it works:** voting by hand → debaters, rounds and a judge → budgets and spans for many agents.
+- **When to use it:** when debate pays (table).
+- **The code:** three votes and a majority on one issue; print tokens and cost.
+- **Leaves:** A2A → Go deeper · the debate engine → cut.
+- **Prereqs:** D59, D66 · **Stops at:** A2A protocol details · **Cost:** ~$0.40
 - **From:** old 52.
 
 ## Phase 8: Safety & Security
 
 ### D068 · Threat Modeling LLM Applications · `NEW`
+- **Type:** concept
 - **Why:** Security starts with knowing what can go wrong in *your* architecture.
-- **Learn:** the OWASP Top 10 for LLMs and agentic apps; the lethal trifecta; excessive agency; data-flow diagrams; regulation basics (EU AI Act transparency, a short section).
-- **Build:** a threat model for R3 and for the planned R4.
-- **Prereqs:** D62 · **Depth:** working · **Stops at:** formal security frameworks · **Fast path:** trifecta analysis · **Cost:** $0
+- **Main idea:** Draw how data flows through your app, mark where untrusted text meets private data and actions, and list the threats at each boundary.
+- **How it works:** four questions → a data-flow diagram with trust boundaries → the lethal trifecta, component by component → excessive agency → a threat register (table).
+- **The code:** none; the threat register is the artifact.
+- **Leaves:** the OWASP lists → one table of the top items · regulation basics → one line.
+- **Prereqs:** D62 · **Stops at:** formal security frameworks · **Cost:** $0
 - **From:** new.
 
 ### D069 · Prompt Injection: Attacks & Defenses by Design · `REWRITE`
+- **Type:** concept · **Try it:** `attack-defence` ✦
 - **Why:** Injection can't be fully fixed inside the model. Defend with architecture.
-- **Learn:** direct vs indirect injection; why filters fail; privilege separation and the dual-LLM/quarantine pattern; structured inputs; tool scoping; detection as one layer among several.
-- **Build:** a "break it, then fix it" lab on a vulnerable RAG agent.
-- **Prereqs:** D28, D37, D68 · **Depth:** working · **Stops at:** jailbreak research · **Fast path:** lab · **Cost:** ~$0.10
+- **Main idea:** A model can't reliably tell instructions from data, so filters won't stop injection; defend by design: separate privileges, scope tools, and keep untrusted text away from actions.
+- **How it works:** a three-line injection → direct vs indirect: where text gets in → why filters fail → defences by design: quarantine (dual-LLM), tool scoping.
+- **The code:** a stand-in RAG agent fooled by a poisoned doc, then the quarantine fix; print both runs.
+- **Leaves:** the attack set and its success rate → one line + D75.
+- **Prereqs:** D28, D37, D68 · **Stops at:** jailbreak research · **Cost:** ~$0.10
 - **From:** old 62 (canary lab).
 
 ### D070 · Guardrails & Moderation · `MERGE`
+- **Type:** concept
 - **Why:** Input and output policy checks are a standard production layer.
-- **Learn:** the moderation API (free; ⚠ verify); topic and policy classifiers; **your own guardrail layer as the core**; frameworks as **comparison rows only** (guardrails-ai and garak require `openai<3`, so they can't be installed with the course SDK; NeMo Guardrails optional); on-fail strategies; latency and cost.
-- **Build:** an input/output guardrail layer for R2/R3.
-- **Prereqs:** D68 · **Depth:** working · **Stops at:** training safety classifiers · **Fast path:** layer design · **Cost:** ~$0.05
+- **Main idea:** Check what comes in and what goes out (moderation, topic and policy checks), and decide in advance what happens when a check fires.
+- **How it works:** four messages, three checks, by hand → the guardrail layer (diagram) → the moderation API → thresholds → on-fail choices, with their latency and cost.
+- **The code:** an input check with the moderation API and an output topic check; print the verdicts.
+- **Leaves:** guardrail frameworks → one table row each · building the full layer → cut.
+- **Prereqs:** D68 · **Stops at:** training safety classifiers · **Cost:** ~$0.05
 - **From:** old 63, old 64.
 
 ### D071 · Safe Output Handling · `NEW`
+- **Type:** concept
 - **Why:** Model output is untrusted input to your UI, your database and your shell.
-- **Learn:** a 10-line toy XSS that fires, then the defenses; markdown-image exfiltration; escaping; SQL or command injection from model output; URL allowlists; safe rendering.
-- **Build:** a safe renderer, plus exfiltration tests.
-- **Prereqs:** D68 · **Depth:** working · **Stops at:** general web security · **Fast path:** exfiltration tests · **Cost:** $0
+- **Main idea:** Treat model output as untrusted input to whatever shows or runs it: escape it for HTML, allowlist links and images, and never pass it raw to SQL or a shell.
+- **How it works:** a toy XSS that fires → escaping by hand → sources, sinks and encodings → markdown-image exfiltration → other sinks.
+- **The code:** `safe_markdown()`: escape, and drop images from non-allowlisted hosts; print before and after.
+- **Prereqs:** D68 · **Stops at:** general web security · **Cost:** $0
 - **From:** old 63.
 
 ### D072 · Sandboxing Code & Computer-Use Agents · `MERGE`
+- **Type:** concept
 - **Why:** Agents that run code, or drive a browser or desktop, need real isolation.
-- **Learn:** Docker isolation done right (no network, read-only filesystem, limits, **no host mounts**, secrets never inside); hosted sandboxes and the code interpreter; **computer-use and browser agents**: the loop, the risks, allowlists and approvals (⚠ verify model support).
-- **Build:** `run_untrusted()` with tests proving isolation, plus an elective sandboxed browser task behind approval.
-- **Prereqs:** D38, D55, D68; A8 · **Depth:** working · **Stops at:** microVM internals · **Fast path:** isolation checklist · **Cost:** ~$0.20
+- **Main idea:** Run model-written code in a disposable container with no network, no secrets and hard limits, and give computer-use agents the same walls plus approvals.
+- **How it works:** six attacks, six controls (table) → the parts of a sandbox → a locked-down container → prove the isolation with tests → computer-use agents: risks and approvals.
+- **The code:** `run_untrusted()` with `docker run` limits, and a test that the network is blocked (*needs Docker*).
+- **Leaves:** hosted isolation → one line · the log-analyst build → cut.
+- **Prereqs:** D38, D55, D68; A8 · **Stops at:** microVM internals · **Cost:** ~$0.20
 - **From:** old 65 (`run_code_in_sandbox`), old 66 (fixes its host-mount and key-in-sandbox anti-patterns).
 
 ### D073 · Privacy & PII · `REWRITE`
+- **Type:** concept
 - **Why:** Personal data (PII) enters through documents, prompts, logs and caches.
-- **Learn:** the five places PII lands; detection and redaction with Presidio (⚠ verify); masking before embedding vs after retrieval; **Owns: `store=False`** and retention; erasure across documents, embeddings, caches and traces.
-- **Build:** a PII-safe ingestion and logging path for R2.
-- **Prereqs:** D28, D42 · **Depth:** working · **Stops at:** legal compliance programs · **Fast path:** PII-flow diagram · **Cost:** ~$0
+- **Main idea:** Personal data copies itself into prompts, logs, caches, embeddings and traces, so redact it at the door and know how to erase it everywhere.
+- **How it works:** one email, five copies (diagram) → redact one sentence by hand → detect and redact with Presidio → `store=False` and retention (**owns**) → erasure across every store.
+- **When to use it:** mask before embedding or after retrieval? (table).
+- **The code:** Presidio redaction of an Orbit issue containing an email and a phone number.
+- **Prereqs:** D28, D42 · **Stops at:** legal compliance programs · **Cost:** ~$0
 - **From:** old 67 (PII-flow diagram).
 
 ### D074 · Least Privilege, Secrets & Securing MCP · `NEW`
+- **Type:** concept
 - **Why:** Agents act with your credentials, so scope those credentials tightly.
-- **Learn:** least-privilege tools and credentials; secrets management and rotation; MCP risks (confused deputy, token passthrough, tool poisoning); deploying the D40 server **remotely as an OAuth 2.1 resource server** via a library, validating tokens and enforcing scopes (⚠ verify); audit logs.
-- **Build:** a hardened R2 MCP server reachable remotely, plus scoped R3 tools.
-- **Prereqs:** D40, D68; primer A5 (OAuth) · **Depth:** working · **Stops at:** building an IAM system · **Fast path:** MCP risk checklist · **Cost:** ~$0
+- **Main idea:** Give every tool and agent only the credentials and scopes its job needs, so a hijacked agent can do little harm.
+- **How it works:** a scope matrix by hand → who holds which credential → three MCP attacks: confused deputy, token passthrough, tool poisoning → a server that checks token scopes.
+- **The code:** a scope check that allows or denies each tool call from a typed-in token.
+- **Leaves:** reaching the server remotely (OAuth) → Go deeper · secrets rotation → one line.
+- **Prereqs:** D40, D68; primer A5 (OAuth) · **Stops at:** building an IAM system · **Cost:** ~$0
 - **From:** old 66 (secrets).
 
 ### D075 · Red-Teaming & Security Tests in CI · `NEW`
+- **Type:** concept
 - **Why:** Attackers iterate, so your tests have to as well.
-- **Learn:** generating attacks; injection and exfiltration test suites; a pytest-based harness by default, with Promptfoo's red-team mode optional (⚠ verify); security regression gates; reporting.
-- **Build:** a security test suite for R3, running in CI.
-- **Prereqs:** D47, D69–74 · **Depth:** working · **Stops at:** adversarial ML · **Fast path:** suite template · **Cost:** ~$0.30/run
+- **Main idea:** Turn known attacks into a test suite that runs on every change and fails the build when an attack starts working again.
+- **How it works:** three cases by hand → a security suite: attacks, an oracle, a pass rule → the oracle: how you know an attack worked (a canary token) → gates and reports in CI.
+- **The code:** a pytest suite of 3 injection cases against a stand-in pipeline, with a canary-token oracle.
+- **Leaves:** Promptfoo's red-team mode → one line · generating attacks → one step.
+- **Prereqs:** D47, D69–74 · **Stops at:** adversarial ML · **Cost:** ~$0.30/run
 - **From:** new.
 
 ### D076 · Capstone R4: The Atlas Triage Pipeline · `REWRITE`
+- **Type:** capstone
 - **Why:** Combine multi-agent design, evals and security into a system that **takes real actions** on untrusted input.
-- **Learn:**
-  - R3 as the investigator, feeding a triager and then a responder.
-  - Actions behind approval (label, link duplicates, draft a reply) on the local mock tracker, with a GitHub sandbox as an option.
-  - Guardrails, safe output handling and the red-team suite.
-  - **A measured case for single- vs multi-agent** (from D64).
-- **Build:** **R4**, with an audit trail, threat model, red-team CI, README and release tag.
-- **Prereqs:** D64–75 · **Depth:** working · **Stops at:** deployment (D77+) · **Fast path:** starter repo · **Cost:** ~$1
+- **Main idea:** R4 triages untrusted issues with several agents, and takes real actions only after approval, exactly once.
+- **What this release adds:** guard → investigate → triage → draft → approve → act (diagram); the measured single- vs multi-agent case.
+- **The code:** approve, then act exactly once.
+- **The numbers:** red-team pass rate, triage accuracy, $ per issue.
+- **Prereqs:** D64–75 · **Stops at:** deployment (D77+) · **Cost:** ~$1
 - **From:** old 73 (now genuinely uses the R3 agent and a graph).
 
-## Phase 9: Production (each day commits to the R5 repo)
+## Phase 9: Production
 
 ### D077 · Serving LLM Apps with FastAPI · `REWRITE`
+- **Type:** concept
 - **Why:** AI features need a real API.
-- **Learn:** FastAPI with `lifespan` and async clients; request and response models; **Owns:** SSE token streaming over HTTP and streaming agent events; cancellation and timeouts; health checks.
-- **Build:** the R5 API (R2, R3 and R4 endpoints), with streaming.
-- **Prereqs:** D13, D76; primers A4b, A5 · **Depth:** working · **Stops at:** generic FastAPI · **Fast path:** SSE agent events only · **Cost:** ~$0.05
+- **Main idea:** Serve the assistant behind an async API that streams tokens and agent events over SSE, with timeouts, cancellation and health checks.
+- **How it works:** the first endpoint → lifespan and the async client → SSE streaming (**owns**) → cancellation and timeouts → health and readiness.
+- **The code:** a FastAPI app whose `/ask` streams SSE (from a stand-in generator).
+- **Leaves:** the sync client in an async handler → the Watch out · streaming agent events → one line · testing without a key → cut.
+- **Prereqs:** D13, D76; primers A4b, A5 · **Stops at:** generic FastAPI · **Cost:** ~$0.05
 - **From:** old 83 (fixes sync clients in async handlers).
 
 ### D078 · Async Jobs & Long-Running Work · `MERGE`
+- **Type:** concept
 - **Why:** Some LLM work can't finish inside one request.
-- **Learn:**
-  - **Owns:** background mode and polling (⚠ verify, including behaviour with `store=False`).
-  - Batch/Flex at scale.
-  - **Redis basics**, taught here for the first time.
-  - One queue (RQ 3.x) for your own background work; job status; resumable, idempotent jobs.
-  - Webhooks (aside).
-- **Build:** a submit/poll API for R4 reports.
-- **Prereqs:** D54, D77; A8 · **Depth:** working · **Stops at:** queue tuning · **Fast path:** background mode · **Cost:** ~$0.10
+- **Main idea:** Work that outlives a request becomes a job: submit it, get an ID, poll for the result, and make it safe to retry.
+- **How it works:** the dry-cleaning ticket → background mode (**owns**) → your own queue: Redis + RQ (**owns** Redis basics, now one step) → submit/poll API → idempotent jobs.
+- **When to use it:** background mode, your own queue, or batch? (table).
+- **The code:** background mode: create with `background=True`, then poll until it's done.
+- **Leaves:** webhooks → one line · polling too fast → the Watch out.
+- **Prereqs:** D54, D77; A8 · **Stops at:** queue tuning · **Cost:** ~$0.10
 - **From:** old 84.
 
 ### D079 · Chat UIs & Streaming Transports · `MERGE`
+- **Type:** concept
 - **Why:** Users judge AI products by their interface.
-- **Learn:** SSE vs WebSockets (when you need two-way traffic); a production **Gradio 6** chat on top of the API (no `type=`; ⚠ verify); rendering markdown, code, tool steps and citations safely (reusing D71); progress UX. Streamlit appears as a comparison row.
-- **Build:** the R5 web UI on the D77 API.
-- **Prereqs:** D71, D77 · **Depth:** working · **Stops at:** React (optional TypeScript primer A13) · **Fast path:** transport decision · **Cost:** ~$0.05
+- **Main idea:** Build the chat UI on your API, pick SSE or WebSockets by whether traffic flows one way or both, and render model output safely.
+- **How it works:** radio vs phone call: SSE vs WebSockets → a Gradio chat on the API → render markdown, tool steps and citations safely (D71) → stop buttons and cancellation.
+- **The code:** a Gradio 6 chat streaming from a stand-in endpoint.
+- **Leaves:** the WebSocket endpoint → one shape · Streamlit → one line.
+- **Prereqs:** D71, D77 · **Stops at:** React (optional TypeScript primer A13) · **Cost:** ~$0.05
 - **From:** old 85, old 86, old 88.
 
 ### D080 · Generative UI · `REWRITE`
+- **Type:** concept
 - **Why:** Agents can return interfaces, not just text.
-- **Learn:** tool calls → typed UI components; a component registry with validation; streaming UI events; MCP Apps (overview; ⚠ verify); ChatKit (still live; only Agent Builder closed); safety (D71).
-- **Build:** a backend that streams typed components, plus a minimal renderer.
-- **Prereqs:** D77, D79 · **Depth:** intro · **Stops at:** a full React app · **Fast path:** pattern section · **Cost:** ~$0.05
+- **Main idea:** Let the model return typed UI components through tool calls, which your app checks against a registry before rendering, instead of returning prose.
+- **How it works:** the menu and the kitchen → tool call → component props → a registry that validates → streaming components.
+- **The code:** one component (`IssueCard`) as a tool; validate its props; render it to HTML.
+- **Leaves:** MCP Apps and ChatKit → one line.
+- **Prereqs:** D77, D79 · **Stops at:** a full React app · **Cost:** ~$0.05
 - **From:** old 87 (fixes its unescaped HTML).
 
 ### D081 · Voice & Realtime Agents · `NEW`
+- **Type:** concept
 - **Why:** Voice is a growing interface with tight latency budgets.
-- **Learn:** chained STT → LLM → speech vs speech-to-speech (the classic `tts-1`/`gpt-4o-mini-tts` retire 2027-01-06, so speech output goes through the Realtime models, e.g. `gpt-realtime-2.1-mini`); realtime sessions; turn-taking and interruption; latency budgets; tools in voice agents.
-- **Build:** a voice assistant over R2. The default uses **audio files** (no mic needed); live audio is optional.
-- **Prereqs:** D14, D77, D79 · **Depth:** intro · **Stops at:** signal processing, telephony · **Fast path:** architecture comparison · **Cost:** ~$0.20
+- **Main idea:** Voice agents live or die by latency: a chained speech-to-text → model → speech pipeline is simple but slower; speech-to-speech is faster but harder to control.
+- **How it works:** where the seconds go (timeline) → a chained turn → speech-to-speech with the Realtime API → turn-taking and interruption → tools in a voice agent.
+- **When to use it:** chained vs speech-to-speech (table).
+- **The code:** a chained turn on an audio file: transcribe → answer → speak (a Realtime session with audio output, since the old TTS models retire 2027-01-06); print each stage's time. May run past 30 lines; the writer checks.
+- **Prereqs:** D14, D77, D79 · **Stops at:** signal processing, telephony · **Cost:** ~$0.20
 - **From:** old 32 (audio).
 
 ### D082 · Containerize & Deploy with CI/CD · `MERGE`
+- **Type:** concept
 - **Why:** Ship it where users can reach it, automatically.
-- **Learn:** a multi-stage, non-root Dockerfile (keeping AI-dependency images small); compose with healthchecks; config and secrets; one managed platform (plus a comparison table); a **local-staging path plus whichever free tier is currently verified** (Fly.io has no free tier; check Render/Cloud Run at write time); healthchecks via Python, not curl (slim images lack curl); a GitHub Actions deploy **with an eval step**; rollbacks.
-- **Build:** a deployed R5 staging environment.
-- **Prereqs:** D19, D47, D77; A8 · **Depth:** working · **Stops at:** Kubernetes · **Fast path:** eval step in deploy · **Cost:** $0–5 (platform)
+- **Main idea:** Package the app as a small, non-root image with no secrets inside, and let CI deploy it only after the eval gate passes.
+- **How it works:** a first Dockerfile → what goes wrong: bloat, root, baked-in secrets → multi-stage and non-root → config and secrets from the environment → CI/CD with an eval step.
+- **When to use it:** choosing a managed platform (table).
+- **The code:** the multi-stage Dockerfile (not Python).
+- **Leaves:** the compose stack → one shape · rollbacks → one line + D87.
+- **Prereqs:** D19, D47, D77; A8 · **Stops at:** Kubernetes · **Cost:** $0–5 (platform)
 - **From:** old 89, old 93, old 97 (compose healthcheck, `render.yaml`).
 
 ### D083 · Auth, Multi-Tenancy & Usage Quotas · `NEW`
+- **Type:** concept
 - **Why:** Real users mean per-user limits, isolated data and abuse controls.
-- **Learn:** API auth for AI endpoints; **Owns:** tenant isolation (vector stores, caches, traces); per-user rate limits and token quotas; protection against cost attacks.
-- **Build:** auth plus per-tenant quota middleware.
-- **Prereqs:** D27, D73, D77; A5 · **Depth:** working · **Stops at:** identity providers · **Fast path:** tenant-keying checklist · **Cost:** $0
+- **Main idea:** One customer must never read another's data or spend their budget, so authenticate every call, key every store by tenant, and meter tokens per tenant.
+- **How it works:** front doors, mailboxes and meters → API keys done right (hashed, scoped) → the tenant-keying checklist (**owns**) → per-tenant rate limits and token quotas: reserve, then settle → cost attacks.
+- **The code:** a token quota that reserves then settles in Redis, atomically, so every replica sees the same count (*needs Redis from compose*).
+- **Leaves:** proving isolation with tests → one line · derived-store leaks → the Watch out.
+- **Prereqs:** D27, D73, D77, D78; A5 · **Stops at:** identity providers · **Cost:** $0
 - **From:** old 68 (rate-limit parts).
 
 ### D084 · Reliability: Backoff, Fallbacks & LLM Gateways · `MERGE`
+- **Type:** concept · **Try it:** `resilience` ✦
 - **Why:** Providers have outages and rate limits; your service shouldn't go down with them.
-- **Learn:** **Owns:** custom backoff and circuit breakers; client-side rate limiting; **fallback to another model from the same provider by default** (cross-provider optional); degraded modes; **supply-chain safety** (pinned versions plus hashes; LiteLLM 1.82.7/1.82.8 were compromised on PyPI in 2026-03); gateways (LiteLLM-class; ⚠ verify).
-- **Build:** a resilient client, plus a chaos test.
-- **Prereqs:** D17, D77; A10 · **Depth:** working · **Stops at:** SRE theory · **Fast path:** chaos test · **Cost:** ~$0.05
+- **Main idea:** Retry only what can succeed, with backoff and jitter; stop calling a failing provider with a circuit breaker; and fall back to a degraded mode instead of failing.
+- **How it works:** retries can make outages worse (timeline) → backoff that respects `Retry-After` → the circuit breaker (state diagram; **owns**) → fallbacks and degraded modes.
+- **When to use it:** SDK retries, your own policy, or an LLM gateway? (3 rows)
+- **The code:** a retry policy and a circuit breaker around a flaky stand-in; print the timeline.
+- **Leaves:** client-side rate limiting → one line · chaos testing → D90's drill · gateways → the When to use it table · supply-chain safety (the compromised LiteLLM releases) → the Watch out.
+- **Prereqs:** D17, D77; A10 · **Stops at:** SRE theory · **Cost:** ~$0.05
 - **From:** old 90 (CircuitBreaker), old 68 (failure map).
 
 ### D085 · Caching & Cost Optimization at Scale · `MERGE`
+- **Type:** concept
 - **Why:** At scale, small savings per request become real money.
-- **Learn:**
-  - **Owns:** semantic caching (tenant-keyed; `redisvl`, ⚠ verify; similarity threshold vs risk of wrong answers).
-  - **Owns:** model routing with escalation.
-  - Batch for offline work; cost dashboards and alerts.
-  - Provider caching is reused from D18; distillation is covered in D96.
-- **Build:** a router plus a tenant-safe semantic cache, with measured savings.
-- **Prereqs:** D18, D78, D83 · **Depth:** working · **Stops at:** custom cache infrastructure · **Fast path:** routing results · **Cost:** ~$0.20
+- **Main idea:** At scale, the cheapest call is one you skip or send to a smaller model: reuse answers to near-identical questions, and escalate to a bigger model only when a check fails.
+- **How it works:** where the money goes → a semantic cache: the threshold vs the risk of wrong answers (**owns**) → tenant-safe and versioned → routing with escalation (**owns**) → a cost report and one budget guard.
+- **The code:** a semantic cache over typed-in vectors; on a miss, a stand-in cheap model answers and escalates when a check fails; print hits, misses and which model answered.
+- **Leaves:** measuring the router → one line.
+- **Prereqs:** D18, D78, D83 · **Stops at:** custom cache infrastructure · **Cost:** ~$0.20
 - **From:** old 91 (threshold vs risk table), old 33 (routing flowchart), old 82 (routing).
 
 ### D086 · Monitoring, Online Evals & Feedback Loops · `NEW`
+- **Type:** concept · **Try it:** `drift`
 - **Why:** Quality drifts after launch. You need to detect it and learn from users.
-- **Learn:** online evals on sampled traffic; capturing user feedback; alerts on quality, cost and latency; turning production failures into dataset cases (D43); a **traffic-replay script** so there's something to measure.
-- **Build:** a monitoring dashboard, plus a feedback → dataset pipeline.
-- **Prereqs:** D42–47, D82 · **Depth:** working · **Stops at:** building an observability vendor · **Fast path:** alert design · **Cost:** ~$0.20
+- **Main idea:** After launch, sample live traffic, score it with checks that need no answer key, collect user feedback, and alert on quality, cost and latency.
+- **How it works:** one event per request → the metrics that matter → online evals without answer keys → capturing feedback → alerts people don't ignore → replay: logged requests become dataset cases and a replay set (**owns** traffic replay).
+- **The code:** `evaluate_alerts()` over a typed-in window of events; print which alerts fire.
+- **Leaves:** the full replay script → one line · the dashboard → cut.
+- **Prereqs:** D42–47, D82 · **Stops at:** building an observability vendor · **Cost:** ~$0.20
 - **From:** old 72 (feedback), old 57 (dashboards).
 
 ### D087 · Shipping Changes Safely · `NEW`
+- **Type:** concept
 - **Why:** Prompt and model changes are deploys, and should be treated like them.
-- **Learn:** a "how a company deploys" diagram; eval gates in the pipeline; rollback (core); canaries, shadow traffic and A/B tests for prompts and models (intro); feature flags; **Owns:** the at-scale model-migration playbook (D21 was the drill).
-- **Build:** a gated release of a prompt change, with canary metrics from replayed traffic.
-- **Prereqs:** D21, D47, D86 · **Depth:** working · **Stops at:** experimentation statistics · **Fast path:** playbook · **Cost:** ~$0.20
+- **Main idea:** Treat a prompt or model change as a deploy: gate it with evals, release it to a small slice behind a flag, watch the canary, and be ready to roll back in seconds.
+- **How it works:** how a company ships a change (diagram) → flags with stable bucketing → a canary on replayed traffic → rollback → the migration playbook at scale (**owns**).
+- **The code:** a feature flag with hash bucketing, and the canary go/no-go check.
+- **Leaves:** shadow traffic and A/B tests → one line · bucketing mistakes → the Watch out.
+- **Prereqs:** D21, D47, D86 · **Stops at:** experimentation statistics · **Cost:** ~$0.20
 - **From:** old 94 (A/B).
 
 ### D088 · Operating AI Systems: Incidents, Runbooks & Migrations · `NEW`
+- **Type:** concept
 - **Why:** "What pages you, and what do you do?" Operations is where trust is earned.
-- **Learn:** an incident catalogue (provider outage, quality regression, cost spike, injection attempt); runbooks and on-call drills; **embedding and index migrations** (dual-write, backfill, cutover, re-run the evals); provider deprecations as planned work.
-- **Build:** two runbooks, plus a zero-downtime re-embedding drill.
-- **Prereqs:** D84–87 · **Depth:** working · **Stops at:** general SRE · **Fast path:** incident drill · **Cost:** ~$0.20
+- **Main idea:** Keep Atlas safe and online when things break or change: a runbook and a kill switch for each AI failure, and embedding migrations with no downtime.
+- **How it works:** the incident lifecycle → the AI incident catalogue: outage, quality drop, cost spike, injection (table) → kill switches every replica sees (**owns**) → a runbook → a zero-downtime embedding migration: dual-write, backfill, cutover (**owns**).
+- **The code:** a kill switch read from a shared store on every request (a dict stands in).
+- **Leaves:** game day → Go deeper · deprecations → one line.
+- **Prereqs:** D84–87 · **Stops at:** general SRE · **Cost:** ~$0.20
 - **From:** new.
 
 ### D089 · Capstone R5, Part 1: Integrate & Harden · `REWRITE`
+- **Type:** capstone
 - **Why:** Bring the Phase 9 pieces together into one system.
-- **Learn:** wiring R2–R4 behind auth, quotas, the streaming UI, caching, resilience and tracing; deploying to staging.
-- **Build:** R5, integrated and running on staging.
-- **Prereqs:** D77–88 · **Depth:** working · **Stops at:** — · **Fast path:** the R5 repo already holds each day's commits · **Cost:** ~$1
+- **Main idea:** R5 wires R2–R4 into one product behind auth, quotas, a streaming UI, caching, resilience and tracing, and runs it on staging.
+- **What this release adds:** one request traced by hand (sequence diagram); the composition root.
+- **The code:** the composition root: settings → services → app.
+- **The numbers:** integration tests passing, staging p95 and $ per request.
+- **Prereqs:** D77–88 · **Stops at:** — · **Cost:** ~$1
 - **From:** old 97 (fixes its hardcoded `API_URL`, heuristic cost estimate and missing tracing).
 
 ### D090 · Capstone R5, Part 2: Launch & Prove It · `NEW`
+- **Type:** capstone
 - **Why:** A launch is proven by numbers.
-- **Learn:** a load test against rate and tokens-per-minute (TPM) limits; a provider-outage chaos drill; an SLO and $/request write-up; an eval-gated production release; a public demo.
-- **Build:** **R5**, live, with a launch report and release tag.
-- **Prereqs:** D89 · **Depth:** working · **Stops at:** multi-service scale · **Fast path:** — · **Cost:** ~$1–5
+- **Main idea:** Prove the launch with numbers: a load test within rate limits, a provider-outage drill, SLOs, and an honest cost per request.
+- **What this release adds:** capacity on paper → the load test → the chaos drill (**owns** the load-test harness) → SLOs and error budgets.
+- **The code:** the load-test summary.
+- **The numbers:** p95, error budget, $ per request.
+- **Prereqs:** D89 · **Stops at:** multi-service scale · **Cost:** ~$1–5
 - **From:** old 97.
 
 ## Phase 10: Open Models & Fine-Tuning (advanced)
 
 ### D091 · Open-Weight Models & Local Inference · `MERGE`
+- **Type:** concept
 - **Why:** Privacy, offline use and cost sometimes call for running models yourself.
-- **Learn:** open-weight model families (including gpt-oss; ⚠ verify); Ollama (model tags; ⚠ verify); an OpenAI-compatible `base_url` swap (taught once); local embeddings (**different dimensions, so you must re-index**); an **option for 8 GB of RAM**.
-- **Build:** R2 running on a local model, with a quality/latency comparison on the evals.
-- **Prereqs:** D12, D29; primer A11b · **Depth:** working · **Stops at:** architecture differences · **Fast path:** base_url swap · **Cost:** $0
+- **Main idea:** Run an open-weight model locally with Ollama, and point the same OpenAI SDK at it by changing `base_url`.
+- **How it works:** why run it yourself (table) → open weights in plain words, and their licences (a column per model; ⚠ verify each) → will it fit? (tag → size) → the `base_url` swap → local embeddings mean re-indexing.
+- **The code:** the OpenAI client with `base_url` set to Ollama; one call (*needs Ollama*).
+- **Leaves:** R2 on your laptop → one line.
+- **Prereqs:** D12, D29; primer A11b · **Stops at:** architecture differences · **Cost:** $0
 - **From:** old 74, old 75 (part 2, deduplicated).
 
 ### D092 · Quantization & Hardware Sizing · `REWRITE`
+- **Type:** concept
 - **Why:** Quantization decides what fits on your machine, and at what quality.
-- **Learn:** **core:** GGUF Q4 vs Q8, plus a sizing rule of thumb; measuring quality loss on your evals; llama.cpp tools. **optional:** AWQ/GPTQ (autoawq → llm-compressor; ⚠ verify) and VRAM math.
-- **Build:** a Q4 vs Q8 comparison on the eval set.
-- **Prereqs:** D91 · **Depth:** working · **Stops at:** quantization algorithms · **Fast path:** rule of thumb · **Cost:** $0
+- **Main idea:** Quantization stores weights in fewer bits so a model fits your memory; measure on your own evals how much quality each level costs.
+- **How it works:** rounding numbers by hand (8-bit vs 4-bit) → read a GGUF name → the sizing rule: parameters × bits ÷ 8, plus overhead → Q4 vs Q8 on the eval → the cliff at Q2.
+- **The code:** a sizing calculator for 3 models × 3 levels. No API key.
+- **Leaves:** making your own quant with llama.cpp → Go deeper · AWQ and GPTQ → one line.
+- **Prereqs:** D91 · **Stops at:** quantization algorithms · **Cost:** $0
 - **From:** old 75 (its KV cache/PagedAttention OS-paging analogy is kept for D93).
 
 ### D093 · Serving Open Models with vLLM (elective) · `REWRITE`
+- **Type:** concept · **Try it:** `capacity`
 - **Why:** vLLM is the default engine for self-hosted, high-throughput serving.
-- **Learn:** PagedAttention and continuous batching (intuition); `vllm serve`; throughput benchmarking; self-hosting vs API cost; a **Colab GPU path** (⚠ verify) and a `llama-server` fallback for Mac.
-- **Build:** a load-test report (vLLM or llama-server).
-- **Prereqs:** D91–92 · **Depth:** intro · **Stops at:** multi-node and tensor-parallel serving · **Fast path:** cost comparison · **Cost:** $0 (Colab)
+- **Main idea:** A serving engine like vLLM keeps the GPU busy by batching requests continuously, so throughput climbs with concurrency until memory runs out.
+- **How it works:** static vs continuous batching by hand (timeline) → PagedAttention, the intuition → start a server → a concurrency sweep → self-hosting vs API: the cost math.
+- **The code:** an async concurrency sweep against an OpenAI-compatible server (*needs a GPU or llama-server*).
+- **Prereqs:** D91–92 · **Stops at:** multi-node and tensor-parallel serving · **Cost:** $0 (Colab)
 - **From:** old 76 (OS-paging analogy).
 
 ### D094 · Should You Fine-Tune? Decision & Data · `MERGE`
+- **Type:** decision
 - **Why:** Fine-tuning is rarely the first fix, and the data decides whether it succeeds.
-- **Learn:** a decision flowchart (prompting → structured outputs → RAG → fine-tuning); what fine-tuning can and can't do; why we use open weights (OpenAI's hosted fine-tuning is closing); dataset requirements; generating and curating synthetic training data.
-- **Build:** a filtered JSONL training set for one R1 task.
-- **Prereqs:** D43, D91 · **Depth:** working · **Stops at:** RLHF/DPO math · **Fast path:** flowchart · **Cost:** ~$0.30
+- **Main idea:** Fine-tune only after prompting, structured outputs and RAG have failed on your evals, and only with enough clean, leak-free examples.
+- **How to decide:** the decision ladder (diagram) → what fine-tuning changes and what it can't → the anatomy of one training example → how much data, and leakage.
+- **The code:** labelled history → JSONL training examples, with a leakage check. No API key.
+- **Prereqs:** D43, D91 · **Stops at:** RLHF/DPO math · **Cost:** ~$0.30
 - **From:** old 78 (decision flowchart, "LoRA = monkey-patching"), old 77.
 
 ### D095 · Hands-On LoRA Fine-Tuning · `MERGE`
+- **Type:** concept
 - **Why:** One real fine-tuning run demystifies the whole process.
-- **Learn:** LoRA/QLoRA intuition (the matrices go in *Under the hood*); Unsloth + TRL supervised fine-tuning (SFT) on a small open model (**Colab** T4 using Unsloth's pinned notebook stack, or macOS via Unsloth's MLX path; TRL 1.x renamed `max_seq_length` → `max_length` and `tokenizer=` → `processing_class=`); the hyperparameters that matter; exporting to GGUF for Ollama.
-- **Build:** a fine-tuned small model, served locally.
-- **Prereqs:** D92, D94; A11b · **Depth:** working · **Stops at:** multi-GPU training · **Fast path:** Colab notebook · **Cost:** $0 (Colab)
+- **Main idea:** LoRA trains a small add-on to a frozen model, so a fine-tune fits a free GPU and the result is a few megabytes.
+- **How it works:** count the parameters by hand → attach an adapter → the hyperparameters that matter (table) → the run and its loss curve.
+- **Leaves:** export to GGUF for Ollama → one line.
+- **The code:** the Unsloth + TRL training setup and call (*needs a GPU; Colab*).
+- **Prereqs:** D92, D94; A11b · **Stops at:** multi-GPU training · **Cost:** $0 (Colab)
 - **From:** old 78, old 79.
 
 ### D096 · Evaluating, Shipping & Distilling Small Models · `MERGE`
+- **Type:** concept
 - **Why:** A fine-tune is only "better" if your evals say so. Distillation plus routing is how small models pay for themselves.
-- **Learn:** baseline vs candidate on the D43–47 evals; fine-tuning for tool calls/JSON vs strict schemas; a go/no-go checklist; distillation from a strong teacher model (a section); **optional R5.1**: route one R1 task to the fine-tuned model behind the eval gate.
-- **Build:** an eval report and a go/no-go decision.
-- **Prereqs:** D47, D85, D95 · **Depth:** working · **Stops at:** distillation research · **Fast path:** go/no-go checklist · **Cost:** under $0.10
+- **Main idea:** A small model ships only if it beats the baseline on your evals at lower cost, decided by an explicit go/no-go gate.
+- **How it works:** a fair race: the same cases for both → baseline, candidate, gate → strict schema vs fine-tune → distillation from a strong teacher.
+- **The code:** `go_no_go()` over typed-in eval results (accuracy, cost, latency).
+- **Leaves:** the optional R5.1 routing → one line · the teacher model's terms of use (some forbid training on outputs; ⚠ verify) → the Watch out.
+- **Prereqs:** D47, D85, D95 · **Stops at:** distillation research · **Cost:** under $0.10
 - **From:** old 80, old 81, old 82.
 
 ## Phase 11: Career Launch
 
 ### D097 · AI System Design Interviews · `MERGE`
+- **Type:** career
 - **Why:** System design is where AI-engineering interviews are won.
-- **Learn:** a framework for designing RAG, agent and eval systems; trade-offs; **turning a vague request into an eval-first spec** (the forward-deployed engineer style); worked designs; a lighter track for first-role candidates.
-- **Build:** two written designs, scored against a rubric.
-- **Prereqs:** D90 · **Depth:** working · **Stops at:** non-AI system design · **Fast path:** rubric · **Cost:** $0
+- **Main idea:** Answer an AI system-design question by first turning the vague request into a testable goal, then designing the pipeline, the evals and the trade-offs.
+- **How it works:** the six-step framework (diagram) → the eval-first spec → back-of-envelope numbers.
+- **One example:** a docs-assistant design, worked end to end.
+- **Leaves:** worked designs 2 and 3 → Go deeper (one) and cut (one) · the scoring rubric → a table.
+- **Prereqs:** D90 · **Stops at:** non-AI system design · **Cost:** $0
 - **From:** old 98 (system design).
 
 ### D098 · Practical Interviews: Coding, Take-Homes & DSA · `MERGE`
+- **Type:** career, **with one code block**
 - **Why:** Practical rounds test whether you can build, quickly and cleanly.
-- **Learn:** LLM coding tasks (extraction, tool loop, RAG, eval); take-home strategy; STAR stories drawn from R1–R5; negotiation basics; **a fresher track**: the DSA plan begun on D63, plus a project deep-dive.
-- **Build:** a timed mock take-home, plus 3 STAR stories.
-- **Prereqs:** D97 · **Depth:** working · **Stops at:** a full DSA course (linked) · **Fast path:** mock take-home · **Cost:** ~$0.10
+- **Main idea:** Practical rounds test whether you can build a small, correct LLM feature quickly while explaining your choices.
+- **How it works:** what's tested → three katas (extract, tool loop, RAG) → talking while you type → take-home trade-offs → STAR stories from R1–R5.
+- **One example:** kata 2, the tool loop from memory, as the code block.
+- **Leaves:** negotiation → one line · the DSA track → one line.
+- **Prereqs:** D97 · **Stops at:** a full DSA course (linked) · **Cost:** ~$0.10
 - **From:** old 98.
 
 ### D099 · Building Your Portfolio · `REWRITE`
+- **Type:** career
 - **Why:** Proof beats claims.
-- **Learn:** packaging R1–R5 (READMEs, demos, eval reports, architecture diagrams); 1–2 standalone repos (e.g. the D41 workflow, the D95 fine-tune); writing about your work; GitHub and LinkedIn.
-- **Build:** a polished portfolio, plus one technical write-up.
-- **Prereqs:** D90 · **Depth:** intro · **Stops at:** personal branding · **Fast path:** README checklist · **Cost:** $0
+- **Main idea:** A portfolio proves skill with numbers and a demo anyone can run: a numbers-first README per release, and one clear write-up.
+- **How it works:** proof beats claims → one system, five releases → the numbers-first README → runs from a cold clone.
+- **One example:** the R2 README.
+- **Leaves:** standalone repos → one line · GitHub and LinkedIn → one line.
+- **Prereqs:** D90 · **Stops at:** personal branding · **Cost:** $0
 - **From:** old 99.
 
 ### D100 · Launch: Your Next 90 Days · `REWRITE`
+- **Type:** career
 - **Why:** Learning AI engineering doesn't stop at Day 100.
-- **Learn:** the final skills audit; specialization paths (agents, search, evals, infra, applied research); staying current (sources and habits); a job-search plan.
-- **Build:** a 90-day plan.
-- **Prereqs:** D99 · **Depth:** intro · **Stops at:** — · **Fast path:** — · **Cost:** $0
+- **Main idea:** Pick one specialization and a 90-day plan with weekly outputs, so learning continues as shipped work.
+- **How it works:** the final audit → choosing a specialization (table) → staying current: a few sources, one habit → the job-search plan.
+- **One example:** a 90-day plan.
+- **Prereqs:** D99 · **Stops at:** — · **Cost:** $0
 - **From:** old 100 (presentation drill; dated recommendations refreshed).
-
----
 
 ## Capstone storyline: "Atlas", one product in five releases
 
@@ -921,13 +1155,13 @@ may swap in their own domain.
 | A2 | Project setup & secrets (uv, `.env`, billing limits) | D2 |
 | A3 | Python for this course (type hints incl. `TypedDict`/`Annotated`, dataclasses, decorators, generators) | D12 (and D53) |
 | A4a | Async Python I: `await` and `gather` | D12 (optional); required by D22 |
-| A4b | Async Python II: semaphores, timeouts, cancellation, `async for` | D37, D77 |
+| A4b | Async Python II: semaphores, timeouts, cancellation, `async for` | D22, D37, D77 |
 | A5 | HTTP, JSON & APIs (status codes, SSE/WebSockets, **OAuth basics**) | D2 (status codes), D13, D39 |
 | A6 | NumPy & vectors | D23 |
 | A7 | SQL & Postgres (incl. upserts) | during D23–25 |
 | A8 | Docker & compose basics | the day before D26 |
 | A9 | pytest (incl. a first GitHub Actions workflow) | D19 |
-| A10 | Backend & production vocabulary (three named sections, not whole books) | D17 |
+| A10 | Backend & production vocabulary (three named sections, not whole books) | D12 |
 | A11a | Model words: parameters, training vs inference | D3 |
 | A11b | Training vocabulary: loss, learning rate, epochs, VRAM | D91 |
 | A12 | **Eval metrics basics** (accuracy, precision/recall, confusion matrix, agreement) | D10 |
@@ -944,7 +1178,7 @@ resources are in `research/C_fresher.md`.
 | 17 | DSPy | a section in D21 | 3% of postings; needs evals first |
 | 27 | GraphRAG | a section in D33 | niche |
 | 39, 53–55 | LlamaIndex, CrewAI (×3) | comparison rows in D57 | 0 of 320 postings |
-| 40 | PydanticAI | the framework used in D57's Build | keeps its DI/TestModel testing pattern |
+| 40 | PydanticAI | a row in D57's comparison table | v3: D57's code measures the decision instead |
 | 52 | Adversarial debate | D67 | one day covers debate and operations |
 | 60 | RAGAS deep-dive | optional in D30 | the library is stalling; `evaluate()` is deprecated |
 | 82 | Distillation | a section in D96; routing moves to D85 | used only occasionally in practice |
@@ -985,3 +1219,24 @@ resources are in `research/C_fresher.md`.
 
    *(fresher, senior)*
 9. **New operations day (D88)** on incidents, runbooks and embedding migrations, plus eval-first scoping in D97. *(senior)*
+
+## v3: the lesson-standard pass (2026-11-30)
+
+The day list is unchanged. What changed, per day, is in each entry's **Leaves** line; the review notes are in
+`.restructure/ai-v3/` (`SYLLABUS_PASS.md`, `reviews/gemini_triage.md`).
+
+1. **Every lesson is one idea:** a main idea, 3–5 steps around one Orbit example, mostly diagrams, and one
+   standalone code block at the end. Exercises, fast paths and depth markers are gone. *(reverses stress-test
+   change 8's fast paths)*
+2. **Basic tracing moves back to D42;** D12 keeps one JSON log line per call. *(reverses stress-test change 4's
+   "basic tracing moves to D12")*
+3. **Security touchpoints:** D27 shows the permission filter in code; D28 keeps a one-line warning, and D69
+   teaches injection in full. D62's injected-issue demo uses D55's approval gate.
+4. **Capstones:** a diagram, one key block, the numbers, and a link to the release folder (`starter/` +
+   `solution/`). Phase 9 days no longer commit to a shared R5 repo; R5's folder assembles them.
+5. **D02** sets up the project, the key and the Orbit data; the Atlas skeleton is gone and `AGENTS.md` moves
+   to D60.
+6. **Main-path additions from the review:** a Python MCP client (D39), a Responses vs Chat Completions table
+   (D12), a CI workflow shape (D47), real Redis for quotas (D83), a gateway table (D84), routing in D85's
+   code, traffic replay as a step (D86), a switching-vs-first-role table (D63), and licences (D91, D96).
+7. **Playgrounds on 23 days,** only where interacting beats a diagram.

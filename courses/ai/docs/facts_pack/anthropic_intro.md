@@ -30,6 +30,8 @@ verified by: `inspect.signature(client.messages.create)` (params include model, 
 | `claude-opus-5-5` | flagship | $4 / $20 |
 | `claude-fable-5-1` | premium | $10 / $50 |
 
+> **2026-11-30:** `claude-fable-5-2` ($8 / $40) is now the premium model; `claude-fable-5-1` is still served. See `REFERENCE.md`.
+
 Older IDs still present in the SDK: `claude-opus-4-8`, `claude-opus-4-6`, `claude-sonnet-4-6`, `claude-haiku-4-5`. Use bare aliases only; never date-suffixed IDs.
 
 ## 4. DON'T USE

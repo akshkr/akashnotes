@@ -2,6 +2,15 @@
 
 Notable changes to the course content. Newest first.
 
+## 2026-11-30 (v3 groundwork, branch `ai-v3`)
+
+- **Syllabus v3:** every day has a type, a main idea, 3–5 steps, one end code block and a "Leaves" line
+  (`SYLLABUS.md`; lessons follow `docs/LESSON_STANDARD.md` §2.2 and the new `STYLE_GUIDE.md`).
+- **Release folders:** `releases/r1`–`r5` hold each capstone's tested `solution/` and a generated `starter/`
+  (`tools/releases.py`).
+- **Facts:** the Anthropic premium model is now `claude-fable-5-2` ($8 / $40); the other Anthropic IDs and
+  prices are unchanged. The OpenAI facts and package versions are still as verified on 2026-11-06.
+
 ## 2026-11-28 (the repo holds several courses)
 
 - **The course moved into `courses/ai/`.** The repo now holds several courses, listed in the root

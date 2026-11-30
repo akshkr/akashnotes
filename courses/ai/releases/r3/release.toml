@@ -1,0 +1,37 @@
+name = "R3 · The Issue Investigator"
+day = 62                # the release day; Part 1 is Day 61
+
+[[todo]]
+file = "atlas/graph.py"
+function = "build_investigator_graph"
+hint = """
+Day 53's StateGraph(AgentState), with Day 48's budgets in the routers. Bind model_tools() and
+submit_tool() to the llm, put the parts in Deps, and add each node as `lambda s, fn=fn: fn(s, deps)`;
+approval is `approval_node or dry_run_approval`. Edges: START -> load_issue -> recall -> agent.
+agent goes to verify (a submit_diagnosis call, or no tool calls), diagnose (limit_hit) or tools.
+tools goes back to agent, or to diagnose on a limit. verify goes to diagnose once there is a draft,
+the repairs are used up (repairs > max_repairs) or a limit hit; else back to agent for a repair.
+Then diagnose -> propose_actions -> approval -> act -> END. Compile with the checkpointer.
+"""
+
+[[todo]]
+file = "atlas/ship/approvals.py"
+function = "make_approval_node"
+hint = """
+Return a node that turns each proposed action into an ApprovalDecision and returns
+{"decisions": [d.model_dump(), ...]}. No review_reasons() means auto-approve (reviewer "policy").
+Otherwise interrupt() with request_id (the same on every re-run: f"{thread_id}:{i}:{tool}"), tool,
+args, reasons and expires_at (now + ttl; run_with_approvals reads it), then parse_decision() the
+answer. An edit may change existing fields only (else reject); merge it over the original args.
+Audit every decision with audit.record(). Nothing before interrupt() may write: the node re-runs.
+"""
+
+[[todo]]
+file = "atlas/evals/agent_evals.py"
+function = "gate"
+hint = """
+Day 47's gate, on named cases. Return the reasons to fail, each naming its case and criterion:
+every stale recording; any MUST_ALWAYS_PASS criterion under 100%; every (case, criterion) that
+passed in the baseline and fails now; usd_per_issue more than max_cost_rise above the baseline's.
+An empty list means the change may merge. A case with no baseline row can't regress.
+"""

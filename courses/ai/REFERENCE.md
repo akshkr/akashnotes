@@ -57,12 +57,15 @@ Retiring audio models: `whisper-1` and `gpt-4o-*-transcribe` shut down on 2027-0
 
 ## Anthropic (introduction only: D2 and D7), SDK `anthropic` 2.6
 
+> Re-checked **2026-11-30** against Anthropic's model table (cached 2026-11-03): IDs and prices below match,
+> except the premium tier, which is now `claude-fable-5-2`. The SDK version wasn't re-checked (no web access).
+
 | ID | Role | Input / Output per 1M (⚠ verify) |
 |---|---|---|
 | `claude-haiku-5-5` | cheapest; the D2 "hello" | $0.10 / $0.50 (prompts ≤100K tokens) |
 | `claude-sonnet-5-5` | balanced | $2 / $10 |
 | `claude-opus-5-5` | flagship | $4 / $20 |
-| `claude-fable-5-1` | premium | $10 / $50 |
+| `claude-fable-5-2` | premium (most capable) | $8 / $40 (`claude-fable-5-1` is still served at $10 / $50) |
 
 - Use bare IDs only; never append a date suffix.
 - `messages.create` requires `max_tokens` and takes `system` as a top-level parameter. It has **no** `temperature` or `top_p`.

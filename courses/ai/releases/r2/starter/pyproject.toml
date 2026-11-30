@@ -1,0 +1,24 @@
+[project]
+name = "atlas-r2"
+version = "1.0.0"
+description = "Atlas R2, Ask: cited answers over Orbit's docs, permission-filtered retrieval, a Gradio demo (Day 34)"
+requires-python = ">=3.11"
+dependencies = [
+    "gradio==6.31.0",
+    "numpy==2.4.6",
+    "openai==3.46.0",
+    "pgvector==0.5.1",
+    "psycopg[binary]==3.3.8",
+    "pydantic==2.14.3",
+    "tiktoken==0.14.0",
+]
+
+[project.optional-dependencies]
+cross-encoder = ["sentence-transformers==6.2.0"]   # the default reranker; pulls torch (about 0.5 GB)
+cohere = ["cohere==7.3.1"]                         # ATLAS_RERANKER=cohere; needs CO_API_KEY
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
