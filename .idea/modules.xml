@@ -2,6 +2,16 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r1.iml" filepath="$PROJECT_DIR$/.idea/atlas-r1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r1@1.iml" filepath="$PROJECT_DIR$/.idea/atlas-r1@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r2.iml" filepath="$PROJECT_DIR$/.idea/atlas-r2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r2@1.iml" filepath="$PROJECT_DIR$/.idea/atlas-r2@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r3.iml" filepath="$PROJECT_DIR$/.idea/atlas-r3.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r3@1.iml" filepath="$PROJECT_DIR$/.idea/atlas-r3@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r4.iml" filepath="$PROJECT_DIR$/.idea/atlas-r4.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r4@1.iml" filepath="$PROJECT_DIR$/.idea/atlas-r4@1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r5.iml" filepath="$PROJECT_DIR$/.idea/atlas-r5.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/atlas-r5@1.iml" filepath="$PROJECT_DIR$/.idea/atlas-r5@1.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/notes.iml" filepath="$PROJECT_DIR$/.idea/notes.iml" />
     </modules>
   </component>

@@ -570,6 +570,7 @@ KNOWN_THIRD_PARTY = {
     "e2b_code_interpreter", "modal", "tavily", "duckduckgo_search", "braintrust", "markitdown", "llama_parse",
     "huggingface_hub", "safetensors", "gguf", "openai_agents", "nest_asyncio", "anyio", "trio", "numba",
     "rq", "fakeredis", "redisvl", "fpdf",
+    "markdown_it", "nh3", "lupa",
 }
 
 
