@@ -75,7 +75,8 @@ def syllables(word: str, tech: bool = False) -> int:
 
 
 # Periods that don't end a sentence: common abbreviations, single-letter initials ("J."), decimals.
-ABBREV = re.compile(r"\b(?:a\.m|p\.m|e\.g|i\.e|vs|etc|approx|Dr|Mr|Ms|Mrs|No|Fig|Eq|cf)\.", re.I)
+# "No." counts only as "number" ("No. 5"), so a sentence ending "…yes or no." still ends there.
+ABBREV = re.compile(r"\b(?:a\.m|p\.m|e\.g|i\.e|vs|etc|approx|Dr|Mr|Ms|Mrs|Fig|Eq|cf)\.|\b(?-i:No)\.(?=\s*\d)", re.I)
 INITIAL = re.compile(r"(?<=, )[A-Z]\.|(?<=[\s(])[A-Z]\.(?=\s+(?:[A-Z]\.|and\b|[A-Z][a-z]+,))")   # "Gama, J." / "H. and"
 
 

@@ -1,4 +1,4 @@
-# scripts/smoke_staging.py: Day 82's smoke per tenant + the multi-tenant checks + Day 86's replay.
+# scripts/smoke_staging.py: smoke_test's checks per tenant + the multi-tenant checks + Day 86's replay.
 # Run: uv run python -m scripts.smoke_staging https://staging.example [--replay 600]   Stdlib + atlas.
 # Needs the API running and $ATLAS_STATE_DIR/staging_keys.json from scripts.seed_tenants.
 from __future__ import annotations
@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from scripts.smoke_test import smoke          # Day 82: /healthz, /readyz, a cited canary answer
+from scripts.smoke_test import smoke          # /healthz, /readyz, a cited canary answer
 
 LEAK_PROBE = "What lease_seconds do we use for the nightly ETL queue?"   # only Acme's runbook says
 

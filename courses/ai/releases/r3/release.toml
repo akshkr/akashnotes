@@ -30,7 +30,7 @@ Audit every decision with audit.record(). Nothing before interrupt() may write: 
 file = "atlas/evals/agent_evals.py"
 function = "gate"
 hint = """
-Day 47's gate, on named cases. Return the reasons to fail, each naming its case and criterion:
+Day 47's gate, on named cases. Return the reasons to fail, each naming its case or check:
 every stale recording; any MUST_ALWAYS_PASS criterion under 100%; every (case, criterion) that
 passed in the baseline and fails now; usd_per_issue more than max_cost_rise above the baseline's.
 An empty list means the change may merge. A case with no baseline row can't regress.

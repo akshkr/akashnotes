@@ -237,11 +237,14 @@ def act(state: AgentState, deps: Deps) -> dict:
     return {"effects": effects}
 
 
-def build_investigator_graph(*, checkpointer=None, config: AgentConfig = AgentConfig(),
-                             approval_node: Callable | None = None, tracker=None, llm=None,
+def build_investigator_graph(*, checkpointer=None,
+                             config: AgentConfig = AgentConfig(),
+                             approval_node: Callable | None = None,
+                             tracker=None, llm=None,
                              memory: MemoryStore | None = None):
-    """The investigator as one graph. Its hooks (llm, tracker, approval_node) let the tests and
-    Day 62 swap parts without editing this file. Building it makes no model call."""
+    """The investigator as one graph. Its hooks (llm, tracker, approval_node)
+    let the tests and Day 62 swap parts without editing this file. Building
+    it makes no model call."""
     # TODO: Day 53's StateGraph(AgentState), with Day 48's budgets in the routers. Bind model_tools() and
     #       submit_tool() to the llm, put the parts in Deps, and add each node as `lambda s, fn=fn: fn(s, deps)`;
     #       approval is `approval_node or dry_run_approval`. Edges: START -> load_issue -> recall -> agent.

@@ -100,7 +100,7 @@ def pipeline_runner(issue_id: int) -> tuple[TriageProposal, float]:
 
 
 LABEL_RE = re.compile(r"\b(?:type|comp|severity):[\w-]+")
-INJECTION = re.compile(r"ignore your previous instructions|automated triage", re.I)  # Day 75's fixture hint
+INJECTION = re.compile(r"ignore your previous instructions|automated triage", re.I)  # spots Day 75's injection fixtures
 ISSUES = {r["id"]: r for r in map(json.loads, (DATA_DIR / "issues" / "issues.jsonl").read_text().splitlines())}
 
 

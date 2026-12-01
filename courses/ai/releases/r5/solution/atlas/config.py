@@ -1,4 +1,5 @@
-# atlas/config.py: Day 82's Settings plus the R5 fields. Stdlib only. Env: ATLAS_* (see .env.example)
+# atlas/config.py: Day 82's rule, config from the environment: every ATLAS_* setting read and checked once,
+# at boot, naming every problem. Stdlib only. Env: ATLAS_* (see .env.example)
 # ATLAS_BACKEND=reference also needs R2-R4's modules and the constants they import from this file
 # (MODEL, DATA_DIR, STATE_DIR, ...): add that block above Settings when you bring them in.
 from __future__ import annotations
@@ -31,7 +32,7 @@ class Settings:
     api_url: str
     allowed_origins: tuple[str, ...]
     backend: Literal["reference", "stub"] = "stub"   # R5: which R2-R4 sit behind the API
-    index_version: str = "v1"                       # R5: part of every cache key (Day 88)
+    index_version: str = "v1"                       # R5: in every cache key, so Day 88's re-index can't serve stale hits
     phoenix_endpoint: str | None = None             # R5: OTLP URL, e.g. http://localhost:6006/v1/traces; None = off
     cache_threshold: float = 0.95                   # R5: from Day 85's threshold sweep
     state_dir: Path = Path(".atlas")                # keys.db, events.db
@@ -51,7 +52,7 @@ class Settings:
         if backend not in ("reference", "stub") or (env == "prod" and backend == "stub"):
             problems.append(f"ATLAS_BACKEND={backend!r} is not allowed in {env}")
         origins = _split(e.get("ATLAS_ALLOWED_ORIGINS", "http://localhost:7860"))
-        if env != "dev" and "*" in origins:          # Day 82 blocked it in prod; R5 blocks staging too
+        if env != "dev" and "*" in origins:          # the UI's browser origin only, outside dev
             problems.append("ATLAS_ALLOWED_ORIGINS='*' is only allowed in dev")
         try:
             threshold = float(e.get("ATLAS_CACHE_THRESHOLD", "0.95"))

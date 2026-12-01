@@ -159,9 +159,11 @@ def score(cases: list[AgentCase], trajs: dict[str, Trajectory]) -> dict:
     return {"metrics": metrics, "rows": rows}
 
 
-def gate(baseline: dict, report: dict, *, max_cost_rise: float = 0.20) -> list[str]:
-    """Built on Day 47: the reasons to fail. An empty list means the change may merge."""
-    # TODO: Day 47's gate, on named cases. Return the reasons to fail, each naming its case and criterion:
+def gate(baseline: dict, report: dict, *,
+         max_cost_rise: float = 0.20) -> list[str]:
+    """Built on Day 47: the reasons to fail, each naming its case or check.
+    An empty list means the change may merge."""
+    # TODO: Day 47's gate, on named cases. Return the reasons to fail, each naming its case or check:
     #       every stale recording; any MUST_ALWAYS_PASS criterion under 100%; every (case, criterion) that
     #       passed in the baseline and fails now; usd_per_issue more than max_cost_rise above the baseline's.
     #       An empty list means the change may merge. A case with no baseline row can't regress.

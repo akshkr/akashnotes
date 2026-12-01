@@ -33,9 +33,10 @@ non-zero cost (estimated tokens × that model's prices). Never publish a keyless
   waits for a person. R3 doesn't defend the input side; Day 69 does.
 - **A rubber-stamping reviewer posts whatever the draft says,** injected text included. Approval is a
   backstop, not a defence.
-- **`search_docs` uses local keyword search here.** It calls Day 40's MCP server only if
-  `atlas/mcp_server.py` exists, and this folder doesn't include it. `tools.BACKEND_USED` counts which path
-  served each call.
+- **`search_docs` is keyword search, served over MCP.** Each call starts Day 40's server
+  (`python -m atlas.mcp_server`) over stdio, which adds about 0.3 s. If the server can't start, crashes or
+  hangs for 15 s, the same search runs in-process; `ATLAS_DOCS_BACKEND=local` skips the server.
+  `tools.BACKEND_USED` counts which path served each call. Day 52's vector index isn't here.
 - **n=5.** One case moves a rate by 20 points, so the gate blocks named-case regressions, not rate drops.
   The judge check "the cause is supported by the cited text" isn't in the suite: a judge may block only
   after its agreement with your labels is measured (Day 46).
@@ -45,7 +46,7 @@ non-zero cost (estimated tokens × that model's prices). Never publish a keyless
 
 ```bash
 cd courses/ai/releases/r3/solution
-uv run pytest -q                                    # 12 tests, scripted model: no key, no services, $0 (~10 s)
+uv run pytest -q                                    # 16 tests, scripted model: no key, no services, $0 (~15 s)
 export ORBIT_DATA=../../../datasets/orbit           # pytest sets this for you; the commands below need it
 uv run python -m atlas.investigate 22               # one issue -> a cited Diagnosis
 uv run python -m atlas.investigate --smoke          # the 5 gold issues -> runs/r3_smoke.json
@@ -97,13 +98,15 @@ write it in any order. Stuck? Compare with `solution/`. Don't edit `starter/` in
 | `atlas/llm.py` | the OpenAI client, `cost_usd()`, `make_chat_model()`, the keyless `ScriptedChatModel` | Days 12, 53 | D61 |
 | `atlas/tracing.py` | one span per node; exports when an OTLP endpoint is reachable | Day 42 | D61 |
 | `atlas/schemas.py` | `IssueInput`, `Citation`, `Diagnosis` (cite a doc or escalate) | Day 15 | D61 |
-| `atlas/tools.py` | the tool registry, the error envelope, `dispatch()`, the Orbit tools, `search_docs` (MCP or local), `web_search`, `MockTracker` | Days 35–40 | D61 |
-| `atlas/context.py` | `truncate_middle()` and `ContextManager.fit()`: long issues and old tool results cut to fit | Day 49 | D61 |
-| `atlas/memory.py` | `MemoryStore`, off by default (`AgentConfig.use_memory`) | Day 50 | D61 |
+| `atlas/tools.py` | the tool registry, the error envelope, `dispatch()`, the Orbit tools (SQLite errors sorted by error code), `search_docs` (the MCP server, or local if it can't start), `web_search`, `MockTracker` | Days 35–40 | D61 |
+| `atlas/docs.py` | the Orbit docs, their front matter, `keyword_search()`: the one search both paths run | Day 40 | D61 |
+| `atlas/mcp_server.py` | Day 40's read-only `MCPServer` with one tool, `search_docs`: bounded inputs, errors that say what to send | Day 40 | D61 |
+| `atlas/context.py` | `ContextManager.fit()` clears old tool results when over budget, as Day 49 does. `truncate_middle()` cuts the middle of a long issue body: R3's simpler choice where Day 49 fetches by reference (`read_more`) | Day 49 | D61 |
+| `atlas/memory.py` | `MemoryStore`: refuses notes holding a key, a URL password or an email; `forget()` and `forget_source()`; off by default (`AgentConfig.use_memory`) | Day 50 | D61 |
 | `atlas/graph.py` | `AgentConfig`, `AgentState`, the nodes, `check_citations()`, `run_once()`, `build_investigator_graph()` | Days 48, 53–55 | D61 |
 | `atlas/investigate.py` | `investigate()` (one durable thread per issue), the SQLite checkpointer, the smoke run | Day 54 | D61 |
 | `eval/investigator_gold.jsonl` | the 5 hand-labelled smoke cases, from `triage_gold.jsonl` | Day 61 | D61 |
-| `tests/test_investigator_offline.py` | ends, cites real docs, limits are exits, a finished thread returns as saved, an approved comment is written once | Days 19, 53 | D61 |
+| `tests/test_investigator_offline.py` | ends, cites real docs, limits are exits, a finished thread returns as saved, an approved comment is written once; search over MCP and its fallback, the server's errors, busy SQLite is transient, memory refuses secrets and forgets | Days 19, 37, 40, 50, 53 | D61 |
 | `atlas/ship/resume.py` | `KeyedTracker`, `CrashingTracker`, `crash_and_resume()` | Day 54 | D62 |
 | `atlas/ship/approvals.py` | `RiskPolicy`, `AuditLog`, `make_approval_node()`, `review_cli()`, `run_with_approvals()` | Day 55 | D62 |
 | `atlas/evals/agent_evals.py` | the six trajectory checks, `run_live()`, the recordings, `score()`, `gate()`, the two tiers | Days 44, 47, 59 | D62 |

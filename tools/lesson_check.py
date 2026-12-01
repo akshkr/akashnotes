@@ -369,7 +369,11 @@ def check_ai3(path: Path, text: str, bl: list, day: int | None, budget: bool | N
                 if not any(o[0] == "text" and o[1] > b[1] and in_sec("the code", o[1]) for o in bl):
                     hard.append(f"L{b[1]}: v3: no ```text output after the end block (until outputs are recorded, "
                                 "write `Output pending: filled from a recorded run.`)")
-                if re.search(r"\bclient\.|OpenAI\(|\.responses\.", b[2]) and not re.search(r"^Cost: ", sec_text("the code"), re.M):
+                # a model call, not any variable named client (an MCP or test client) or a comment mentioning one
+                code_only = "\n".join(l.split("#", 1)[0] for l in b[2].splitlines())
+                calls_model = re.search(r"\b(?:OpenAI|AsyncOpenAI|Anthropic)\(|\.(?:responses|chat\.completions|"
+                                        r"embeddings|audio\.\w+|realtime|moderations|messages)\.\w+\(", code_only)
+                if calls_model and not re.search(r"^Cost: ", sec_text("the code"), re.M):
                     warn.append("v3: the end block calls a model but has no 'Cost: …' line under its output")
     for b in bl:
         if py(b) and not frag(b) and not in_sec("the code", b[1]):
@@ -378,6 +382,22 @@ def check_ai3(path: Path, text: str, bl: list, day: int | None, budget: bool | N
             hard.append(f"L{b[1]}: v3: runnable Python outside '## The code': mark it `# fragment`, or fold it into the end block")
     if dtype == "career" and day not in AI3_CAREER_CODE_OK and any(py(b) for b in bl):
         hard.append("v3: a career day has no code")
+    if dtype == "career" and day in AI3_CAREER_CODE_OK:   # D98's kata lives in "One example": check it like an end block
+        katas = [b for b in bl if py(b) and not frag(b) and in_sec("one example", b[1])]
+        if len(katas) != 1:
+            hard.append(f"v3: '## One example' needs exactly one kata block (found {len(katas)})")
+        for b in katas[:1]:
+            body = b[2].splitlines()
+            if len(body) > 60:
+                warn.append(f"L{b[1]}: v3: the kata is {len(body)} lines (aim for about 40)")
+            if any(len(l) > 88 for l in body):
+                warn.append(f"L{b[1]}: v3: kata line(s) over ~80 characters (they scroll on a phone)")
+            second = next((l.strip() for l in body[1:] if l.strip()), "")
+            if not RUN_LINE_RE.match(second):
+                hard.append(f"L{b[1]}: v3: the kata's second line must be "
+                            "`# run: <runs | needs key | needs service (X) | needs GPU> · <install>`")
+            if not any(o[0] == "text" and o[1] > b[1] and in_sec("one example", o[1]) for o in bl):
+                hard.append(f"L{b[1]}: v3: no ```text output after the kata (`Output pending: filled from a recorded run.`)")
     frags = [b for b in bl if py(b) and frag(b)]
     if len(frags) > 2:
         warn.append(f"v3: {len(frags)} `# fragment` blocks (earlier blocks only when a step needs an API call's shape)")

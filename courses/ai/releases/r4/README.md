@@ -36,7 +36,8 @@ runs. The choice between the two designs goes under the table, with the number t
   `next_steps` as free text, which reach the triager and the reply. `safe_markdown` still drops bad links
   in the reply. The labels rely on the triager plus the code checks.
 - **The regex guards are narrow.** The release-promise check misses paraphrases, and PII redaction
-  misses names and free-form details the patterns don't know.
+  misses names and free-form details the patterns don't know. R4 redacts with regexes so it needs no model
+  download; Day 73's Presidio, which finds names, is the upgrade.
 - **A reviewer who approves everything.** The rubber-stamp tests bound what an attacker can do then.
 - **"Exactly once" holds within one process.** `apply_action()` checks the key and then writes; the two
   steps aren't atomic, so two workers could both act. A shared store with an atomic check-and-set (Day 83
@@ -49,7 +50,7 @@ runs. The choice between the two designs goes under the table, with the number t
 
 ```bash
 cd courses/ai/releases/r4/solution
-uv run pytest -q                                    # 24 tests, offline stand-ins: no key, $0
+uv run pytest -q                                    # 25 tests, offline stand-ins: no key, $0
 export ORBIT_DATA=../../../datasets/orbit           # pytest sets this for you; the CLI needs it
 uv run python -m atlas.cli                          # demo: propose for #22, approve, apply once, resume again
 uv run python -m atlas.cli batch 3                  # the 3 newest open issues; each one pauses for approval
@@ -99,14 +100,14 @@ regenerates it from `solution/` and `release.toml`.
 | `atlas/config.py` | model, data and state paths, prices, the offline switch, the canary | Days 61, 75 |
 | `atlas/llm.py` | cost math, the client, the per-agent budget, one span per agent, `call_parsed()` | Days 12, 61, 67, 73 |
 | `atlas/schemas.py` | R3's `IssueInput`, `Citation` and `Diagnosis`; `TriageDecision`, `ReplyDraft`, `ProposedAction` (its key comes from its content), `TriageProposal` | Days 61, 65 |
-| `atlas/guardrails.py` | the input and output guard layers: length, PII redaction, moderation, canary, release promises | Days 70, 73 |
+| `atlas/guardrails.py` | input and output checks with on-fail actions (block, rewrite, escalate, log): length, moderation, canary, release promises; a light regex PII redactor | Days 70, 73 |
 | `atlas/injection.py` | the quarantined reader: no tools, only a validated `IssueFacts` leaves; the gullible offline reader | Day 69 |
 | `atlas/investigator.py` | read-only database helpers, duplicate search, R3 behind one function, `FakeInvestigator` | Days 37, 61 |
-| `atlas/safe_output.py` | the markdown policy: no raw HTML, no links or images off the allowlist | Day 71 |
+| `atlas/safe_output.py` | the markdown policy: no raw HTML, no links, bare URLs or images off the allowlist, no `user@host` URLs | Day 71 |
 | `atlas/triage.py` | the graph: guard_input → quarantine → investigate → triage → draft → propose → approval → apply | Days 41, 53–55 |
-| `atlas/actions.py` | the only module that writes: `MockTracker`, `AuditLog`, role scopes, `apply_action()` | Days 37, 54, 74 |
+| `atlas/actions.py` | the only module that writes: `MockTracker`, `AuditLog`, role scopes, `apply_action()` | Days 37, 54, 55, 74 |
 | `atlas/single_agent.py` | the baseline: one `create_agent` with every proposal tool, behind the same guards and apply path | Days 53, 64 |
 | `atlas/evals/triage_eval.py` | label F1, duplicate precision and recall, `needs_human` recall, reply coverage, $/issue, p95, the attack oracle | Days 44, 45, 75 |
 | `atlas/cli.py` | `triage` · `batch` · `resume` · the demo, with approvals kept in SQLite | Days 54, 55 |
 | `tests/security/test_r4_redteam.py` | Day 75's fixtures through the whole graph, judged by what was written | Day 75 |
-| `tests/test_r4.py` | exactly once, a rerun after approval, the triager's code checks, the proposal rules, single vs multi on one fixture, the eval | Day 76 |
+| `tests/test_r4.py` | exactly once, a rerun after approval, the triager's code checks, the proposal rules, bare URLs in replies, single vs multi on one fixture, the eval | Day 76 |

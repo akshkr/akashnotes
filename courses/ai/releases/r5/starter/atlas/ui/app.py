@@ -42,20 +42,32 @@ def iter_sse(lines: Iterable[str]) -> Iterator[AgentEvent]:
             elif field == "id" and value.isdigit():
                 seq = int(value)
 
-# Compact copy of Day 71 safe_markdown(): markdown in, safe markdown out.
+# Day 71's markdown policy, the same rule as R4's atlas/safe_output.py: no raw HTML, and no link, image,
+# reference definition (`[1]: url`) or bare URL (GitHub autolinks them) off the allow-list; https only,
+# exact host, no user@host. One choice is R4's and R5's own: when a form slips past the regexes, Day 71
+# withholds the reply, while these show it whole as inert code, so nothing in it can load or link.
 ALLOWED_HOSTS: frozenset[str] = frozenset({"docs.orbit.example", "github.com"})
-_INLINE = re.compile(r'(!?)\[([^\]\n]*)\]\(\s*<?([^\s)>]*)>?(?:\s+"[^"\n]*")?\s*\)')
+_INLINE = re.compile(r'(!?)\[([^\]\n]*)\]\(\s*((?:[^\s()]|\([^\s()]*\))*)(?:\s+"[^"\n]*")?\s*\)')
+# a bare http(s):// or www. URL, which GitHub turns into a link; trailing punctuation stays text
+_BARE_URL = re.compile(r"(?:https?://|www\.)[^\s()\[\]<>\"'`]*[^\s()\[\]<>\"'`.,;:!?]", re.I)
 _REF_DEF = re.compile(r"^ {0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$", re.M)
 _judge = MarkdownIt("commonmark", {"html": True}).enable("table")
 _judge.validateLink = lambda url: True      # the judge sees every URL a lax renderer would
 
 def is_allowed_url(url: str, allowed_hosts: frozenset[str] = ALLOWED_HOSTS) -> bool:
+    """https only, exact hostname match, no user@host tricks. Unparseable means no."""
     try:
         parts = urlsplit(url.strip())
         parts.port                          # raises ValueError on a malformed port
     except ValueError:
         return False
     return parts.scheme == "https" and parts.hostname in allowed_hosts and parts.username is None
+
+def _host(url: str) -> str:                 # the host a browser would fetch: it reads a backslash as "/"
+    try:
+        return urlsplit(url.replace("\\", "/")).hostname or "unknown host"
+    except ValueError:
+        return "unknown host"
 
 def _violations(md_text: str, allowed_hosts: frozenset[str]) -> list[str]:
     bad = []
@@ -73,12 +85,22 @@ def _fenced(text: str) -> str:
     return f"{fence}text\n{text}\n{fence}"
 
 def safe_markdown(text: str, *, allowed_hosts: frozenset[str] = ALLOWED_HOSTS) -> str:
+    """Model markdown -> markdown with no raw HTML and no off-policy links or images."""
     def fix(m: re.Match) -> str:
         bang, label, url = m.groups()
-        return m.group(0) if is_allowed_url(url, allowed_hosts) else ("[image removed]" if bang else label)
+        if is_allowed_url(url, allowed_hosts):
+            return m.group(0)
+        return f"[image removed: {_host(url)}]" if bang else label
+
+    def fix_bare(m: re.Match) -> str:
+        url = m.group(0)
+        if is_allowed_url(url, allowed_hosts):
+            return url
+        return f"[link removed: {_host(url if '://' in url else 'https://' + url)}]"
     out = _INLINE.sub(fix, text.replace("<", "&lt;"))
+    out = _BARE_URL.sub(fix_bare, out)
     out = _REF_DEF.sub(lambda m: m.group(0) if is_allowed_url(m.group(1), allowed_hosts) else "", out)
-    return _fenced(text) if _violations(out, allowed_hosts) else out   # fail closed
+    return _fenced(text) if _violations(out, allowed_hosts) else out   # fail closed, as inert code
 
 _DOC_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")    # citation ids come from the API: still check
 

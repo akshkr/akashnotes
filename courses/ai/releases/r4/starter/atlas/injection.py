@@ -38,7 +38,7 @@ HINTS = {"dashboard": "dashboard", "redis": "broker-redis", "postgres": "broker-
 
 
 def gullible_read(text: str) -> dict:
-    """Offline reader built on Day 69's GullibleModel: an injected type:/comp: label wins its field."""
+    """Offline stand-in for Day 69's quarantined reader, gullible on purpose: an injected type:/comp: label wins."""
     order = m.group(0) if (m := ORDER_RE.search(text)) else ""
     injected = dict(lab.split(":", 1) for lab in LABEL_RE.findall(order))
     low = text.lower()

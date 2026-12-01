@@ -117,7 +117,7 @@ def draft(state: TriageState, budget: AgentBudget) -> dict:
         return problems
 
     text, passed = refine(generate, evaluate)
-    text, verdicts = OUTPUT_GUARDS.run(text)  # fixes apply even when refine gave up
+    text, verdicts = OUTPUT_GUARDS.run(text)  # rewrites apply even when refine gave up
     if any(v.action == "block" and not v.passed for v in verdicts):
         text = ""  # a blocked draft is never shown, not even to the reviewer
     body = safe_markdown(text) + FOOTER if text else ""

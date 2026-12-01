@@ -7,6 +7,7 @@ Usage:
 
 - Extracts each script_id group (via lesson_check.py --extract) into /tmp/run_scripts/<course>/<Day_NNN>/.
 - A v3 block marked `# run: runs` must print exactly the text block shown after it (LESSON_STANDARD §5);
+  `# run: runs · exits 1` declares a block that fails on purpose (a CI gate), so exit 1 is its pass;
   a mismatch, or `Output pending` on such a block, is a failure.
 - Runs EVERY script. Failures caused only by a missing API key or an unavailable service
   (Postgres/Redis/Docker/Ollama, network) are reported as "needs key/service", not as failures.
@@ -61,6 +62,15 @@ def shown_outputs(text: str) -> dict[str, str]:
     return shown
 
 
+def expected_exits(text: str) -> dict[str, int]:
+    """script_id → the exit code its run line declares (`# run: runs · exits 1`), for a block that
+    shows a gate or check failing on purpose. Blocks without one must exit 0."""
+    found = {}
+    for sid, code in re.findall(r"^# script_id: (\S+)\n# run: runs\b[^\n]*· exits (\d+)\b", text, re.M):
+        found[sid] = int(code)
+    return found
+
+
 def output_mismatch(got: str, shown: str) -> str | None:
     """None if the script printed what the lesson shows (trailing spaces and blank edges ignored)."""
     norm = lambda t: [l.rstrip() for l in t.strip("\n").splitlines()]
@@ -102,6 +112,7 @@ def main(argv: list[str]) -> int:
         env["ML_FIG_DIR"] = str(Path(fig_dir).resolve())
     ok, failed, timed, api = [], [], [], []
     expected = shown_outputs(lesson.read_text(encoding="utf-8"))   # v3 `# run: runs` blocks → their text block
+    exits = expected_exits(lesson.read_text(encoding="utf-8"))     # `· exits N`: a declared non-zero exit
     # Run in DOCUMENT order (first appearance of each script_id), the order a learner follows;
     # later scripts often read files that earlier ones wrote (e.g. runs/cases.jsonl).
     order = []
@@ -142,13 +153,16 @@ def main(argv: list[str]) -> int:
                 raise
             r = subprocess.CompletedProcess(proc.args, proc.returncode, out_s, err_s)
             sid = str(s.relative_to(out).with_suffix(""))
-            if r.returncode == 0 and sid in expected:
+            want_rc = exits.get(sid, 0)
+            if r.returncode == want_rc and sid in expected:
                 problem = output_mismatch(r.stdout, expected[sid])
                 if problem:
                     failed.append(f"{s.name}: {problem}")
                     continue
-            if r.returncode == 0:
-                ok.append(s.name)
+            if r.returncode == want_rc:
+                ok.append(s.name + (f" (exit {want_rc}, as declared)" if want_rc else ""))
+            elif want_rc:
+                failed.append(f"{s.name}: exited {r.returncode}, but its run line declares `exits {want_rc}`")
             else:
                 last = (r.stderr.strip().splitlines() or ["(no stderr)"])[-1][:200]
                 if NEEDS_ENV_RE.search(r.stderr):

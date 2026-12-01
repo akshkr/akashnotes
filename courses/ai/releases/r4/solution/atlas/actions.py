@@ -40,7 +40,7 @@ class MockTracker:  # built on Day 37, reshaped for R4: each write is a JSONL li
 NEVER_LOG = {"token", "authorization", "api_key", "password", "secret"}
 
 
-class AuditLog:  # built on Day 74: append-only JSON Lines, secrets never written
+class AuditLog:  # built on Day 55: append-only JSON Lines, one line per decision; secrets never written
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,23 +62,31 @@ KIND_SCOPE = {"add_labels": ("triager", "tracker:label"), "link_duplicate": ("tr
               "post_comment": ("responder", "tracker:comment")}
 
 
-def apply_action(action: ProposedAction, *, approved_by: str, tracker: MockTracker, audit: AuditLog,
+def apply_action(action: ProposedAction, *, approved_by: str,
+                 tracker: MockTracker, audit: AuditLog,
                  expected_issue: int | None = None) -> dict:
-    """Scope check, then at most once per idempotency key, then audit. Every exit is logged."""
+    """Approve, then act exactly once. Check the role's scope and the
+    approver, allow one issue per approval and one write per idempotency
+    key, and write one audit line on every exit."""
     role, scope = KIND_SCOPE[action.kind]
-    base = {"key": action.idempotency_key, "kind": action.kind, "issue_id": action.issue_id,
-            "principal": role, "approved_by": approved_by,
-            "args_sha": hashlib.sha256(json.dumps(action.payload, sort_keys=True).encode()).hexdigest()[:16]}
+    args = json.dumps(action.payload, sort_keys=True).encode()
+    base = {"key": action.idempotency_key, "kind": action.kind,
+            "issue_id": action.issue_id, "principal": role,
+            "approved_by": approved_by,
+            "args_sha": hashlib.sha256(args).hexdigest()[:16]}
     if scope not in ROLE_SCOPES[role] or not approved_by:
         audit.write(event="apply", outcome="denied:scope_or_approver", **base)
         return {"status": "denied", **base}
-    if expected_issue is not None and action.issue_id != expected_issue:  # one approval = one issue
+    # one approval covers one issue
+    if expected_issue is not None and action.issue_id != expected_issue:
         audit.write(event="apply", outcome="denied:other_issue", **base)
         return {"status": "denied", **base}
-    if action.idempotency_key in tracker.keys():  # a crash-and-rerun lands here
+    # the key is in the tracker's log already: a rerun after a crash
+    if action.idempotency_key in tracker.keys():
         audit.write(event="apply", outcome="duplicate", **base)
         return {"status": "duplicate", **base}
-    write = {"add_labels": tracker.add_labels, "link_duplicate": tracker.link_duplicate,
+    write = {"add_labels": tracker.add_labels,
+             "link_duplicate": tracker.link_duplicate,
              "post_comment": tracker.post_comment}[action.kind]
     write(action.issue_id, **action.payload, key=action.idempotency_key)
     audit.write(event="apply", outcome="ok", **base)

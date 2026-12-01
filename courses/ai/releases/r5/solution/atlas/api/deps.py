@@ -1,5 +1,5 @@
 # atlas/api/deps.py: the composition root. Every long-lived object is built here, once, at startup.
-# Install: uv add "openai>=3.46,<4" "redis>=8.1" fakeredis numpy   Env: see atlas/config.py
+# Install: uv add "openai>=3.46,<4" "redis>=8.1" "fakeredis[lua]" numpy   Env: see atlas/config.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -64,24 +64,36 @@ def _embedder(settings: Settings):
 
 
 def build_deps(settings: Settings) -> Deps:
-    """The composition root: every long-lived object, built once at startup by create_app's lifespan."""
-    models = list(dict.fromkeys([settings.model, *settings.fallback_models, STRONG]))
+    """The composition root: every long-lived object, built once at
+    startup by create_app's lifespan."""
+    # the model list: default, fallbacks, then the strong one, no repeats
+    models = list(dict.fromkeys(
+        [settings.model, *settings.fallback_models, STRONG]))
     client = None
     if settings.backend == "reference":
         from openai import AsyncOpenAI
-        client = AsyncOpenAI(timeout=30.0, max_retries=0)    # ResilientLLM is the ONE retry layer
-    ops_redis = get_sync_redis(settings.redis_url)
-    inner = ParseShim(client) if client else FakeAsyncClient(FaultInjector({}))
-    if settings.env != "prod":                               # Day 90: staging can be told to fail
+        # ResilientLLM is the ONE retry layer, so the SDK never retries
+        client = AsyncOpenAI(timeout=30.0, max_retries=0)
+    ops_redis = get_sync_redis(settings.redis_url)   # Day 88's levers
+    if client is not None:
+        inner = ParseShim(client)
+    else:                                   # the stub backend: no key
+        inner = FakeAsyncClient(FaultInjector({}))
+    if settings.env != "prod":              # Day 90: staging can fail
         inner = ChaosClient(inner, ops_redis)
     pools, breakers = build_pools(inner, models)
-    redis = get_redis(settings.redis_url)
-    settings.state_dir.mkdir(parents=True, exist_ok=True)
-    return Deps(settings=settings, redis=redis, ops_redis=ops_redis,
-                services=load_services(settings), llms=pools, breakers=breakers,
-                cache=SemanticCache(_embedder(settings), threshold=settings.cache_threshold),
-                events=EventLog(settings.state_dir / "events.db"),
-                keys=KeyStore(str(settings.state_dir / "keys.db")),
-                quotas=TokenQuota(redis), limiter=RateLimiter(redis),
-                release=ReleaseWatcher(settings.release_file), chunks=load_chunks(settings.data_dir),
-                client=client)
+    redis = get_redis(settings.redis_url)   # Day 83's quotas
+    state = settings.state_dir
+    state.mkdir(parents=True, exist_ok=True)
+    return Deps(
+        settings=settings, redis=redis, ops_redis=ops_redis,
+        services=load_services(settings),
+        llms=pools, breakers=breakers,
+        cache=SemanticCache(_embedder(settings),
+                            threshold=settings.cache_threshold),
+        events=EventLog(state / "events.db"),
+        keys=KeyStore(str(state / "keys.db")),
+        quotas=TokenQuota(redis), limiter=RateLimiter(redis),
+        release=ReleaseWatcher(settings.release_file),
+        chunks=load_chunks(settings.data_dir),
+        client=client)

@@ -94,7 +94,8 @@ Retiring audio models: `whisper-1` and `gpt-4o-*-transcribe` shut down on 2027-0
 - **LangChain 1.x:**
   - Agents come from `from langchain.agents import create_agent`.
   - Always pass `model=` and `use_responses_api=True` to `ChatOpenAI`. Its default model, `gpt-3.5-turbo`, is retired.
-- **openai-agents 0.24.0:** pin this exact version. The managed "Agents API" isn't in the SDK.
+- **openai-agents 0.24.0:** pin this exact version. The managed "Agents API" isn't in the SDK. Without `model=`, an
+    `Agent` runs on the SDK's default, `gpt-5.6-luna` (or `OPENAI_DEFAULT_MODEL`), not `ATLAS_MODEL`: always pass it.
 - **MCP:**
   - **SDK `mcp` 2.3** uses `MCPServer`. Spec revision 2026-07-28 is stateless.
   - The Inspector needs Node 22.19 or later.

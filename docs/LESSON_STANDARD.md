@@ -112,9 +112,9 @@ in `courses/ai/STYLE_GUIDE.md`.
 | # | Section | What goes in it |
 |---|---|---|
 | 1 | `# Title` | From `day_map.json` |
-| 2 | Hook (no heading) | The problem, 1–3 sentences, with a real Orbit number |
+| 2 | Hook (no heading) | The problem, 1–3 sentences, with a real Orbit number (career days: the learner's audit or a posting) |
 | 3 | `## The big picture` | One diagram of the whole idea and 2–4 sentences; at most about 3 new terms, defined in a few words. Optionally a short `> **Coming from Software Engineering?**` box: one analogy in 1–2 sentences, **only when it helps** |
-| 4 | `## How it works` | 3–5 numbered steps (`### 1. Retrieve`…) with **one Orbit example traced through them**. Each step: 1–3 sentences and one small visual (a diagram, a table of at most 5 rows, or a prompt/JSON shape of at most 10 lines) |
+| 4 | `## How it works` | 3–5 numbered steps (`### 1. Retrieve`…) with **one Orbit example traced through them**. Each step: 1–3 sentences (up to 5 where it explains how pieces connect) and one small visual (a diagram, a table of at most 5 rows, or a prompt/JSON shape of at most 10 lines) |
 | 5 | `## When to use it` | Optional: a small decision diagram or a 2–4 row table, where choosing is the skill or misuse is common |
 | 6 | `## Try it` | Optional: a playground, **only where it makes the idea clearer** than a diagram would |
 | 7 | `## The code` | **One runnable block** (aim for about 40 lines), its output, and 1–2 sentences reading it |

@@ -1,8 +1,8 @@
 # Long Context vs RAG & Managed Retrieval
 
 Nine days of retrieval work may be more than Atlas's docs need. All 45 Orbit pages come to about 65,000
-tokens ([Day 5](../../Phase_1_How_LLMs_Work/Day_005_transformers_attention/transformers_attention.md)), and
-`gpt-6-luna` accepts 922,000 in one request. Before you build RAG, check whether pasting everything, or a
+tokens, 144,000 with the issues ([Day 5](../../Phase_1_How_LLMs_Work/Day_005_transformers_attention/transformers_attention.md)),
+and `gpt-6-luna` accepts 922,000 in one request. Before you build RAG, check whether pasting everything, or a
 hosted search, answers well enough for less work.
 
 ## The big picture
@@ -52,7 +52,7 @@ sequenceDiagram
     A->>API: question + file_search tool
     API->>VS: the model searches
     VS-->>API: the best-ranked chunks
-    API-->>A: answer + a file_citation per file
+    API-->>A: answer + citations naming files
 ```
 
 The results the model reads bill as input tokens, and each search adds a fee of $2.50 per 1,000 calls.
@@ -68,7 +68,7 @@ cache read and $0.50 per 1M output. Assume 400 output tokens per answer (illustr
 | Long context, no cache | 65,000 | 65,000 × $0.10/1M + 400 × $0.50/1M = $0.0067 |
 | Long context, first call (cache write) | 64,900 written + 100 plain | $0.0083 |
 | Long context, cache hit | 64,900 read + 100 plain | $0.0009 |
-| Your own RAG, 6 chunks | 3,000 | $0.0005 |
+| Your own RAG, 6 chunks | about 3,000 (illustrative) | $0.0005 |
 | `file_search`, one search | about 5,000 (illustrative) | $0.0007 of tokens + $0.0025 fee = $0.0032 |
 
 A warm cache puts long context at about twice the cost of your own RAG, and the fee is most of the
@@ -76,8 +76,8 @@ A warm cache puts long context at about twice the cost of your own RAG, and the 
 300,000-token corpus then costs $0.0603 a question uncached: nine times Orbit's price for under five times
 the tokens. Prices are as of 2026-11; [verify](https://developers.openai.com/api/docs/pricing).
 
-> **Watch out:** The cache matches from the first token. A timestamp at the top, pages listed in a new order
-> or one edited page turns every call into a miss, and each miss pays the write: $0.0083, not $0.0009.
+> **Watch out:** The cache matches from the first token. A timestamp at the top, or pages in a different order
+> each call, turns every call into a miss, and each miss pays the write: $0.0083, not $0.0009.
 
 ### 4. Decide, then measure
 
@@ -86,7 +86,7 @@ flowchart TD
     S{"Corpus under 272K tokens?"} -->|"no"| C
     S -->|"yes"| E{"Same for every user, and rarely edited?"}
     E -->|"yes"| L["Long context + caching"]
-    E -->|"no"| C{"Need your own ranking, permission filters or quote checks?"}
+    E -->|"no"| C{"Need your own ranking, or quotes checked in code?"}
     C -->|"yes"| R["Your own RAG (Days 23–31)"]
     C -->|"no"| F["file_search"]
 ```
@@ -97,12 +97,14 @@ flowchart TD
 | Change rate | Each edit rewrites the cache | Re-index the changed pages | Re-upload the changed files |
 | Cost per question | $0.0009 warm, $0.0083 on a write | $0.0005, plus a database to run | $0.0032, mostly the fee |
 | Accuracy | Sees every page, so no retrieval misses | As good as your search | As good as its search, which you can't tune |
-| Control | No per-user filtering | Permission filters and quote checks | Filters on file attributes; file-level citations |
+| Control | No per-user filtering | Any filter you write, and quote checks | Filters on file attributes; file-level citations, so no quote checks |
 
 Atlas's docs pass the first two questions: about 65,000 tokens, the same for everyone, rarely changed. So
 long context with caching is the cheapest place to start for the docs, with nothing to build. Orbit's
-issues are different: only maintainers may read them, so they need your own RAG's permission filter
-([Day 27](../Day_027_hybrid_search/hybrid_search.md)). Whichever you pick, check its answers on real
+issues are different: they change daily and only maintainers may read them, so long context is out. Atlas
+also checks each answer's quote ([Day 28](../Day_028_rag_pipeline/rag_pipeline.md)), which `file_search`'s
+file-level citations can't support. So the issues stay in your own RAG, behind the permission filter from
+[Day 27](../Day_027_hybrid_search/hybrid_search.md). Whichever you pick, check its answers on real
 questions first, which is what the code does.
 
 ## The code
@@ -189,12 +191,12 @@ at the [pricing page](https://developers.openai.com/api/docs/pricing)).
 
 ```toy quiz
 {"questions": [
-  {"q": "A long-context docs assistant shows cached_tokens = 0 on every call, though the docs haven't changed. What's the likely cause?",
-   "options": ["The docs are over the 272K-token line", "Something that changes on every call, like a timestamp, sits before the docs", "The model ignores the docs and answers from memory"],
-   "answer": 1, "why": "The cache matches from the first token. Anything that varies must come after the fixed part, or no call ever hits."},
+  {"q": "An assistant using OpenAI's hosted file_search costs about $0.0032 per answer on gpt-6-luna, but only $0.0007 of that is tokens. Where does the rest come from?",
+   "options": ["Storage for its 250 KB vector store", "The fee of $2.50 per 1,000 searches", "Cache writes for the chunks it read"],
+   "answer": 1, "why": "Each search adds $0.0025, most of a cheap model's bill, and the first GB of storage is free. Count searches, not only tokens."},
   {"q": "A team's docs are 65,000 tokens, the same for every user, edited about once a week, and asked about hundreds of times a day. What should they try first?",
    "options": ["Long context with prompt caching", "Their own RAG with a reranker", "A bigger model with no docs in the prompt"],
-   "answer": 0, "why": "It fits well under the surcharge line and the cache stays warm, so there's nothing to build. Check accuracy on real questions before trusting it."},
+   "answer": 0, "why": "It fits well under the 272K-token surcharge line and the cache stays warm, so there's nothing to build. Check accuracy on real questions before trusting it."},
   {"q": "An assistant must show the exact sentence each answer relies on, checked in code. Which option can't do that on its own?",
    "options": ["Your own RAG with a quote check", "Long context with quoted citations", "Hosted file_search"],
    "answer": 2, "why": "A file_search citation names a whole file, not a quote, so there's nothing word-for-word to check."}

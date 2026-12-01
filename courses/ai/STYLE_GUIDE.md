@@ -48,12 +48,15 @@ example, its best diagrams, its verified facts and its hook. Don't trim it parag
 
 **Section details** (the order and names are in the standard §2.2; H2 names are fixed, step titles are free):
 - **Hook:** 1–3 sentences, the problem, a real Orbit number ("Atlas recommends `heartbeat_interval`, a
-  setting Orbit 3.x doesn't have"). Never "In this lesson…".
+  setting Orbit 3.x doesn't have"). Career days may use the learner's own audit or a job posting instead of an
+  Orbit number. Lead with the problem: the first sentence becomes the page's subtitle when it's 90 characters
+  or fewer. Never "In this lesson…".
 - **The big picture:** one diagram of the whole idea, then 2–4 sentences on what to notice. At most about 3
   new terms, in bold, each defined in a few words.
 - **How it works:** 3–5 steps, `### 1. Retrieve`, `### 2. Pack the prompt`… Trace one Orbit example through
   the steps (the same question, issue or run) wherever the day's steps allow it, and carry it into the end
-  block when you can. Never switch examples inside a step. Each step is 1–3 sentences and one visual (§3).
+  block when you can. Never switch examples inside a step. Each step is 1–3 sentences and one visual (§3); a step that explains
+  how pieces connect may run to 4–5 sentences.
 - **The Watch out:** at most one per lesson, as `> **Watch out:** …`, one or two sentences, placed where the
   trap appears. Pick the mistake that costs the most.
 - **The code:** see §4. After the output: 1–2 sentences reading it, then one cost line when the code calls a
@@ -106,7 +109,7 @@ Diagrams are the main way to explain, not decoration.
 | who sends what to whom (app, model, tool, user) | `sequenceDiagram` |
 | something that changes state (a circuit breaker, a job, an agent run) | `stateDiagram-v2` |
 | the shape of data (schemas, messages) | a small table, or `classDiagram` |
-| timing (retries, streaming, latency) | `gantt` or `timeline`: check it with `--mermaid` and in both site themes before its first use |
+| timing (retries, streaming, latency) | `gantt` or `timeline`: check it with `--mermaid` and in both site themes before its first use; task labels over about 12 characters need `leftPadding` in the front matter (D81) |
 
 - **How many:** the big picture plus one for each step that has structure, usually 3–5 in a concept lesson.
   No quota: a step that's clearer as a table gets a table.
@@ -115,7 +118,10 @@ Diagrams are the main way to explain, not decoration.
 - **Short examples:** tables of at most 5 rows; prompt or JSON shapes of at most 10 lines in ```` ```text ````
   or ```` ```json ```` blocks (examples, not code); before/after pairs (a vague prompt and a specific one);
   one-line outputs.
-- Every diagram must render: `lesson_check.py <file> --mermaid` runs `mmdc` on each one.
+- Every diagram must render: `lesson_check.py <file> --mermaid` runs `mmdc` on each one. Two traps it won't
+  catch: in a `sequenceDiagram`, a message label that starts with `#` loses that text on the site, so write
+  "issue 171" (or escape it as `#35;171`), not "#171"; and nodes can't hold links, so link the days a diagram
+  names in the prose.
 
 ## 4. Code
 
@@ -137,7 +143,9 @@ Diagrams are the main way to explain, not decoration.
   ```
   The id uses the day's `script_id_prefix` from `day_map.json` and a name for what the code does. The `run:`
   class is one of `runs` (no key, no service), `needs key`, `needs service (Postgres)` (name the service),
-  `needs GPU`; then what to install. Fragments carry `# fragment` on their second line instead.
+  `needs GPU`; then what to install. Fragments carry `# fragment` on their second line instead. A `runs` block
+  that fails on purpose, like a CI gate that blocks a drop, declares its exit code: `# run: runs · exits 1`.
+  `run_scripts.py` then treats exit 1 as the pass.
 - **Output:** a ```` ```text ```` block right after the code. Never invent output. A `runs` block (no key, no
   service) shows its real output: run it with `tools/run_scripts.py` and paste what it prints. Every other
   block holds exactly one line until the owner decides how outputs are recorded (Q4):
@@ -192,9 +200,9 @@ site rewrites links to repo files and folders into GitHub links (`lib/content-li
 |---|---|
 | Calls, cost | `MODEL`, `complete()`, `count_tokens()`, `cost_from_usage()`, `Budget` / `BudgetExceeded` |
 | Records | `Issue`, `IssueRecord`, `DocChunk`; a grounded answer is `Answer(claims)` of `Claim(sentence, doc_id, quote)` (D28, R2); `reliable_extract()` |
-| Evals | `run_eval()`, `make_judge()`, `agreement()`, the pass-rate gate |
+| Evals | `run_eval()`, `judge(rule, claims)` (D45: one yes/no judge per failure mode), `agreement()`, the pass-rate gate |
 | Retrieval | `load_document()`, `chunk()`, `Index.search()` / `.hybrid_search()`, `rerank()`, `ask()`, `ask_sql()` |
-| Tools, MCP | `@tool`, `dispatch()`, `ToolExecutor`, `envelope_ok()` / `envelope_err()`, `MockTracker`, the MCP server's `search_docs` and `ask` |
+| Tools, MCP | `@tool`, `dispatch()`, `run_one()` / `run_all()` (D37: parallel, with timeouts), `envelope_ok()` / `envelope_err()`, `MockTracker`, the MCP server's `search_docs` (R3) |
 | Agents | `run_agent()`, `AgentResult`, `ContextManager`, `MemoryStore`, `make_plan()` / `replan()`, `build_investigator_graph()` |
 | Production | `create_app()`, `CircuitBreaker`, `SemanticCache`, `choose_model()`, `evaluate_alerts()`, `canary_gate()`, `go_no_go()` |
 
@@ -258,7 +266,7 @@ Type line). The site can't call a model, so a widget simulates in the browser or
 
 | File | Topic | Read before |
 |---|---|---|
-| `A01_terminal_git_github` | Terminal, Git & GitHub | D1 |
+| `A01_terminal_git_github` | Terminal, Git & GitHub | D2 |
 | `A02_project_setup_secrets` | Project setup & secrets | D2 |
 | `A03_python_for_this_course` | Python for this course | D12 (and D53) |
 | `A04a_async_python_basics` | Async Python I | D12 (optional); D22 |

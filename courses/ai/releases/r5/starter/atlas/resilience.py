@@ -22,7 +22,7 @@ import openai
 from pydantic import BaseModel
 
 MODEL = os.environ.get("ATLAS_MODEL", "gpt-6-luna")
-# Day 82's Settings.fallback_models reads this env var: comma-separated, same provider by default
+# Settings.fallback_models (atlas/config.py) reads this env var too: comma-separated, same provider by default
 FALLBACK_MODELS = tuple(m for m in os.environ.get("ATLAS_FALLBACK_MODELS", "gpt-6.1-terra").split(",") if m)
 DATA_DIR = Path(os.environ.get("ORBIT_DATA", "datasets/orbit"))
 # 429s about money, not load (error-codes guide): retrying can't fix them

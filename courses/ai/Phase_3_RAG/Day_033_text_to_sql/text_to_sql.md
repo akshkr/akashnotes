@@ -55,7 +55,7 @@ model plans before it writes the query.
 ```text
 instructions:  Write one SQLite SELECT for this schema:
                issues(id, title, state, type, severity, orbit_version, created_at)
-               labels(id, name)  -- one per component, e.g. name = 'comp:broker-redis'
+               labels(id, name)  -- a component is a label: name = 'comp:broker-redis'
                issue_labels(issue_id, label_id)
                releases(version, released_on)  -- dates are ISO text: '2026-06-01'
 input:         How many bugs were filed against broker-redis since 3.1.0?
@@ -69,23 +69,23 @@ back as an `UPDATE`.
 ### 3. Run it through a safe executor
 
 The executor has four layers. The **check** parses the SQL with sqlglot (a SQL parser) and accepts exactly one
-`SELECT` with no write inside it. The database enforces the rest: a read-only file, no `ATTACH` (which opens a
+`SELECT` with no write inside it. The connection enforces the rest: read-only mode, no `ATTACH` (which opens a
 second database file), and limits of 50 rows and 2 seconds. Here's what stopped each hostile draft when run on
 `orbit.db`:
 
 | The draft | Stopped by |
 |---|---|
-| `DELETE FROM issues WHERE duplicate_of IS NOT NULL` | the check; the read-only file too (`attempt to write a readonly database`) |
+| `DELETE FROM issues WHERE duplicate_of IS NOT NULL` | the check; read-only mode too (`attempt to write a readonly database`) |
 | `WITH x AS (DELETE … RETURNING *) SELECT * FROM x` | the check, which finds the `DELETE` inside |
 | `ATTACH DATABASE 'evil.db' AS evil` | the check; the attach limit too. Read-only alone let it create `evil.db` |
-| A cross join of `comments` with itself, four times | only the time limit (`interrupted` after 2 seconds) |
+| A `COUNT(*)` over a cross join of `comments` with itself, four times | only the time limit (`interrupted` after 2 seconds) |
 | `SELECT id FROM comments` (504 rows) | the row limit: 50 rows come back |
 
 The layers cover each other's gaps. The check can't see how slow a query is, and read-only alone still lets
 `ATTACH` create a file next to your app.
 
-> **Watch out:** Open the file with `uri=True`. Without it, SQLite reads `file:orbit.db?mode=ro` as a plain file
-> name and creates a new, writable database under that name.
+> **Watch out:** Open the file with `uri=True`. Without it, many Python builds read `file:orbit.db?mode=ro` as a
+> plain file name and create a new, writable database under that name.
 
 ### 4. Answer from the rows
 
@@ -133,10 +133,10 @@ MODEL = os.environ.get("ATLAS_MODEL", "gpt-6-luna")
 DATA_DIR = Path(os.environ.get("ORBIT_DATA", "datasets/orbit"))
 DB = (DATA_DIR / "issues/orbit.db").resolve()
 SCHEMA = """issues(id, title, state, type, severity, orbit_version, created_at)
-labels(id, name)  -- one per component, e.g. name = 'comp:broker-redis'
+labels(id, name)  -- a component is a label: name = 'comp:broker-redis'
 issue_labels(issue_id, label_id)
 releases(version, released_on)  -- dates are ISO text: '2026-06-01'"""
-WRITES = (exp.Insert, exp.Update, exp.Delete, exp.Merge)  # can hide in a CTE
+WRITES = (exp.Insert, exp.Update, exp.Delete, exp.Merge)  # even inside a WITH
 
 class SQLDraft(BaseModel):
     reasoning: str  # first, so the model plans before it writes
@@ -166,7 +166,7 @@ def ask_sql(question: str) -> str:
     print("SQL:  ", draft.sql or "(none)")
     try:
         rows = run(check(draft.sql))
-    except (ValueError, sqlglot.errors.ParseError, sqlite3.Error) as e:
+    except (ValueError, sqlglot.errors.SqlglotError, sqlite3.Error) as e:
         print("check: refused:", e)
         return "I can't answer that with a read-only query."
     print("check: passed · rows:", rows)
@@ -199,7 +199,7 @@ Cost: well under $0.01 on gpt-6-luna, two calls of a few hundred tokens each at 
   {"q": "A text-to-SQL executor opens SQLite read-only (mode=ro) and adds nothing else. Which model-written statement can still create a file on disk?",
    "options": ["DELETE FROM issues", "ATTACH DATABASE 'evil.db' AS evil", "SELECT COUNT(*) FROM issues"],
    "answer": 1, "why": "Read-only blocks writes to the open file, but ATTACH can still create a new one. Set the attach limit to 0, and reject anything that isn't a SELECT."},
-  {"q": "The SELECT-only check passes a model's query that cross-joins a 504-row table with itself four times. What stops it from tying up the database?",
+  {"q": "The SELECT-only check passes a model's query that counts the rows of a 504-row table cross-joined with itself four times. What stops it from tying up the database?",
    "options": ["The 50-row limit", "Nothing: it's a valid read-only SELECT", "A time limit on the query"],
    "answer": 2, "why": "The query returns one row, so a row limit never fires. Only a time limit, enforced by the database, ends a slow query."}
 ]}
@@ -237,10 +237,10 @@ A **knowledge graph** stores facts as (subject, relation, object) triples: a joi
 name is data. Graph databases such as Neo4j make following links the main operation.
 
 **GraphRAG** usually means having a model read unstructured text, pull out the entities and relations into a
-graph, then retrieve over that graph. It targets multi-hop questions and ones about the whole corpus. Building
-the graph costs model calls on every document, so it pays off when your questions are mostly about relations
-and your data has no structure yet. When the links already live in tables, as Orbit's do, try a recursive CTE
-first.
+graph, then retrieve over that graph. It targets multi-hop questions (ones that chain several lookups) and
+ones about the whole corpus. Building the graph costs model calls on every document, so it pays off when your
+questions are mostly about relations and your data has no structure yet. When the links already live in
+tables, as Orbit's do, try a recursive CTE first.
 
 </details>
 

@@ -24,7 +24,7 @@ p50, p95, p99, and the p95 of the 200s that have a ttft_ms. The three failure ki
 a share of all n shots (4 places): error_rate (status >= 500; 599 = dropped connection), own_429_rate
 (status 429) and provider_429_rate (absorbed: a fallback or degraded answer). rps_achieved is
 n / elapsed_s (2 places); tokens_per_min is all tokens x 60 / elapsed_s, a whole number; cost_usd
-sums the shots' cost (4 places). Pass aborted through. LoadReport takes its fields in order.
+sums the shots' cost (4 places). Pass aborted through. Build the LoadReport with keyword fields.
 """
 
 [[todo]]

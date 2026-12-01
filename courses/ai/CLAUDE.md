@@ -10,10 +10,10 @@ engineers**, written as Markdown lessons. The site (the separate `ai-blog` repo)
 becomes diagrams, `toy` fences become playgrounds, and Python blocks are syntax-highlighted and
 **extracted and executed**.
 
-- **v3, in progress on the `ai-v3` branch** (owner, 2026-11-30): every lesson is being rewritten to the
-  site-wide [lesson standard](../../docs/LESSON_STANDARD.md) §2.2. That means one idea per day, led by
-  diagrams and one traced Orbit example, with one standalone code block at the end. `main` still has the v2
-  lessons until the one cut-over. Plan and progress: `.restructure/ai-v3/PLAN.md` (gitignored scratch).
+- **v3 on the `ai-v3` branch** (owner, 2026-11-30; all 100 lessons rewritten and reviewed 2026-12-01): every
+  lesson follows the site-wide [lesson standard](../../docs/LESSON_STANDARD.md) §2.2. That means one idea per
+  day, led by diagrams and one traced Orbit example, with one standalone code block at the end. The primers keep
+  their v2 anatomy for now. `main` still has the v2 lessons until the one cut-over. Plan and progress: `.restructure/ai-v3/PLAN.md` (gitignored scratch).
 - **Audience:** working SWEs and freshers, on one path: terms defined before use, a short SWE analogy only
   where it helps, and appendix primers for background.
 - **The ML-background ceiling stays low.** Intuition first; no math beyond arithmetic.

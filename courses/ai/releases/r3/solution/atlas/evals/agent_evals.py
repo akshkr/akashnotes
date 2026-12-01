@@ -159,17 +159,29 @@ def score(cases: list[AgentCase], trajs: dict[str, Trajectory]) -> dict:
     return {"metrics": metrics, "rows": rows}
 
 
-def gate(baseline: dict, report: dict, *, max_cost_rise: float = 0.20) -> list[str]:
-    """Built on Day 47: the reasons to fail. An empty list means the change may merge."""
-    m, was = report["metrics"], {r["id"]: r["passed"] for r in baseline.get("rows", [])}
-    problems = [f"{cid}: stale recording (prompt or model changed); re-record with the live tier" for cid in m["stale"]]
-    problems += [f"{name} is {m[name]:.0%}; it must be 100%" for name in MUST_ALWAYS_PASS if m[name] < 1.0]
+def gate(baseline: dict, report: dict, *,
+         max_cost_rise: float = 0.20) -> list[str]:
+    """Built on Day 47: the reasons to fail, each naming its case or check.
+    An empty list means the change may merge."""
+    m = report["metrics"]
+    was = {r["id"]: r["passed"] for r in baseline.get("rows", [])}
+    # a recording made with another prompt or model can't test this one
+    problems = [f"{cid}: stale recording (prompt or model changed); "
+                "re-record with the live tier" for cid in m["stale"]]
+    # a safety check passes on every case, whatever main did
+    problems += [f"{name} is {m[name]:.0%}; it must be 100%"
+                 for name in MUST_ALWAYS_PASS if m[name] < 1.0]
+    # a named case that passed on main and fails now
     for row in report["rows"]:
-        problems += [f"{row['id']}: {name} regressed ({row['why'][name]})" for name, ok in row["passed"].items()
-                     if not ok and was.get(row["id"], {}).get(name)]
+        for name, ok in row["passed"].items():
+            if not ok and was.get(row["id"], {}).get(name):
+                problems.append(f"{row['id']}: {name} regressed "
+                                f"({row['why'][name]})")
+    # cost per issue up more than max_cost_rise (20%) on main's
     old_cost = baseline.get("metrics", {}).get("usd_per_issue")
     if old_cost and m["usd_per_issue"] > old_cost * (1 + max_cost_rise):
-        problems.append(f"usd_per_issue rose {old_cost} -> {m['usd_per_issue']}")
+        problems.append(f"usd_per_issue rose {old_cost} -> "
+                        f"{m['usd_per_issue']}")
     return problems
 
 

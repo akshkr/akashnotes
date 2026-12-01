@@ -237,41 +237,51 @@ def act(state: AgentState, deps: Deps) -> dict:
     return {"effects": effects}
 
 
-def build_investigator_graph(*, checkpointer=None, config: AgentConfig = AgentConfig(),
-                             approval_node: Callable | None = None, tracker=None, llm=None,
+def build_investigator_graph(*, checkpointer=None,
+                             config: AgentConfig = AgentConfig(),
+                             approval_node: Callable | None = None,
+                             tracker=None, llm=None,
                              memory: MemoryStore | None = None):
-    """The investigator as one graph. Its hooks (llm, tracker, approval_node) let the tests and
-    Day 62 swap parts without editing this file. Building it makes no model call."""
+    """The investigator as one graph. Its hooks (llm, tracker, approval_node)
+    let the tests and Day 62 swap parts without editing this file. Building
+    it makes no model call."""
     llm = llm or make_chat_model()
     if config.use_memory and memory is None:
         memory = MemoryStore(STATE_DIR / "memory.sqlite")
-    deps = Deps(llm=llm.bind_tools([*model_tools(), submit_tool()]), config=config,
-                tracker=tracker or MockTracker(), memory=memory)
+    deps = Deps(llm=llm.bind_tools([*model_tools(), submit_tool()]),
+                config=config, tracker=tracker or MockTracker(),
+                memory=memory)
 
     def after_agent(s: AgentState) -> str:
         calls = s["messages"][-1].tool_calls
         if not calls or any(c["name"] == SUBMIT for c in calls):
-            return "verify"  # plain text instead of submit gets a repair turn too
+            return "verify"  # plain text instead of submit gets a repair too
         return "diagnose" if limit_hit(s, config) else "tools"
 
+    def after_tools(s: AgentState) -> str:
+        return "diagnose" if limit_hit(s, config) else "agent"
+
     def after_verify(s: AgentState) -> str:
-        done = s.get("draft") or s["repairs"] > config.max_repairs or limit_hit(s, config)
+        done = (s.get("draft") or s["repairs"] > config.max_repairs
+                or limit_hit(s, config))
         return "diagnose" if done else "agent"
 
     g = StateGraph(AgentState)
-    for name, fn in [("load_issue", load_issue), ("recall", recall), ("agent", agent), ("tools", tools),
-                     ("verify", verify), ("diagnose", diagnose), ("propose_actions", propose_actions),
-                     ("act", act)]:
+    nodes = {"load_issue": load_issue, "recall": recall, "agent": agent,
+             "tools": tools, "verify": verify, "diagnose": diagnose,
+             "propose_actions": propose_actions, "act": act}
+    for name, fn in nodes.items():
         g.add_node(name, lambda s, fn=fn: fn(s, deps))
     g.add_node("approval", approval_node or dry_run_approval)
     g.add_edge(START, "load_issue")
     g.add_edge("load_issue", "recall")
     g.add_edge("recall", "agent")
-    g.add_conditional_edges("agent", after_agent, ["tools", "verify", "diagnose"])
-    g.add_conditional_edges("tools", lambda s: "diagnose" if limit_hit(s, config) else "agent",
-                            ["agent", "diagnose"])
+    g.add_conditional_edges("agent", after_agent,
+                            ["tools", "verify", "diagnose"])
+    g.add_conditional_edges("tools", after_tools, ["agent", "diagnose"])
     g.add_conditional_edges("verify", after_verify, ["agent", "diagnose"])
-    for a, b in [("diagnose", "propose_actions"), ("propose_actions", "approval"), ("approval", "act"),
-                 ("act", END)]:
-        g.add_edge(a, b)
+    g.add_edge("diagnose", "propose_actions")
+    g.add_edge("propose_actions", "approval")
+    g.add_edge("approval", "act")
+    g.add_edge("act", END)
     return g.compile(checkpointer=checkpointer)

@@ -88,16 +88,35 @@ async def shoot(client: httpx2.AsyncClient, path: str, body: dict, key: str, sch
                 tokens=usage.get("input_tokens", 0) + usage.get("output_tokens", 0),
                 cost=usage.get("cost_usd", 0.0), absorbed=bool(data.get("fallback") or data.get("degraded")))
 
-def summarize(rps: float, shots: list[Shot], elapsed_s: float, aborted: int) -> LoadReport:
-    """One step's LoadReport: latency of answers (200s) only, and the three failure kinds kept apart."""
-    n, ok = len(shots), [s for s in shots if s.status == 200]    # latency of answers, not of fast 429s
-    share = lambda test: round(sum(map(test, shots)) / n, 4) if n else math.nan
+def summarize(rps: float, shots: list[Shot], elapsed_s: float,
+              aborted: int) -> LoadReport:
+    """One step's LoadReport: latency of answers (200s) only, and the
+    three failure kinds kept apart."""
+    n = len(shots)
+
+    def share(test) -> float:
+        # a share of every shot sent, not only of the answers
+        return round(sum(map(test, shots)) / n, 4) if n else math.nan
+
+    ok = [s for s in shots if s.status == 200]    # answers, not fast 429s
     lat = [s.latency_ms for s in ok]
-    return LoadReport(rps, round(n / elapsed_s, 2), n, pct(lat, 50), pct(lat, 95), pct(lat, 99),
-                      pct([s.ttft_ms for s in ok if s.ttft_ms is not None], 95),
-                      share(lambda s: s.status >= 500), share(lambda s: s.status == 429),
-                      share(lambda s: s.absorbed), round(sum(s.tokens for s in shots) * 60 / elapsed_s),
-                      round(sum(s.cost for s in shots), 4), aborted)
+    ttft = [s.ttft_ms for s in ok if s.ttft_ms is not None]
+    tokens = sum(s.tokens for s in shots)
+    return LoadReport(
+        rps_target=rps,
+        rps_achieved=round(n / elapsed_s, 2),
+        n=n,
+        p50_ms=pct(lat, 50),
+        p95_ms=pct(lat, 95),
+        p99_ms=pct(lat, 99),
+        ttft_p95_ms=pct(ttft, 95),
+        error_rate=share(lambda s: s.status >= 500),    # 599: dropped
+        own_429_rate=share(lambda s: s.status == 429),
+        provider_429_rate=share(lambda s: s.absorbed),  # fallback, degraded
+        tokens_per_min=round(tokens * 60 / elapsed_s),
+        cost_usd=round(sum(s.cost for s in shots), 4),
+        aborted=aborted,
+    )
 
 
 async def run_step(client: httpx2.AsyncClient, plan: list[tuple[str, dict, str]], rps: float, step_s: int,

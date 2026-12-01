@@ -1,4 +1,5 @@
-# atlas/memory.py (Day 50, compact): SQLite store, brute-force cosine recall, near-duplicate skip.
+# atlas/memory.py (Day 50, compact): SQLite store, brute-force cosine recall, near-duplicate skip,
+# and Day 50's write rule: a note holding a key, a URL password or an email is refused.
 # Install: uv add numpy · No key: hash_embed stands in for EMBED_MODEL (swap in Day 23's embed()).
 import hashlib
 import re
@@ -9,6 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+
+UNSAFE = re.compile(r"sk-[\w-]{8,}|://[^\s/]*:[^\s@]+@|[\w.+-]+@[\w-]+\.\w+")  # Day 50's pattern check
 
 
 @dataclass
@@ -41,6 +44,8 @@ class MemoryStore:
             return cur.fetchall(), cur
 
     def remember(self, m: Memory) -> int | None:
+        if UNSAFE.search(m.text):
+            return None  # refuse: a key, a URL password or an email (real PII detection: Day 73)
         if any(score >= self.dedupe_at for _, score in self.recall(m.text, k=1)):
             return None  # near-duplicate: a re-run node writes nothing new
         vec = self.embed([m.text])[0].tobytes()
@@ -56,3 +61,6 @@ class MemoryStore:
 
     def forget(self, id: int) -> bool:
         return self._sql("DELETE FROM memories WHERE id = ?", id)[1].rowcount > 0
+
+    def forget_source(self, source: str) -> int:  # e.g. every note from issue:176 once its fix proves wrong
+        return self._sql("DELETE FROM memories WHERE source = ?", source)[1].rowcount

@@ -1,5 +1,5 @@
 # atlas/quotas.py: Day 83's plans, rate limits, daily token quotas and stream slots.
-# Install: uv add "redis>=8.1" tiktoken   (tests/demos: uv add fakeredis)
+# Install: uv add "redis>=8.1" tiktoken   (tests/demos: uv add "fakeredis[lua]": the quota runs a Lua script)
 # Env: ATLAS_REDIS_URL (default redis://localhost:6379/0; "fake://" = in-process fakeredis, no Docker).
 # Services: Redis 7+ (EXPIRE ... NX), e.g. the redis:8 compose.yaml from Day 78.
 # Redis 6 rejects nx= ("wrong number of arguments for 'expire'"): drop nx=True there; re-setting the TTL is harmless.
@@ -87,18 +87,25 @@ def _seconds_to_utc_midnight() -> int:
     midnight = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     return int((midnight - now).total_seconds()) + 1
 
+# Day 83's reserve: check and add as one step. Redis runs a script with nothing in between, so two
+# replicas can't both read 1,210 and both add 700 past a 2,000 limit. Returns -1 when it would overflow.
+RESERVE = """
+local used = tonumber(redis.call('GET', KEYS[1]) or '0')
+if used + tonumber(ARGV[1]) > tonumber(ARGV[2]) then return -1 end
+local total = redis.call('INCRBY', KEYS[1], ARGV[1])
+redis.call('EXPIRE', KEYS[1], ARGV[3])
+return total
+"""
+
 class TokenQuota:
     """Daily token budget per tenant: reserve the worst case, settle to real usage."""
     def __init__(self, redis: Redis) -> None:
         self.r = redis
 
     async def reserve(self, p: Principal, est: int) -> Reservation:
-        key = _day_key(p)
-        used = await self.r.incrby(key, est)             # atomic across replicas
-        await self.r.expire(key, 2 * 86_400, nx=True)    # day keys clean themselves up
-        if used > PLANS[p.plan].tokens_per_day:
-            await self.r.decrby(key, est)                # rejected calls cost nothing
-            raise QuotaExceeded("quota_exceeded", _seconds_to_utc_midnight())
+        key = _day_key(p)                                # day keys expire 2 days after their last reserve
+        if await self.r.eval(RESERVE, 1, key, est, PLANS[p.plan].tokens_per_day, 2 * 86_400) == -1:
+            raise QuotaExceeded("quota_exceeded", _seconds_to_utc_midnight())   # refused: nothing added
         return Reservation(key, est)
 
     async def settle(self, res: Reservation, actual: int) -> None:

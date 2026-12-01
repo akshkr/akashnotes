@@ -1,5 +1,5 @@
 # atlas/api/deps.py: the composition root. Every long-lived object is built here, once, at startup.
-# Install: uv add "openai>=3.46,<4" "redis>=8.1" fakeredis numpy   Env: see atlas/config.py
+# Install: uv add "openai>=3.46,<4" "redis>=8.1" "fakeredis[lua]" numpy   Env: see atlas/config.py
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -64,7 +64,9 @@ def _embedder(settings: Settings):
 
 
 def build_deps(settings: Settings) -> Deps:
-    """The composition root: every long-lived object, built once at startup by create_app's lifespan."""
+    """The composition root: every long-lived object, built once at
+    startup by create_app's lifespan."""
+    # the model list: default, fallbacks, then the strong one, no repeats
     # TODO: The composition root: build every long-lived object once, from settings. The model list is
     #       settings.model, then settings.fallback_models, then STRONG, without repeats. Only the reference
     #       backend gets a real AsyncOpenAI(timeout=30.0, max_retries=0): ResilientLLM is the one retry layer.

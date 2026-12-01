@@ -1,6 +1,6 @@
 # Improving Retrieval: Reranking & Contextual Retrieval
 
-An invoice job that runs for 7 minutes emails each big customer twice. Search finds the two Orbit pages that explain why, but ranks them 7th and 8th, and only the top 5 reach the prompt. One of them never even uses the word "twice".
+An invoice job that runs for 7 minutes emails each big customer twice. Search finds the two Orbit chunks that explain why, but ranks them 7th and 8th, and only the top 5 reach the prompt. One of them never even uses the word "twice".
 
 ## The big picture
 
@@ -28,7 +28,7 @@ The question is "My invoice PDF job uses a C extension. Why does it run twice?" 
 | `broker-redis` | Jobs run twice after a Redis restart | 2 | 4 |
 | `idempotency` | A lease expires on a slow job and a second worker picks it up | 3 | 3 |
 | `error-codes` | ORB-1101: a job outlived its lease, so it may run twice | 7 | 2 |
-| `leases-and-heartbeats` | Heartbeats are blocked by a C extension that holds the GIL | 8 | 1 |
+| `leases-and-heartbeats` | Heartbeats are blocked by a C extension that holds the GIL (Python's global lock) | 8 | 1 |
 
 The leases chunk names the cause, so it goes first. Reranking only moves what it was given. The same four pages come back, so it can't rescue a page search never returned.
 
@@ -47,7 +47,7 @@ flowchart LR
     end
 ```
 
-Search embeds the question and each chunk separately, which is fast, but the model never sees the two side by side. A **cross-encoder** reads them together, so it can tell whether this chunk answers this question. Nothing can be computed ahead of time, though: it costs one model pass per candidate on every query. So run it on the shortlist only. Scoring 20 chunks with `cross-encoder/ms-marco-MiniLM-L6-v2` took about 0.1 s on a laptop CPU (one measurement on an M3 Pro). The code below reranks all eight chunks:
+Search is a **bi-encoder**: it embeds the question and each chunk separately, which is fast, but the model never sees the two side by side. A **cross-encoder** reads them together, so it can tell whether this chunk answers this question. Nothing can be computed ahead of time, though: it costs one model pass per candidate on every query. So run it on the shortlist only. Scoring 20 chunks with `cross-encoder/ms-marco-MiniLM-L6-v2` took about 0.1 s on a laptop CPU (one measurement on an M3 Pro). The code below reranks all eight chunks:
 
 | New rank | Page | Score | First stage |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Search embeds the question and each chunk separately, which is fast, but the mod
 | 4 | `leases-and-heartbeats` | -6.0 | 8 |
 | 5 | `idempotency` | -6.6 | 3 |
 
-Both right pages now reach the prompt. The scores are **logits**, raw outputs where only the order means anything, so negative numbers are normal. The leases chunk is still only 4th, below a Redis page, because it never mentions running twice. Hosted rerankers work behind the same `rerank()` call: Cohere's `rerank-v5.0-fast` returns 0–1 scores and is billed per search, or you can ask an LLM to sort a numbered list.
+Both right pages now reach the prompt. The scores are **logits**, raw outputs where only the order means anything, so negative numbers are normal. The leases chunk is still only 4th, below a Redis page, because it never mentions running twice. Other rerankers fit behind the code's `rerank()` function: Cohere's `rerank-v5.0-fast` returns 0–1 scores and is billed per search, or you can ask an LLM to sort a numbered list.
 
 > **Watch out:** Rerank a wider shortlist than you keep. Reranking the top 5 down to 5 returns the same five pages, so recall@5 can't move.
 
@@ -81,7 +81,7 @@ after:   Leases and heartbeats: why a long job runs twice (ORB-1101). Blocked
          heartbeats let the lease expire. The worker is alive but heartbeats ...
 ```
 
-Day 25's [contextual header](../../Phase_3_RAG/Day_025_chunking/chunking.md) gave every chunk on a page the same label. The note is written for one chunk, so it can add the words people search with. With the note, the leases chunk scores 3.6 and ranks first. The cost is one model call per chunk, paid when you index and again only for chunks that change. For Orbit's 45 pages that's a few cents on `gpt-6-luna` (estimated from token counts), less if each prompt puts the page first so [Day 18](../../Phase_2_Building_with_LLM_APIs/Day_018_cost_latency_caching/cost_latency_caching.md)'s prompt caching reuses it.
+Day 25's [contextual header](../../Phase_3_RAG/Day_025_chunking/chunking.md) gave every chunk on a page the same label. The note is written for one chunk, so it can add the words people search with. With the note, the reranker scores the leases chunk 3.6, first. The cost is one model call per chunk, paid when you index and again only for chunks that change. For Orbit's 45 pages that's a few cents on `gpt-6-luna` (estimated from token counts), less if each prompt puts the page first so [Day 18](../../Phase_2_Building_with_LLM_APIs/Day_018_cost_latency_caching/cost_latency_caching.md)'s prompt caching reuses it.
 
 ### 4. Measure what each step bought
 
@@ -160,7 +160,8 @@ error-codes                     7         1   -2.3       2   -2.3
 leases-and-heartbeats           8         4   -6.0       1    3.6
 ```
 
-Read down the `first` column, then across. The two right pages start out of the prompt at 7th and 8th. The reranker lifts them to 1st and 4th, and the note lifts the leases chunk to 1st. Only that one chunk's score changes, because only its text changed.
+Read down the `first` column, then across. The two right pages start out of the prompt at 7th and 8th. The reranker lifts them to 1st and 4th, and the note lifts the leases chunk to 1st. Only that one chunk's score changes, because only its text changed. The install pulls in PyTorch, a large
+download (much larger on Linux, which fetches GPU libraries).
 
 ## Quick check
 
@@ -182,7 +183,7 @@ Read down the `first` column, then across. The two right pages start out of the 
 
 Both fixes above change the index or the ranking. Two other tricks change the **query** instead.
 
-- **Multi-query:** a cheap model call rewrites the question a few ways, in the docs' own words. "Why does my PDF job run twice?" might become "lease expiry duplicate execution" and "ORB-1101 LeaseExpired". You search with each version and fuse the result lists with [Day 27](../../Phase_3_RAG/Day_027_hybrid_search/hybrid_search.md)'s reciprocal rank fusion.
+- **Multi-query:** a cheap model call rewrites the question a few ways, in words the docs might use. "Why does my PDF job run twice?" might become "lease expiry duplicate execution" and "long job runs again after worker timeout". You search with each version and fuse the result lists with [Day 27](../../Phase_3_RAG/Day_027_hybrid_search/hybrid_search.md)'s reciprocal rank fusion.
 - **HyDE** (hypothetical document embeddings): the model writes a short, made-up answer passage, and you search with that passage. A passage looks more like the chunks you want than a short question does. It may be wrong, but it's only used to search and never shown to the user.
 
 Both add a model call before search starts, so every query pays for them in latency and tokens. They tend to help vague or multi-step questions and do little for exact terms like an error code. Measure them on Day 29's labelled queries like any other step. [Day 52](../../Phase_6_Agents/Day_052_agentic_rag/agentic_rag.md) takes the idea further: an agent that decides when to search again.

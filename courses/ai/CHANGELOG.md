@@ -2,6 +2,29 @@
 
 Notable changes to the course content. Newest first.
 
+## 2026-12-01 (v3 lessons, branch `ai-v3`)
+
+- **All 100 lessons are rewritten to v3** (`docs/LESSON_STANDARD.md` §2.2): one idea per day, led by diagrams
+  and one Orbit example, with one end code block. Each lesson was written and then independently reviewed; titles,
+  slugs and folders are unchanged. Blocks that need a key or a service show `Output pending` until outputs are
+  recorded. Facts that couldn't be checked without the web are marked ⚠ verify.
+- **Syllabus:** cost estimates corrected for D07, D10, D17, D27, D39, D40, D50, D64 and D69. D95's adapter is
+  "about a hundred megabytes". D98 describes a DSA course instead of promising a link. D20's checks include set match.
+- **Dataset:** issue #216's maintainer replies now agree with the docs (`retries` counts the first attempt); `orbit.db`
+  is rebuilt from `issues.jsonl`.
+- **R4 and R5:** brought in line with the v3 lessons (R4: the audit log is Day 55's, "rewrite" on-fail actions, bare
+  URLs checked, 25 tests; R5: gold-only release-gate citations, a 10 → 25 → 50 → 100 ramp, `AlertRule.for_min`, one
+  scope set, a Lua quota reserve, the router wired in, 52 tests).
+- **Tooling:** `run_scripts.py` accepts a declared exit code (`# run: runs · exits 1`) and never writes into a local
+  Redis; `lesson_check.py` checks D98's kata and looks for real model calls before asking for a cost line;
+  `readability.py` ends a sentence at "no.".
+
+- **Facts:** REFERENCE.md now notes the Agents SDK's own default model (`gpt-5.6-luna` in openai-agents
+  0.24.0), used when an `Agent` gets no `model=`. Lessons always pass `ATLAS_MODEL`.
+- **R3:** docs search now goes through Atlas's own read-only MCP server (`atlas/mcp_server.py`, with
+  `atlas/docs.py`), with a local fallback. `remember()` refuses keys, URL passwords and emails, and SQLite errors
+  are sorted by error code. 16 offline tests.
+
 ## 2026-11-30 (v3 groundwork, branch `ai-v3`)
 
 - **Syllabus v3:** every day has a type, a main idea, 3–5 steps, one end code block and a "Leaves" line

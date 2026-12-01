@@ -158,7 +158,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **The code:** one Orbit question at effort none / low / medium; print the answer, tokens, latency and cost.
 - **Leaves:** the offline simulators → replaced by the playground · seeded sampling → cut · determinism for tests → one line + D19 · the 400 for `temperature` → the Watch out.
 - **Prereqs:** D3–5 · **Stops at:** logit math, beam search, RL training · **Cost:** ~$0.05
-- **From:** old 4 (simulators, salvage #3), old 5 (penalties reduced to one line).
+- **From:** old 4 (simulators, salvage #3), old 5 (penalties dropped: the Responses API has none).
 
 ### D007 · Choosing a Model: Capability, Cost, Latency & Lifecycle · `NEW`
 - **Type:** decision · **Try it:** `cost`
@@ -167,7 +167,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How to decide:** tiers × effort (table) → start cheap; step up only when checks fail (decision diagram) → one issue priced on three tiers, by hand → lifecycle: aliases, snapshots and shutdown dates.
 - **The code:** one task on three tiers over 10 hand-checked items; print accuracy, cost and latency.
 - **Leaves:** the provider landscape → one table, with Claude as one row · open-weight vs hosted → one line + D91 · benchmarks → cut.
-- **Prereqs:** D4, D6 · **Stops at:** benchmark methodology · **Cost:** ~$0.10
+- **Prereqs:** D4, D6 · **Stops at:** benchmark methodology · **Cost:** ~$0.02
 - **From:** old 11 (model selection), old 33 (pricing).
 
 ## Phase 2: Building with LLM APIs
@@ -199,7 +199,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How it works:** label 4 issues by hand → the prompt shape: instructions, shots, query → choosing and ordering shots → what shots cost.
 - **The code:** zero-shot vs 4-shot labels (one shot per label) on 10 held-out Orbit issues; print accuracy and input tokens.
 - **Leaves:** dynamic shot selection → one line (pick the shots closest to the query; D23 shows how to measure "closest") · the how-many-shots sweep → Go deeper · when structured outputs replace format examples → one line + D16.
-- **Prereqs:** D9; primer A12 (eval metrics basics) · **Stops at:** fine-tuning (D94) · **Cost:** ~$0.05
+- **Prereqs:** D9; primer A12 (eval metrics basics) · **Stops at:** fine-tuning (D94) · **Cost:** under $0.01
 - **From:** old 7.
 
 ### D011 · Reasoning: Chain-of-Thought & Reasoning Models · `MERGE`
@@ -271,7 +271,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How it works:** check one record by hand → which failures deserve a re-ask (table) → re-ask with feedback → cap the attempts → two tiers: SDK retries for the network, re-asks for the content.
 - **The code:** a minimal `reliable_extract()`: parse → check → re-ask with feedback, at most twice.
 - **Leaves:** measuring the upgrade → one line · the break-it variants → the Watch out.
-- **Prereqs:** D16; primer A10 · **Stops at:** network resilience (D84) · **Cost:** ~$0.05
+- **Prereqs:** D16; primer A10 · **Stops at:** network resilience (D84) · **Cost:** under $0.01
 - **From:** old 15 (failure → recovery table, feedback-retry sequence).
 
 ### D018 · Cost & Latency Engineering: Caching, Batch & Budgets · `REWRITE`
@@ -298,7 +298,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **Type:** concept
 - **Why:** Tests check your code; evals check the model's behaviour. Start the habit now.
 - **Main idea:** An eval set is an exam with an answer key: fixed cases, simple checks, and a pass rate that must stay above a line.
-- **How it works:** grade 3 cases by hand → the parts: cases, checks, pass rate, threshold → checks as small functions (exact, contains, schema, tolerance) → read the failures, not only the score.
+- **How it works:** grade 3 cases by hand → the parts: cases, checks, pass rate, threshold → checks as small functions (exact, contains, set match, schema, tolerance) → read the failures, not only the score.
 - **The code:** 5 cases, 2 checks, a runner that prints the pass rate and exits non-zero below 80%.
 - **Leaves:** the CI gate → one line + D47 · running twice to see flakiness → the Watch out.
 - **Prereqs:** D16, D19; A12 · **Stops at:** judges, error analysis (D43–46) · **Cost:** ~$0.05/run
@@ -377,7 +377,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **When to use it:** when keyword-only wins (2 rows).
 - **The code:** BM25 scores over 6 chunks plus typed-in vector ranks → drop the chunks this user may not see → RRF → the fused top 3.
 - **Leaves:** Postgres `tsvector` details and "not true BM25" → one line · proving the ACL with two users → the Watch out.
-- **Prereqs:** D26 · **Stops at:** learned sparse retrieval (aside) · **Cost:** ~$0.02
+- **Prereqs:** D26 · **Stops at:** learned sparse retrieval (aside) · **Cost:** $0 (no model call)
 - **From:** old 22 (hybrid search, with its LEFT JOIN bug fixed), old 23.
 
 ### D028 · Building the RAG Pipeline: Grounded Answers with Citations · `REWRITE`
@@ -479,7 +479,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **Main idea:** Real tools are slow, fail and change things, so run them in parallel with timeouts, return errors the model can act on, and ask before any side effect.
 - **How it works:** timelines by hand (serial vs parallel) → timeouts that return → error envelopes: transient vs permanent → approval before side effects.
 - **The code:** 3 stand-in tools run in parallel with timeouts (one fails); print the envelopes; one `post_comment` waits for approval.
-- **Leaves:** the lethal trifecta → the Watch out + D68 · the realistic `ToolExecutor` → the capstones.
+- **Leaves:** the lethal trifecta → the Watch out + D68 · the realistic executor → the capstones (R3's `dispatch()` and envelopes).
 - **Prereqs:** D17, D35; primer A4b · **Stops at:** sandboxing (D72) · **Cost:** ~$0.05
 - **From:** old 31 (transient/permanent taxonomy, dead-letter-queue bridge; fixes its timeout bug).
 
@@ -500,7 +500,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How it works:** a conversation by hand (list tools → call tool) → hosts, clients and servers; tools, resources and prompts → transports: stdio and Streamable HTTP → your own Python client → a remote server through the Responses API, with approvals (the request shape, ≤10 lines).
 - **The code:** a Python MCP client that starts a ~6-line stand-in stdio server, lists its tools and calls one. No API key.
 - **Leaves:** the hosted `tools=[{"type": "mcp", …}]` call → the shape in step 5 · bridging MCP tools into your loop → cut · registry and trust → the Watch out.
-- **Prereqs:** D35–36 · **Stops at:** JSON-RPC internals; OAuth (D74) · **Cost:** ~$0.05
+- **Prereqs:** D35–36 · **Stops at:** JSON-RPC internals; OAuth (D74) · **Cost:** $0 (no model call)
 - **From:** old 95 (N×M diagram, client parts), updated to MCP SDK v2.
 
 ### D040 · Building an MCP Server · `REPLACE` (moved from old 95)
@@ -509,8 +509,8 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **Main idea:** Wrap your system as a small MCP server whose tools are read-only by default and check every input.
 - **How it works:** design the contract by hand (names, arguments, errors) → the first server → validation and actionable errors → read-only by default → test it from a Python client.
 - **The code:** a server with `search_docs` over 5 typed-in chunks, called once from an in-process client.
-- **Leaves:** the Atlas server with `ask` → R3 · versioning → one line · remote hosting → D74's Go deeper.
-- **Prereqs:** D34, D39 · **Stops at:** auth servers · **Cost:** ~$0.02
+- **Leaves:** the Atlas server (`search_docs`) → R3's `atlas/mcp_server.py` · versioning → one line · remote hosting → D74's Go deeper.
+- **Prereqs:** D34, D39 · **Stops at:** auth servers · **Cost:** $0 (no model call)
 - **From:** old 95 (server, `safe_path`; fixes its writable-SQL issue).
 
 ### D041 · Workflow Patterns: Chaining, Routing & Parallelization · `NEW`
@@ -615,7 +615,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How it works:** what to keep, by hand → short-term vs long-term → remember and recall (search) → write memories safely: no secrets or PII, and deletable.
 - **The code:** a SQLite memory store: remember 4 items, recall the top 2 for a new issue.
 - **Leaves:** summarized memory → one line · "remember everything" → the Watch out · the repeat-issue measurement → one line.
-- **Prereqs:** D26, D49 · **Stops at:** comparing memory products · **Cost:** ~$0.05
+- **Prereqs:** D26, D49 · **Stops at:** comparing memory products · **Cost:** $0 (no model call)
 - **From:** old 46, old 44 (memory parts).
 
 ### D051 · Planning & Re-planning · `NEW`
@@ -713,7 +713,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 
 ### D060 · Coding Agents & Agent Skills · `NEW`
 - **Type:** concept
-- **Why:** 20% of job postings name coding agents. Use them well, and package your team's know-how as skills.
+- **Why:** Coding agents are now part of everyday engineering work. Use them well, and package your team's know-how as skills.
 - **Main idea:** Treat a coding agent like a fast junior with amnesia: a scoped task, written rules (`AGENTS.md`) and tests first, then review every diff.
 - **How it works:** one task by hand → guardrails first: tests and `AGENTS.md` → run the agent, review the diff → permission modes → Agent Skills (`SKILL.md`).
 - **The code:** a `SKILL.md` for the Atlas repo (a file, not Python).
@@ -725,7 +725,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **Type:** capstone
 - **Why:** Assemble Phase 6 into a durable, traced agent that does real work.
 - **Main idea:** R3 is a LangGraph agent that takes a new Orbit issue, searches the docs, past issues and the web, and writes a cited diagnosis.
-- **What this release adds:** the architecture: R2 through the MCP server, the tools, the checkpointer (diagram); one case file by hand.
+- **What this release adds:** the architecture: docs search through Atlas's own MCP server (D40), the tools, the checkpointer (diagram); one case file by hand.
 - **The code:** assembling the graph.
 - **The numbers:** on the 5-issue smoke set: success, steps, $ per issue.
 - **Prereqs:** D38, D40, D47, D48–60 · **Stops at:** multi-agent (D64) · **Cost:** ~$0.50
@@ -759,7 +759,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **Main idea:** Split work across agents only when isolating context pays for the extra cost and the new ways to fail; otherwise keep one agent.
 - **How to decide:** count tokens by hand (one agent vs a manager and two helpers) → four ways to wire agents (diagram) → context isolation, the real benefit (**owns**) → how multi-agent systems fail → the decision table.
 - **The code:** one Atlas task done by one agent and by two; print tokens, cost and success.
-- **Prereqs:** D41, D62 · **Stops at:** swarm research · **Cost:** ~$0.20
+- **Prereqs:** D41, D62 · **Stops at:** swarm research · **Cost:** under $0.02
 - **From:** old 50 (topology chooser).
 
 ### D065 · Handoffs & Agents-as-Tools · `MERGE`
@@ -813,7 +813,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How it works:** a three-line injection → direct vs indirect: where text gets in → why filters fail → defences by design: quarantine (dual-LLM), tool scoping.
 - **The code:** a stand-in RAG agent fooled by a poisoned doc, then the quarantine fix; print both runs.
 - **Leaves:** the attack set and its success rate → one line + D75.
-- **Prereqs:** D28, D37, D68 · **Stops at:** jailbreak research · **Cost:** ~$0.10
+- **Prereqs:** D28, D37, D68 · **Stops at:** jailbreak research · **Cost:** under $0.01
 - **From:** old 62 (canary lab).
 
 ### D070 · Guardrails & Moderation · `MERGE`
@@ -1073,7 +1073,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 ### D095 · Hands-On LoRA Fine-Tuning · `MERGE`
 - **Type:** concept
 - **Why:** One real fine-tuning run demystifies the whole process.
-- **Main idea:** LoRA trains a small add-on to a frozen model, so a fine-tune fits a free GPU and the result is a few megabytes.
+- **Main idea:** LoRA trains a small add-on to a frozen model, so a fine-tune fits a free GPU and the result is about a hundred megabytes, not gigabytes.
 - **How it works:** count the parameters by hand → attach an adapter → the hyperparameters that matter (table) → the run and its loss curve.
 - **Leaves:** export to GGUF for Ollama → one line.
 - **The code:** the Unsloth + TRL training setup and call (*needs a GPU; Colab*).
@@ -1109,7 +1109,7 @@ Action tags: **REWRITE** (same topic) · **MERGE** (several old days into one) �
 - **How it works:** what's tested → three katas (extract, tool loop, RAG) → talking while you type → take-home trade-offs → STAR stories from R1–R5.
 - **One example:** kata 2, the tool loop from memory, as the code block.
 - **Leaves:** negotiation → one line · the DSA track → one line.
-- **Prereqs:** D97 · **Stops at:** a full DSA course (linked) · **Cost:** ~$0.10
+- **Prereqs:** D97 · **Stops at:** a full DSA course (described, not linked) · **Cost:** ~$0.10
 - **From:** old 98.
 
 ### D099 · Building Your Portfolio · `REWRITE`
@@ -1143,7 +1143,7 @@ may swap in their own domain.
 |---|---|---|---|---|
 | R1 Extractor | D22 | docs/issues → typed records; tests; eval gate | — | field accuracy, $/1k docs, p95 |
 | R2 Ask | D34 | RAG with citations; hybrid + rerank; evals; **Gradio UI on free hosting** | R1 records as metadata | recall@5/MRR before and after, ACL demo, demo URL |
-| R3 Issue Investigator | D61–62 | LangGraph agent: new issue → cited diagnosis; durable; HITL; trajectory evals | R2 via the MCP server | crash-resume demo, trajectory pass rate, $/issue |
+| R3 Issue Investigator | D61–62 | LangGraph agent: new issue → cited diagnosis; durable; HITL; trajectory evals | docs search via its MCP server (D40) | crash-resume demo, trajectory pass rate, $/issue |
 | R4 Triage Pipeline | D76 | multi-agent pipeline that *acts* (label, dedupe, draft a reply) behind approval; guardrails; red-team CI | R3 as the investigator | single- vs multi-agent justification, red-team pass rate |
 | R5 Launch | D89–90 | API, UI, auth/quotas, deploy, monitoring, eval-gated releases, runbooks | R2–R4 | load test, chaos drill, SLOs, $/request |
 

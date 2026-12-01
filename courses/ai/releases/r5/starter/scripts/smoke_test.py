@@ -1,4 +1,5 @@
-# scripts/smoke_test.py: Day 82's post-deploy smoke test: three requests, exit code 1 on any failure. Stdlib only.
+# scripts/smoke_test.py: R5's post-deploy smoke test, on Day 77's probes and Day 82's /healthz release id:
+# three requests, exit code 1 on any failure. Stdlib only.
 # Run: python -m scripts.smoke_test http://localhost:8000     Env: ATLAS_SMOKE_KEY (optional bearer token)
 # Needs the API running (compose stack or a deploy); without one it reports FAILED, by design.
 import json

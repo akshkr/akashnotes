@@ -40,7 +40,7 @@ class MockTracker:  # built on Day 37, reshaped for R4: each write is a JSONL li
 NEVER_LOG = {"token", "authorization", "api_key", "password", "secret"}
 
 
-class AuditLog:  # built on Day 74: append-only JSON Lines, secrets never written
+class AuditLog:  # built on Day 55: append-only JSON Lines, one line per decision; secrets never written
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,9 +62,12 @@ KIND_SCOPE = {"add_labels": ("triager", "tracker:label"), "link_duplicate": ("tr
               "post_comment": ("responder", "tracker:comment")}
 
 
-def apply_action(action: ProposedAction, *, approved_by: str, tracker: MockTracker, audit: AuditLog,
+def apply_action(action: ProposedAction, *, approved_by: str,
+                 tracker: MockTracker, audit: AuditLog,
                  expected_issue: int | None = None) -> dict:
-    """Scope check, then at most once per idempotency key, then audit. Every exit is logged."""
+    """Approve, then act exactly once. Check the role's scope and the
+    approver, allow one issue per approval and one write per idempotency
+    key, and write one audit line on every exit."""
     # TODO: Approve, then act exactly once. Build one record for the audit log (key, kind, issue_id,
     #       principal, approved_by, args_sha) and log every exit. Deny when the role lacks the scope or
     #       nobody approved ("denied:scope_or_approver"), or the action is for another issue

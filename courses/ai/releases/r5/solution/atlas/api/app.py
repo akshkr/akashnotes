@@ -64,7 +64,8 @@ async def on_quota(request: Request, exc: QuotaExceeded) -> JSONResponse:    # D
 
 
 def admitted(route: str, *, stream: bool = False):
-    """Dependency factory: auth, guards and (for streams) the reservation, BEFORE any byte is sent."""
+    """Dependency factory: auth, guards and (for streams) the reservation, BEFORE any byte is sent.
+    `route` is also the key scope it needs (Day 83: ask, investigate, triage; see auth.SCOPES)."""
     async def dep(request: Request, background: BackgroundTasks,
                   p: Annotated[Principal, Depends(require_scope(route))]) -> Ticket:
         deps: Deps = request.app.state.deps

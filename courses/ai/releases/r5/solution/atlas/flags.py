@@ -101,6 +101,7 @@ class VariantStats:
     p95_ms: float
     cost_per_request: float
     error_rate: float
+    n_gold: int | None = None    # gold requests behind citation_rate (Day 87); None = the same as n
 
 
 LOWER_IS_BETTER = {"p95_ms", "cost_per_request", "error_rate"}
@@ -122,11 +123,18 @@ class GateDecision:
         return f"{self.action.upper()}: " + "; ".join(self.reasons or ["all guards within limits"])
 
 
+def samples(s: VariantStats, metric: str) -> int:
+    """The requests a metric was measured on: the citation rate comes from gold questions only."""
+    return s.n_gold if metric == "citation_rate" and s.n_gold is not None else s.n
+
+
 def canary_gate(stats: dict[str, VariantStats], guards: list[Guard]) -> GateDecision:
     ctl, can = stats["control"], stats["canary"]
-    n = min(ctl.n, can.n)                    # at 100% there is no control left to compare with
-    breached, waiting = [], []
+    breached, waiting, short = [], [], []
     for g in guards:
+        n = min(samples(ctl, g.metric), samples(can, g.metric))   # at 100% there is no control left
+        if n < g.min_samples:
+            short.append(n)
         a, b = getattr(ctl, g.metric), getattr(can, g.metric)
         if g.metric.endswith("_rate"):       # absolute points
             worse = (b - a) if g.metric in LOWER_IS_BETTER else (a - b)
@@ -141,8 +149,8 @@ def canary_gate(stats: dict[str, VariantStats], guards: list[Guard]) -> GateDeci
             breached.append(f"{label} (limit {g.max_drop:g}, n={n})")
     if breached:
         return GateDecision("rollback", breached)
-    if n < max(g.min_samples for g in guards):
-        return GateDecision("hold", waiting or [f"not enough samples (n={n})"])
+    if short:
+        return GateDecision("hold", waiting or [f"not enough samples (n={min(short)})"])
     return GateDecision("promote")
 
 GUARDS = [Guard("pass_rate", 0.03), Guard("citation_rate", 0.05), Guard("p95_ms", 0.20),

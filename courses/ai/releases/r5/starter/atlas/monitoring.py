@@ -200,6 +200,7 @@ class AlertRule:
     min_samples: int
     severity: Literal["page", "ticket"]
     baseline_days: int | None = None   # compare with the same window N days earlier
+    for_min: int = 1                   # fire only if each one-minute check over the last N minutes breached
 
 
 @dataclass(frozen=True)
@@ -221,30 +222,43 @@ def window_metrics(log: EventLog, minutes: int, end: float) -> dict[str, float]:
     return m | {"usd_per_hour": m["usd_total"] * 60 / minutes}
 
 
+def check_rule(log: EventLog, r: AlertRule, end: float) -> tuple[float, float, int] | None:
+    """One check of one rule, over the window ending at `end`: (value, limit, n) if it breached, else None."""
+    cur, count = window_metrics(log, r.window_min, end), SAMPLES.get(r.metric, "n")
+    if cur[count] < r.min_samples:
+        return None                                    # too little data to judge: stay quiet
+    limit = r.threshold
+    if r.baseline_days:
+        base = window_metrics(log, r.window_min, end - r.baseline_days * 86400)
+        if base[count] < r.min_samples:
+            return None                                # no trustworthy baseline yet
+        limit = r.threshold * base[r.metric]
+    value = cur[r.metric]
+    breached = (value > limit) if r.op == ">" else (value < limit)
+    return (value, limit, int(cur[count])) if breached else None
+
+
 def evaluate_alerts(log: EventLog, rules: list[AlertRule], now: float | None = None) -> list[Alert]:
+    """Day 86's rule: one check a minute, and a rule fires only if its last `for_min` checks all breached,
+    so one bad minute can't page. Call it once a minute; it re-runs the past checks from the log."""
     now, fired = time.time() if now is None else now, []
     for r in rules:
-        cur, count = window_metrics(log, r.window_min, now), SAMPLES.get(r.metric, "n")
-        if cur[count] < r.min_samples:
-            continue                                   # too little data to judge: stay quiet
-        limit = r.threshold
-        if r.baseline_days:
-            base = window_metrics(log, r.window_min, now - r.baseline_days * 86400)
-            if base[count] < r.min_samples:
-                continue                               # no trustworthy baseline yet
-            limit = r.threshold * base[r.metric]
-        value = cur[r.metric]
-        if (value > limit) if r.op == ">" else (value < limit):
-            fired.append(Alert(r.name, r.severity, round(value, 4), round(limit, 4), int(cur[count]), now))
+        checks = [check_rule(log, r, now - i * 60) for i in range(r.for_min)]
+        if all(checks):
+            value, limit, n = checks[0]
+            fired.append(Alert(r.name, r.severity, round(value, 4), round(limit, 4), n, now))
     return fired
 
+# Day 86's four rules get its 10-minute "for" span. A percentile window must be shorter than the span
+# (Day 86's watch-out), so latency looks at 5 minutes. availability and judge_quality aren't in Day 86's
+# table: availability stays instant, since Day 90's outage drill times detection with it.
 RULES = [
     AlertRule("availability", "error_rate", ">", 0.02, 5, 50, "page"),
-    AlertRule("latency_p95", "p95_ms", ">", 1.5, 15, 50, "page", baseline_days=1),
-    AlertRule("spend", "usd_per_hour", ">", 1.00, 60, 20, "ticket"),
-    AlertRule("online_quality", "online_pass_rate", "<", 0.95, 30, 100, "page", baseline_days=1),
+    AlertRule("latency_p95", "p95_ms", ">", 1.5, 5, 25, "page", baseline_days=1, for_min=10),
+    AlertRule("spend", "usd_per_hour", ">", 1.00, 60, 20, "ticket", for_min=10),
+    AlertRule("online_quality", "online_pass_rate", "<", 0.95, 30, 100, "page", baseline_days=1, for_min=10),
     AlertRule("judge_quality", "judge_pass_rate", "<", 0.9, 60, 20, "ticket", baseline_days=1),
-    AlertRule("thumbs_down", "thumbs_down_rate", ">", 2.0, 60, 30, "ticket", baseline_days=1),
+    AlertRule("thumbs_down", "thumbs_down_rate", ">", 2.0, 60, 30, "ticket", baseline_days=1, for_min=10),
 ]
 
 if __name__ == "__main__":                    # the by-hand example: 20 requests, 3 bad, 2 thumbs-down

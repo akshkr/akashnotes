@@ -13,6 +13,9 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 Plan = Literal["demo", "free", "team", "internal"]     # internal: load tests and release gates (Day 90)
+# Day 83's key scopes: the routes a customer's key may call, one per route. They are not Day 74's tool
+# scopes (R4's `tracker:label`), which limit what an agent role's token may do: a second, inner layer.
+SCOPES: frozenset[str] = frozenset({"ask", "investigate", "triage"})
 
 @dataclass(frozen=True)
 class Principal:
@@ -35,6 +38,8 @@ class KeyStore:
                        " plan TEXT, scopes TEXT, key_hash TEXT, created REAL, revoked REAL)")
 
     def issue(self, tenant_id: str, plan: Plan, scopes: set[str]) -> str:
+        if unknown := set(scopes) - SCOPES:                  # a typo here would be a key that can't call anything
+            raise ValueError(f"unknown scopes {sorted(unknown)}; key scopes are {sorted(SCOPES)}")
         key_id = secrets.token_hex(4)                        # public half: safe in logs
         raw = f"atk_{key_id}_{secrets.token_urlsafe(32)}"
         with closing(sqlite3.connect(self.path)) as db, db:
@@ -69,7 +74,9 @@ def require_principal(request: Request,
     return principal
 
 def require_scope(scope: str):
-    """Dependency factory: Depends(require_scope("triage:write"))."""
+    """Dependency factory: Depends(require_scope("triage")). An unknown scope fails when the app is built, not per request."""
+    if scope not in SCOPES:
+        raise ValueError(f"unknown scope {scope!r}; key scopes are {sorted(SCOPES)}")
     def check(p: Annotated[Principal, Depends(require_principal)]) -> Principal:
         if scope not in p.scopes:
             raise HTTPException(403, f"key lacks scope {scope!r}")
@@ -80,7 +87,7 @@ if __name__ == "__main__":
     import os
     import tempfile
     store = KeyStore(os.path.join(tempfile.mkdtemp(), "keys.db"))
-    raw = store.issue("acme", "team", {"ask", "reports"})
+    raw = store.issue("acme", "team", {"ask", "investigate"})
     p = store.lookup(raw)
     print(p)
     store.revoke(p.key_id)

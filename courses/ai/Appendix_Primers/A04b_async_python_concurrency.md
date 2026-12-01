@@ -6,7 +6,7 @@
 `asyncio.gather`. Real batches also need a cap on calls in flight, deadlines, a clean way to stop,
 and protection from blocking code.
 
-- **Read before:** [Day 37: Robust Tool Execution](../Phase_4_Tools_and_MCP/Day_037_robust_tool_execution/robust_tool_execution.md)
+- **Read before:** [Day 22: Capstone R1: The Extractor](../Phase_2_Building_with_LLM_APIs/Day_022_capstone_r1_extractor/capstone_r1_extractor.md), then [Day 37: Robust Tool Execution](../Phase_4_Tools_and_MCP/Day_037_robust_tool_execution/robust_tool_execution.md)
   and [Day 77: Serving LLM Apps with FastAPI](../Phase_9_Production/Day_077_fastapi_serving/fastapi_serving.md).
   Also useful for [Day 13: Streaming Responses](../Phase_2_Building_with_LLM_APIs/Day_013_streaming/streaming.md)
   and [Day 22: Capstone R1](../Phase_2_Building_with_LLM_APIs/Day_022_capstone_r1_extractor/capstone_r1_extractor.md).

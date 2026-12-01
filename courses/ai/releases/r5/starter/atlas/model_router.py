@@ -1,13 +1,14 @@
-# atlas/model_router.py: cheapest adequate model first, escalate when a check fails.
+# atlas/model_router.py: Day 85's router: cheapest adequate model first, escalate once when a check fails.
+# R5's ask path (atlas/api/pipeline.py) calls answer_routed(); a cached answer skips it.
 # Install: uv add numpy pydantic   Env: ATLAS_MODEL, ATLAS_STRONG_MODEL, ORBIT_DATA
 from __future__ import annotations
 
 import hashlib
 import os
 import re
+from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
 from atlas.cache import Answer, Citation, key_terms
 
@@ -39,13 +40,16 @@ KNOWN_DOCS = {p.stem for p in (DATA_DIR / "docs").glob("*.md")}
 UNSURE = re.compile(r"\b(i don't know|not sure|cannot find|no information)\b", re.I)
 
 
-def needs_escalation(answer: Answer) -> str | None:
-    """Day 44-style checks. Returns a reason to escalate, or None if the answer may ship."""
+def needs_escalation(answer: Answer, known: Collection[str] | None = None) -> str | None:
+    """Day 85's code check (Day 44-style). Returns a reason to escalate, or None if the answer may ship
+    and may be cached. `known`: the doc ids it may cite, the retrieved ones when the caller has them
+    (that covers tenant runbooks); by default, Orbit's public docs."""
     if UNSURE.search(answer.text):
         return "model unsure"
     if not answer.citations:
         return "no citation"
-    unknown = [c.doc_id for c in answer.citations if c.doc_id not in KNOWN_DOCS]
+    known = KNOWN_DOCS if known is None else known
+    unknown = [c.doc_id for c in answer.citations if c.doc_id not in known]
     return f"cites unknown doc {unknown[0]!r}" if unknown else None
 
 
@@ -56,9 +60,11 @@ class CallResult:
     output_tokens: int
     cached_tokens: int = 0
     seconds: float = 0.0
+    model: str | None = None         # the model that really answered (a Day 84 fallback); None = the routed one
+    hits: list[str] | None = None    # retrieved doc ids; when given, a cited doc must be one of them
 
 
-ModelCall = Callable[[str, RouteDecision], CallResult]     # plug in any provider
+ModelCall = Callable[[str, RouteDecision], Awaitable[CallResult]]     # plug in any provider
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int, cached_tokens: int = 0) -> float:
@@ -70,28 +76,33 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int, cached_tokens: i
 @dataclass
 class RouteTrace:
     decisions: list[RouteDecision] = field(default_factory=list)
+    results: list[CallResult] = field(default_factory=list)
     escalated: bool = False
     cost_usd: float = 0.0
     latency_s: float = 0.0
 
 
-def run_once(call: ModelCall, question: str, d: RouteDecision, trace: RouteTrace) -> Answer:
-    r = call(question, d)
+async def run_once(call: ModelCall, question: str, d: RouteDecision, trace: RouteTrace) -> CallResult:
+    r = await call(question, d)
     trace.decisions.append(d)
-    trace.cost_usd += cost_usd(d.model, r.input_tokens, r.output_tokens, r.cached_tokens)
+    trace.results.append(r)
+    trace.cost_usd += cost_usd(r.model or d.model, r.input_tokens, r.output_tokens, r.cached_tokens)
     trace.latency_s += r.seconds                    # escalation is sequential: the user waits for both
-    return r.answer
+    return r
 
 
-def answer_routed(question: str, *, plan: str = "free", call: ModelCall) -> tuple[Answer, RouteTrace]:
+async def answer_routed(question: str, *, plan: str = "free", call: ModelCall,
+                        first: RouteDecision | None = None) -> tuple[Answer, RouteTrace]:
+    """Route, call, check; on a failed check, call the strong model once. `first` overrides the route
+    (Day 88's forced fallback). No escalation on the demo plan, or when the strong model already answered."""
     trace = RouteTrace()
-    first = choose_model(question, plan=plan)
-    answer = run_once(call, question, first, trace)
-    reason = needs_escalation(answer)
-    if reason and first.model != STRONG and plan != "demo":
+    first = first or choose_model(question, plan=plan)
+    r = await run_once(call, question, first, trace)
+    reason = needs_escalation(r.answer, r.hits)
+    if reason and (r.model or first.model) != STRONG and plan != "demo":
         trace.escalated = True
-        answer = run_once(call, question, RouteDecision(STRONG, "medium", f"escalated: {reason}"), trace)
-    return answer, trace
+        r = await run_once(call, question, RouteDecision(STRONG, "medium", f"escalated: {reason}"), trace)
+    return r.answer, trace
 
 class SimulatedModels:
     """Offline ModelCall with canned behaviour (NOT real model quality). The cheap model
@@ -100,7 +111,7 @@ class SimulatedModels:
     def __init__(self, gold: dict[str, list[str]]) -> None:
         self.gold = gold                            # question -> cited doc ids from qa_gold
 
-    def __call__(self, question: str, d: RouteDecision) -> CallResult:
+    async def __call__(self, question: str, d: RouteDecision) -> CallResult:
         docs = self.gold.get(question, ["faq"])
         roll = int(hashlib.sha256(f"{d.model}|{question}".encode()).hexdigest(), 16) % 100
         unsure = (55 if len(docs) > 1 else 15) if d.model == CHEAP else 4

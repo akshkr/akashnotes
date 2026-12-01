@@ -39,7 +39,7 @@ data/               (on main only) the older ML / deep-learning notes, kept as t
 
 ## 3. Inside a course
 **Lessons follow the site-wide [lesson standard](docs/LESSON_STANDARD.md)** (format, voice, playgrounds, site
-features, workflow). The ML course is on it; new courses start on it; the AI course is moving to it on the `ai-v3` branch
+features, workflow). The ML course is on it; new courses start on it; the AI course's 100 lessons are on it on the `ai-v3` branch
 (its own structure, §2.2; the v2 lessons stay on `main` until the one cut-over).
 
 Every course folder follows the same shape, so the tools and the site treat them alike:

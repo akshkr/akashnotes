@@ -1,9 +1,11 @@
 # tests/test_integration.py: Day 89's 8 end-to-end tests at the HTTP boundary, plus the composition
-# root itself and Day 90's chaos switch. No key, no Docker. Run: uv run pytest tests/test_integration.py -q
+# root itself, Day 90's chaos switch, Day 83's route scopes and Day 85's router with its cache check.
+# No key, no Docker. Run: uv run pytest tests/test_integration.py -q
 from __future__ import annotations
 
 import os
 from contextlib import ExitStack
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -11,10 +13,13 @@ from fastapi.testclient import TestClient
 
 from atlas import quotas, resilience
 from atlas.api.app import create_app
+from atlas.api.models import Answer
 from atlas.api.deps import build_deps, build_pools
 from atlas.chaos import ChaosClient, set_chaos
 from atlas.config import Settings
 from atlas.flags import RELEASE_TOML
+from atlas.jobs import load_open_issues
+from atlas.model_router import cost_usd
 from atlas.resilience import FakeAsyncClient, FaultInjector, RetryPolicy
 from scripts.seed_tenants import seed_tenants
 
@@ -137,3 +142,40 @@ def test_9_chaos_switch_forces_a_fallback(boot, monkeypatch):    # Day 90's dril
         assert body["fallback"] is True and body["model"] == "gpt-6.1-terra"
     finally:
         set_chaos(ops, set(), actor="test", reason="drill over")   # the switch lives in shared Redis
+
+
+def test_10_scopes_gate_routes(boot):                             # Day 83: one scope per route
+    api = boot()
+    issue = {"issue_id": min(load_open_issues())}
+    auth = lambda tenant: {"Authorization": f"Bearer {api.keys[tenant]}"}
+    assert api.post("/v1/triage", json=issue, headers=auth("zephyr")).status_code == 403   # no triage scope
+    assert api.post("/v1/triage", json=issue, headers=auth("orbit-maintainers")).status_code == 200
+    with pytest.raises(ValueError):                                # a typo'd scope is refused at issue time
+        api.app.state.deps.keys.issue("acme", "free", {"triage:write"})
+
+
+def test_11_router_escalates_and_caches_only_checked_answers(boot):   # Day 85
+    api = boot()
+    deps = api.app.state.deps
+    real, calls = deps.services, []
+
+    def unsure_on(models: set[str]):                               # these models answer "I don't know."
+        async def ask(question: str, **kw):
+            o = await real.ask(question, **kw)
+            calls.append((o.meta.model, o.input_tokens, o.output_tokens))
+            if o.meta.model in models:
+                o.answer = Answer(text="I don't know.", citations=[])
+            return o
+        return replace(real, ask=ask)
+
+    deps.services = unsure_on({"gpt-6-luna"})
+    q = "How do workers send heartbeats?"
+    first = ask(api, "acme", q).json()
+    assert first["escalated"] is True and first["model"] == "gpt-6.1-terra" and first["answer"]["citations"]
+    row = deps.events.get(first["request_id"])
+    assert [c[0] for c in calls] == ["gpt-6-luna", "gpt-6.1-terra"] and row.model == "gpt-6.1-terra"
+    assert row.cost_usd == pytest.approx(sum(cost_usd(*c) for c in calls))   # both calls are billed
+    assert ask(api, "acme", q).json()["cached"] is True           # Terra's checked answer was stored
+    deps.services = unsure_on({"gpt-6-luna", "gpt-6.1-terra"})
+    q = "How do I pause a queue?"
+    assert [ask(api, "acme", q).json()["cached"] for _ in range(2)] == [False, False]   # never stored

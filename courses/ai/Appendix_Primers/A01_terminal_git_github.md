@@ -6,7 +6,7 @@ never lose work, and a repeatable way to ship a release without leaking your API
 
 ## Who this is for
 
-- **Read before:** [Day 1: The AI Engineer: Role, Skills & How to Use This Course](../Phase_0_Start_Here/Day_001_ai_engineer_role/ai_engineer_role.md).
+- **Read before:** [Day 2: Setup & Your First LLM Call](../Phase_0_Start_Here/Day_002_setup_first_call/setup_first_call.md).
   About 30 minutes, plus 10 minutes to run the two scripts.
 - **For:** freshers who have mostly used an IDE's Run button, and anyone on Windows who hasn't set
   up WSL yet.

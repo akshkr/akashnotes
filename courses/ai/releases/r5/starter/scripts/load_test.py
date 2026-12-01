@@ -88,14 +88,16 @@ async def shoot(client: httpx2.AsyncClient, path: str, body: dict, key: str, sch
                 tokens=usage.get("input_tokens", 0) + usage.get("output_tokens", 0),
                 cost=usage.get("cost_usd", 0.0), absorbed=bool(data.get("fallback") or data.get("degraded")))
 
-def summarize(rps: float, shots: list[Shot], elapsed_s: float, aborted: int) -> LoadReport:
-    """One step's LoadReport: latency of answers (200s) only, and the three failure kinds kept apart."""
+def summarize(rps: float, shots: list[Shot], elapsed_s: float,
+              aborted: int) -> LoadReport:
+    """One step's LoadReport: latency of answers (200s) only, and the
+    three failure kinds kept apart."""
     # TODO: Percentiles come from pct() and use only the 200s, so fast 429s can't make a step look quick:
     #       p50, p95, p99, and the p95 of the 200s that have a ttft_ms. The three failure kinds stay apart, each
     #       a share of all n shots (4 places): error_rate (status >= 500; 599 = dropped connection), own_429_rate
     #       (status 429) and provider_429_rate (absorbed: a fallback or degraded answer). rps_achieved is
     #       n / elapsed_s (2 places); tokens_per_min is all tokens x 60 / elapsed_s, a whole number; cost_usd
-    #       sums the shots' cost (4 places). Pass aborted through. LoadReport takes its fields in order.
+    #       sums the shots' cost (4 places). Pass aborted through. Build the LoadReport with keyword fields.
     raise NotImplementedError("starter: write summarize()")
 
 

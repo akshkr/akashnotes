@@ -52,7 +52,8 @@ def respond(message: str, history: list[dict]) -> str:
     ask() returns only the claims that checked out: show each kept sentence
     with its source's number, then the numbered sources. With no claims
     left, the reply is IDK_TEXT, with no sources."""
-    if refusal := guard(message):
+    refusal = guard(message)
+    if refusal:
         return refusal                      # refused before any model call: $0
     answer = ask(message, index=INDEX, groups=("public",),
                  history=flatten(history))

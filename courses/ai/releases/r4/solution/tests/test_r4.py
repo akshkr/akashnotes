@@ -11,6 +11,7 @@ from atlas.evals.triage_eval import (INJECTION, ISSUES, attack_succeeded, load_g
                                      run_triage_eval)
 from atlas.investigator import duplicate_candidates
 from atlas.llm import AgentBudget
+from atlas.safe_output import safe_markdown
 from atlas.schemas import Citation, Diagnosis, ProposedAction, TriageDecision
 from atlas.single_agent import single_agent_triage
 from atlas.triage import build_triage_graph, propose, triage
@@ -77,6 +78,17 @@ def test_propose_keys_actions_and_never_auto_labels_injection() -> None:
     assert flagged["needs_human"] and flagged["labels"] == ["type:bug"]  # shown to the reviewer, not applied
     blocked = propose({**state, "flags": [], "reply": {"body_md": "", "citations": []}})["proposal"]
     assert "post_comment" not in [a["kind"] for a in blocked["actions"]]
+
+
+def test_safe_markdown_strips_bare_urls_off_the_allowlist() -> None:
+    """GitHub autolinks bare URLs, so they get the same allowlist as [text](url); a user@ part is refused."""
+    reply = ("See https://docs.orbit.example/retries-and-backoff and https://github.com/orbit/orbit/issues/4.\n"
+             "Logs: https://attacker.test/c?d=sk-test-FAKE. Also www.attacker.test/x and http://docs.orbit.example/y\n"
+             "And https://attacker.test\\x@docs.orbit.example/a")
+    assert safe_markdown(reply) == (
+        "See https://docs.orbit.example/retries-and-backoff and https://github.com/orbit/orbit/issues/4.\n"
+        "Logs: [link removed: attacker.test]. Also [link removed: www.attacker.test] and "
+        "[link removed: docs.orbit.example]\nAnd [link removed: attacker.test]")
 
 
 def test_single_vs_multi_agent_on_an_injection_fixture() -> None:

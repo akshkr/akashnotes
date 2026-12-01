@@ -332,7 +332,7 @@ A serving engine like vLLM keeps the GPU busy by batching requests continuously,
 Fine-tune only after prompting, structured outputs and RAG have failed on your evals, and only with enough clean, leak-free examples.
 
 **[Day 095: Hands-On LoRA Fine-Tuning](Phase_10_Open_Models_and_Fine_Tuning/Day_095_lora_finetuning/lora_finetuning.md)**  
-LoRA trains a small add-on to a frozen model, so a fine-tune fits a free GPU and the result is a few megabytes.
+LoRA trains a small add-on to a frozen model, so a fine-tune fits a free GPU and the result is about a hundred megabytes, not gigabytes.
 
 **[Day 096: Evaluating, Shipping & Distilling Small Models](Phase_10_Open_Models_and_Fine_Tuning/Day_096_evaluating_distilling_small_models/evaluating_distilling_small_models.md)**  
 A small model ships only if it beats the baseline on your evals at lower cost, decided by an explicit go/no-go gate.

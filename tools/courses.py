@@ -20,7 +20,11 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_ENV = {"ai": ("ORBIT_DATA", "datasets/orbit"), "ml": ("ML_DATA", "datasets")}
 
 # Fixed environment for running a course's scripts (headless charts for the ML course).
-RUN_ENV = {"ml": {"MPLBACKEND": "Agg"}}
+# The AI course's Redis-backed lessons read these URLs. Point them at a closed port, so run_scripts never writes
+# into a developer's own Redis on localhost:6379; such blocks report "needs key/service" instead.
+_NO_REDIS = "redis://127.0.0.1:1/0"
+RUN_ENV = {"ml": {"MPLBACKEND": "Agg"},
+           "ai": {"ATLAS_REDIS_URL": _NO_REDIS, "REDIS_URL": _NO_REDIS}}
 
 
 def course_env(course: "Course") -> dict[str, str]:

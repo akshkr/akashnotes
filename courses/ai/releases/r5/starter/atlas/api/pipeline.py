@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -17,11 +18,12 @@ from atlas.api.events import AgentEvent
 from atlas.api.models import AskRequest, AskResponse, InvestigateRequest
 from atlas.cache import cache_scope, detect_version
 from atlas.flags import resolve_prompt
-from atlas.model_router import choose_model, cost_usd
+from atlas.model_router import CallResult, RouteDecision, answer_routed, choose_model, cost_usd, needs_escalation
 from atlas.monitoring import Answer as CheckedAnswer, RequestEvent, score_request
 from atlas.ops import get_overrides, plan_request
 from atlas.quotas import PLANS, PlanLimits, QuotaExceeded, Reservation, count_tokens
 from atlas.resilience import AllModelsUnavailable, degraded_answer, keyword_search
+from atlas.services import AskOutcome
 from atlas.tenancy import tenant_key, visible_tenants
 from atlas.tracing import step_span
 
@@ -37,6 +39,7 @@ class AskResult(AskResponse):
     cached: bool = False
     fallback: bool = False
     degraded: bool = False
+    escalated: bool = False                             # Day 85: the cheap answer failed its check
 
 @dataclass
 class Ticket:
@@ -92,13 +95,22 @@ async def reserve_stream(t: Ticket, deps: Deps) -> None:
         raise
 
 
+def bill(ev: RequestEvent, outcomes: list[AskOutcome]) -> None:
+    """Every model call this request made, escalations included: real usage x Day 85 prices."""
+    ev.input_tokens = sum(o.input_tokens for o in outcomes)
+    ev.output_tokens = sum(o.output_tokens for o in outcomes)
+    ev.cost_usd = sum(cost_usd(o.meta.model, o.input_tokens, o.output_tokens) for o in outcomes)
+
+
 async def answer(t: Ticket, question: str, deps: Deps) -> AskResult:
     """Stages 7-10: cache, reserve, route, resilient call. Fills t.ev as it goes."""
     p, ev, out = t.principal, t.ev, t.limits.max_output_tokens
     prompt_v, ev.variant = resolve_prompt("ask", p, deps.release.get(), user_id=p.key_id)   # Day 87
     route = choose_model(question, plan=p.plan)                                              # Day 85
     fallbacks = deps.settings.fallback_models
-    model = fallbacks[0] if t.force_fallback and fallbacks else route.model                 # Day 88 lever
+    if t.force_fallback and fallbacks:                                                      # Day 88 lever
+        route = dataclasses.replace(route, model=fallbacks[0], reason="forced fallback")
+    model = route.model
     scope = cache_scope(p, model=model, prompt_version=prompt_v, index_version=deps.settings.index_version)
     scope += f":orbit={detect_version(question)}"           # as Day 85's cached_ask() does
     with step_span("cache", "pipeline"):
@@ -109,30 +121,38 @@ async def answer(t: Ticket, question: str, deps: Deps) -> AskResult:
                          variant=ev.variant, cached=True)
     if t.reservation is None:                               # JSON routes reserve only on a miss
         t.reservation = await deps.quotas.reserve(p, t.input_tokens + CONTEXT_TOKENS + out)
+    outcomes: list[AskOutcome] = []
+
+    async def call(q: str, d: RouteDecision) -> CallResult:   # one model call, as Day 85's router asks
+        with step_span("generate", "llm", **{"atlas.model": d.model}):
+            o = await deps.services.ask(q, groups=visible_tenants(p), prompt_version=prompt_v,
+                                        llm=deps.llms.get(d.model, deps.llms[deps.settings.model]),
+                                        effort=min(d.effort, t.limits.effort, key=EFFORTS.index),
+                                        max_output_tokens=out)
+        outcomes.append(o)
+        return CallResult(o.answer, o.input_tokens, o.output_tokens, model=o.meta.model, hits=o.hits)
+
     try:
         if t.mode == "retrieval_only":                      # Day 88's lever takes the outage path
             raise AllModelsUnavailable([], 0)
-        with step_span("generate", "llm", **{"atlas.model": model}):
-            o = await deps.services.ask(question, groups=visible_tenants(p), prompt_version=prompt_v,
-                                        llm=deps.llms.get(model, deps.llms[deps.settings.model]),
-                                        effort=min(route.effort, t.limits.effort, key=EFFORTS.index),
-                                        max_output_tokens=out)
+        _, trace = await answer_routed(question, plan=p.plan, call=call, first=route)   # Day 85
     except AllModelsUnavailable:                            # Day 84: cited links, no generation
+        bill(ev, outcomes)                                  # a cheap call before the outage still cost
         d = degraded_answer(question, keyword_search(question, deps.chunks))
         ev.fallback = ev.degraded = True
         ev.citations = len(d.citations)
         return AskResult(answer=d.model_dump(include={"text", "citations"}), usage={}, model="none",
                          request_id=ev.request_id, variant=ev.variant, fallback=True, degraded=True)
 
+    o = outcomes[-1]                                        # the answer the user gets
+    bill(ev, outcomes)
     ev.model, ev.fallback, ev.citations = o.meta.model, o.meta.fallback, len(o.answer.citations)
-    ev.input_tokens, ev.output_tokens = o.input_tokens, o.output_tokens
-    ev.cost_usd = cost_usd(o.meta.model, o.input_tokens, o.output_tokens)   # real usage x Day 85 prices
     t.check = (CheckedAnswer(o.answer.text, [c.doc_id for c in o.answer.citations]), o.hits, question)
-    if o.answer.citations and not o.meta.fallback:          # cache only healthy, cited answers
+    if needs_escalation(o.answer, o.hits) is None and not o.meta.fallback:   # cache only checked answers
         await asyncio.to_thread(deps.cache.store, scope, question, o.answer)
-    usage = {"input_tokens": o.input_tokens, "output_tokens": o.output_tokens, "cost_usd": ev.cost_usd}
+    usage = {"input_tokens": ev.input_tokens, "output_tokens": ev.output_tokens, "cost_usd": ev.cost_usd}
     return AskResult(answer=o.answer, usage=usage, request_id=ev.request_id, model=o.meta.model,
-                     variant=ev.variant, fallback=o.meta.fallback)
+                     variant=ev.variant, fallback=o.meta.fallback, escalated=trace.escalated)
 
 
 async def finish(t: Ticket, deps: Deps, *, status: int) -> None:

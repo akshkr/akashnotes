@@ -113,15 +113,20 @@ def cache_scope(p: Principal, *, model: str, prompt_version: str, index_version:
     return tenant_key(p, "cache", f"idx={index_version}", f"prompt={prompt_version}", f"model={model}")
 
 
+def cited(answer: Answer) -> bool:                 # the least check; pass model_router.needs_escalation's
+    return bool(answer.citations)                  # full one, as R5's ask path does
+
+
 def cached_ask(cache: SemanticCache, scope: str, question: str, ask: Callable[[str], Answer],
-               *, history_len: int = 0) -> tuple[Answer, CacheHit | None]:
+               *, history_len: int = 0,
+               passes: Callable[[Answer], bool] = cited) -> tuple[Answer, CacheHit | None]:
     if history_len:                                # follow-ups depend on the conversation
         return ask(question), None
     scope = f"{scope}:orbit={detect_version(question)}"
     if hit := cache.lookup(scope, question):
         return hit.answer, hit
     answer = ask(question)
-    if answer.citations:                           # never cache "I don't know" or uncited text
+    if passes(answer):                             # Day 85: store only answers that passed the check
         cache.store(scope, question, answer)
     return answer, None
 

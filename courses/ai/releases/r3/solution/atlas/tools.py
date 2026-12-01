@@ -1,7 +1,7 @@
 # atlas/tools.py: one registry for every investigator tool (Days 35-38, 39-40).
 # Install: uv add "openai>=3.46,<4" "mcp>=2.3" pydantic langchain-core
 # Env: ORBIT_DATA · ATLAS_DOCS_BACKEND=mcp|local · ATLAS_WEB=1 (+ OPENAI_API_KEY) for web search
-# Services: none. search_docs starts atlas/mcp_server.py (Day 40) over stdio when that file exists.
+# Services: none. search_docs starts atlas/mcp_server.py (Day 40) over stdio, or searches in-process.
 from __future__ import annotations
 
 import asyncio
@@ -12,7 +12,6 @@ import sqlite3
 import sys
 from contextlib import closing
 from dataclasses import dataclass
-from functools import cache
 from pathlib import Path
 from typing import Callable
 
@@ -21,6 +20,7 @@ from mcp import Client, StdioServerParameters
 from pydantic import BaseModel, Field, ValidationError
 
 from atlas.config import DATA_DIR, MODEL, STATE_DIR, WEB_ENABLED, WEB_SEARCH_FEE_USD
+from atlas.docs import DOC_IDS, doc_meta, doc_text, keyword_search
 from atlas.llm import cost_usd, get_client
 from atlas.schemas import Diagnosis, IssueInput
 
@@ -92,13 +92,17 @@ def model_tools() -> list[dict]:
     return [s.schema() for s in REGISTRY.values() if s.enabled and not s.side_effect]
 
 
+BUSY = {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}  # another connection holds the lock: try again soon
+
+
 def _rows(sql: str, *args: object) -> list[tuple]:  # built on Day 37: read-only, busy = transient
     uri = f"file:{DATA_DIR / 'issues' / 'orbit.db'}?mode=ro"
     try:
         with closing(sqlite3.connect(uri, uri=True, timeout=2)) as db:
             return db.execute(sql, args).fetchall()
-    except sqlite3.OperationalError as e:
-        raise (TransientToolError if "locked" in str(e) else PermanentToolError)(str(e)) from e
+    except sqlite3.OperationalError as e:  # sort by SQLite's error code, never the message (Python 3.11+)
+        busy = (e.sqlite_errorcode & 0xFF) in BUSY  # & 0xFF: SQLITE_BUSY_SNAPSHOT is busy too
+        raise (TransientToolError if busy else PermanentToolError)(str(e)) from e
 
 
 def issue_exists(issue_id: int) -> bool:
@@ -129,23 +133,6 @@ def search_issues(query: str) -> list[dict]:
     return [dict(zip(("id", "title", "state", "duplicate_of"), r)) for r in rows]
 
 
-@cache
-def _docs() -> dict[str, str]:
-    return {p.stem: p.read_text(encoding="utf-8") for p in sorted((DATA_DIR / "docs").glob("*.md"))}
-
-
-DOC_IDS = frozenset(p.stem for p in (DATA_DIR / "docs").glob("*.md"))
-
-
-def doc_text(doc_id: str) -> str:
-    return _docs()[doc_id]
-
-
-def _meta(doc_id: str) -> dict:  # front matter lines look like "applies_to: 2.x"
-    head = doc_text(doc_id).split("---")[1]
-    return dict(ln.split(": ", 1) for ln in head.strip().splitlines() if ": " in ln)
-
-
 class DocArgs(BaseModel):
     doc_id: str = Field(description="Doc id from search_docs, e.g. 'leases-and-heartbeats'")
     heading: str | None = Field(default=None, description="Only the section whose heading has this text")
@@ -164,29 +151,23 @@ def get_doc_section(doc_id: str, heading: str | None = None) -> dict:
             raise LookupError(f"No heading containing {heading!r} in {doc_id}.")
         start = hits[0]
         end = next((j for j in range(start + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
-    return {"doc_id": doc_id, "applies_to": _meta(doc_id).get("applies_to"),
+    return {"doc_id": doc_id, "applies_to": doc_meta(doc_id).get("applies_to"),
             "text": "\n".join(lines[start:end]).strip()[:3000]}
 
-MCP_SERVER = Path(os.environ.get("ATLAS_MCP_SERVER", "atlas/mcp_server.py"))  # Day 40's server
+PROJECT = Path(__file__).resolve().parents[1]
+MCP_SERVER = "atlas.mcp_server"  # Day 40's server, run as `python -m atlas.mcp_server` from PROJECT
 BACKEND_USED = {"mcp": 0, "local": 0}
 
 
 async def _mcp_search(query: str, k: int) -> list[dict]:
-    # The stdio child inherits only HOME, PATH, USER and a few more, so pass ORBIT_DATA explicitly.
+    # Without env=, the stdio child gets only HOME, PATH, USER and a few more; ORBIT_DATA must be absolute.
     env = {**os.environ, "ORBIT_DATA": str(DATA_DIR.resolve())}
-    params = StdioServerParameters(command=sys.executable, args=[str(MCP_SERVER)], env=env)
-    async with Client(params, read_timeout_seconds=15.0) as client:
+    params = StdioServerParameters(command=sys.executable, args=["-m", MCP_SERVER], env=env, cwd=PROJECT)
+    async with Client(params, read_timeout_seconds=15.0) as client:  # one short-lived server per call
         result = await client.call_tool("search_docs", {"query": query, "k": k})
     if result.is_error:
         raise PermanentToolError(" ".join(getattr(c, "text", "") for c in result.content))
     return (result.structured_content or {}).get("result", [])  # a list return arrives as {"result": [...]}
-
-
-def _local_search(query: str, k: int) -> list[dict]:  # keyword stand-in for Index.search (Day 52)
-    words = re.findall(r"[a-z0-9-]{3,}", query.lower())
-    scored = sorted(((sum(t.lower().count(w) for w in words), d) for d, t in _docs().items()), reverse=True)
-    return [{"doc_id": d, "title": _meta(d).get("title"), "applies_to": _meta(d).get("applies_to")}
-            for s, d in scored[:k] if s]
 
 
 class SearchDocsArgs(BaseModel):
@@ -197,15 +178,17 @@ class SearchDocsArgs(BaseModel):
 @tool(SearchDocsArgs)
 def search_docs(query: str, k: int = 3) -> list[dict]:
     """Find Orbit doc pages by keyword, best first. Read one with get_doc_section before citing it."""
-    if os.environ.get("ATLAS_DOCS_BACKEND", "mcp") == "mcp" and MCP_SERVER.exists():
+    if os.environ.get("ATLAS_DOCS_BACKEND", "mcp") == "mcp":
         try:
             hits = asyncio.run(_mcp_search(query, k))
             BACKEND_USED["mcp"] += 1
             return hits
-        except Exception as exc:  # crashed, hung, or the server printed to stdout: degrade
+        except PermanentToolError:  # the server ran and refused the query: the model needs its message
+            raise
+        except Exception as exc:  # didn't start, crashed, hung, or printed to stdout: degrade
             print(f"search_docs: MCP failed ({type(exc).__name__}); local fallback", file=sys.stderr)
     BACKEND_USED["local"] += 1
-    return _local_search(query, k)
+    return keyword_search(query, k)  # the same search the server runs, in-process
 
 TOOL_COSTS = {"web_search": 0.0}
 SUBMIT = "submit_diagnosis"

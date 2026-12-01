@@ -46,7 +46,7 @@ Embeddings blur an identifier like `ORB-1202`, so vector search alone can miss `
 | Store the large data elsewhere and pass a reference. | `error-codes` | "Store large data elsewhere and pass a reference" | kept |
 | Raising the limit is rarely the right fix. | `performance-tuning` | "raising the limit is rarely right" | struck |
 
-The third sentence is true, but its quote is a paraphrase, so the check strikes it. A true sentence lost is the price of never showing an invented one. With no claim left, Atlas says "I don't know."
+The third sentence is true, but its quote is a paraphrase, so `check_claims()` strikes it. A true sentence lost is the price of never showing an invented one. With no claim left, Atlas says "I don't know."
 
 ### Who can see what
 
@@ -54,12 +54,13 @@ The groups rule comes from [Day 27](../../Phase_3_RAG/Day_027_hybrid_search/hybr
 
 | Where it runs | Index it loads | Asks as | ORB-1202 can find |
 |---|---|---|---|
-| The evals, your laptop | pgvector: docs and issues | `("public", "maintainers")` | the docs, plus issue #158, "Is it safe to raise max_payload_kb to 4096…" |
+| The evals, your laptop | pgvector: docs and issues | `("public",)` | the docs only |
+| A maintainer, your laptop | pgvector: docs and issues | `("public", "maintainers")` | the docs, plus issue #158, "Is it safe to raise max_payload_kb to 4096…" |
 | The public demo | `snapshots/public` | `("public",)` | the docs only |
 
 The demo doesn't rely on the filter alone. `build_index` exports a snapshot that holds only public chunks, and the app loads nothing else, so no issue text is in the process to leak. An eval still checks the filter: it searches 20 issue titles as `("public",)`, and any maintainer chunk in the top 10 is a leak.
 
-> **Watch out:** Never serve or share `snapshots/all`. It holds issue text, which can quote reporters' emails, hostnames and pasted tokens, and the share link below hands it to anyone who has the URL.
+> **Watch out:** Never serve or share `snapshots/all`, the full snapshot `build_index --backend memory` writes for evals without Postgres. It holds issue text, which can quote reporters' emails, hostnames and pasted tokens, and the share link below hands it to anyone who has the URL.
 
 ### A chat anyone can try
 
@@ -77,7 +78,7 @@ Set `ATLAS_SHARE=1` and Gradio prints a public URL that tunnels to your laptop. 
 
 ## The code
 
-This is `respond()` from `atlas/ui/app.py`, one of the starter's three empty functions, solved. `INDEX` is the public snapshot the app loaded at start-up, and `flatten()` turns Gradio's history (a list of parts per message) into the plain strings `ask()` takes.
+This is `respond()` from `atlas/ui/app.py`, one of the starter's three empty functions, solved. `INDEX` is the public snapshot the app loaded at start-up, and `IDK_TEXT` is the "I don't know" reply. `flatten()` turns Gradio's history (a list of parts per message) into the plain strings `ask()` takes.
 
 ```python
 # script_id: day_034_capstone_r2_ask/respond
@@ -87,7 +88,8 @@ def respond(message: str, history: list[dict]) -> str:
     ask() returns only the claims that checked out: show each kept sentence
     with its source's number, then the numbered sources. With no claims
     left, the reply is IDK_TEXT, with no sources."""
-    if refusal := guard(message):
+    refusal = guard(message)
+    if refusal:
         return refusal                      # refused before any model call: $0
     answer = ask(message, index=INDEX, groups=("public",),
                  history=flatten(history))
@@ -100,7 +102,7 @@ def respond(message: str, history: list[dict]) -> str:
     return f"{text}\n\n**Sources**\n{sources}"
 ```
 
-`groups=("public",)` is hard-coded on purpose: the page has no login, so every visitor is anonymous. The struck claims never reach this function, because `ask()` returns only the kept ones.
+`main()` passes it to `gr.ChatInterface(fn=respond)`, which draws the chat page. `groups=("public",)` is hard-coded on purpose: the page has no login, so every visitor is anonymous. The struck claims never reach this function, because `ask()` returns only the kept ones.
 
 The whole project is in [the R2 folder](../../releases/r2/). In its `starter/`, fill in `respond()` from this page, then write `run_rag()` and `export_snapshot()`. Run `uv run pytest -q` there until every test passes. The tests use a fake client and hashed vectors, so they need no key and cost $0.
 
@@ -114,7 +116,7 @@ The whole project is in [the R2 folder](../../releases/r2/). In its `starter/`, 
 | Latency (p50 · p95) | pending | wall clock per request over the same 35 cases |
 | Known failures | pending | the README lists the kinds to check for, such as a true sentence struck |
 
-`uv run python -m scripts.run_evals` measures one row, plus the leak probe above (gate: 0 leaks), and exits 1 if any gate fails. The "before" columns come from the same script with the reranker off (`ATLAS_RERANKER=none`), then with vector search only as well (`ATLAS_RETRIEVAL=vector`). The values stay pending until the course records its runs.
+`uv run python -m scripts.run_evals` measures every row for one setup, plus the leak probe above (gate: 0 leaks), and exits 1 if any gate fails. The vector and hybrid values come from the same script with the reranker off (`ATLAS_RERANKER=none`), then with vector search only as well (`ATLAS_RETRIEVAL=vector`). The values stay pending until the course records its runs.
 
 Cost: about $0.50 on gpt-6-luna to build the index, run the evals three times and try the demo (illustrative; prices as of 2026-11; verify at the [pricing page](https://developers.openai.com/api/docs/pricing)).
 

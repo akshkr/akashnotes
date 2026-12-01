@@ -47,7 +47,7 @@ def stub_services() -> AtlasServices:
     async def triage(issue_id: int) -> dict:
         if issue_id not in issues:
             raise HTTPException(404, "not found")
-        return rules_triage(issues[issue_id]).model_dump()   # Day 78's rules: proposes, applies nothing
+        return rules_triage(issues[issue_id]).model_dump()   # keyword rules: proposes, applies nothing
 
     async def investigate(issue_id: int) -> AsyncIterator[AgentEvent]:
         issue = issues.get(issue_id)
